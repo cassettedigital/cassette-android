@@ -102,8 +102,9 @@ class CassetteKitTokensTest {
     /** Every record head's keys sit at their own widths (the website's row), never stretched halves. */
     @Test
     fun recordRowsAreTheWebsites() {
+        // the album's and the playlist's keys are in the one record head they both draw
         val pages = listOf(
-            "fragment_album_page.xml", "fragment_playlist_page.xml", "fragment_genre_page.xml",
+            "view_record_head.xml", "fragment_genre_page.xml",
             "fragment_artist_page.xml", "fragment_station_page.xml",
         )
         for (page in pages) {
@@ -186,5 +187,23 @@ class CassetteKitTokensTest {
             }
         }
         assertTrue(heads >= 19)
+    }
+    /**
+     * The album and the playlist pages draw the one record head (view_record_head, the kit's Hero), and never a
+     * head of their own: no glow, no page title and no keys typed into the page (RecordPageScaffold).
+     */
+    @Test
+    fun recordPagesDrawTheOneHead() {
+        val head = File(res, "layout/view_record_head.xml").readText()
+        for (part in listOf("CoverGlowView", "@style/Cassette.Role.PageTitle", "CassettePillRow", "@style/Cassette.Pill.Play")) {
+            assertTrue(part, part in head)
+        }
+        for (page in listOf("fragment_album_page.xml", "fragment_playlist_page.xml")) {
+            val text = File(res, "layout/$page").readText()
+            assertTrue(page, "layout=\"@layout/view_record_head\"" in text)
+            for (own in listOf("CoverGlowView", "@style/Cassette.Role.PageTitle", "@style/Cassette.Pill.Play")) {
+                assertTrue("$page draws its own $own", own !in text)
+            }
+        }
     }
 }

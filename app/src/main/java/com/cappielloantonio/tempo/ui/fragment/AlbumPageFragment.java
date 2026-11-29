@@ -150,7 +150,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
                 (androidx.core.widget.NestedScrollView.OnScrollChangeListener) (v, x, y, ox, oy) -> {
                     if (bind == null) return;
                     int bar = bind.animToolbar.getHeight();
-                    int pastCover = bind.albumCoverImageView.getBottom() - bar;
+                    int pastCover = bind.albumHead.recordCover.getBottom() - bar;
                     float t = pastCover <= 0 ? 1f : Math.max(0f, Math.min(1f, (y - pastCover + bar) / (float) bar));
                     bind.albumBarBackdrop.setAlpha(t);
                     boolean showTitle = t >= 1f;
@@ -163,12 +163,12 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     private void initHeader() {
         albumPageViewModel.getAlbum().observe(getViewLifecycleOwner(), album -> {
             if (bind == null || album == null) return;
-            com.cappielloantonio.tempo.util.CassetteRecordName.fit(bind.albumNameLabel, album.getName() != null ? album.getName().toUpperCase(java.util.Locale.getDefault()) : "");
-            bind.albumArtistLabel.setText(album.getArtist());
+            com.cappielloantonio.tempo.util.CassetteRecordName.fit(bind.albumHead.recordName, album.getName() != null ? album.getName().toUpperCase(java.util.Locale.getDefault()) : "");
+            bind.albumHead.recordLine.setText(album.getArtist());
 
-            CustomGlideRequest.Builder.from(requireContext(), album.getCoverArtId(), CustomGlideRequest.ResourceType.Album).build().into(bind.albumCoverImageView);
-            bind.albumGlow.setRecipe(com.cappielloantonio.tempo.ui.view.CoverGlowView.PAGE);
-            bind.albumGlow.setCover(album.getCoverArtId(), CustomGlideRequest.ResourceType.Album);
+            CustomGlideRequest.Builder.from(requireContext(), album.getCoverArtId(), CustomGlideRequest.ResourceType.Album).build().into(bind.albumHead.recordCover);
+            bind.albumHead.recordGlow.setRecipe(com.cappielloantonio.tempo.ui.view.CoverGlowView.PAGE);
+            bind.albumHead.recordGlow.setCover(album.getCoverArtId(), CustomGlideRequest.ResourceType.Album);
 
             // the record's colour: neutral until read, never orange
             applyTint(com.cappielloantonio.tempo.util.CoverTint.NEUTRAL);
@@ -184,10 +184,10 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         if (bind == null) return;
         tint = next;
         int text = next.text(requireContext());
-        bind.albumArtistLabel.setTextColor(text);
+        bind.albumHead.recordLine.setTextColor(text);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-            bind.albumCoverImageView.setOutlineSpotShadowColor(next.shadow(0.4));
-            bind.albumCoverImageView.setOutlineAmbientShadowColor(next.shadow(0.4));
+            bind.albumHead.recordCover.setOutlineSpotShadowColor(next.shadow(0.4));
+            bind.albumHead.recordCover.setOutlineAmbientShadowColor(next.shadow(0.4));
         }
         if (songHorizontalAdapter != null) songHorizontalAdapter.setTint(text);
         refreshMoreByHeading();
@@ -206,10 +206,10 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
             for (Child song : albumSongs) if (song.getDuration() != null) seconds += song.getDuration();
             if (seconds > 0) parts.add(getString(R.string.cassette_minutes, Math.max(1, Math.round(seconds / 60f))));
         }
-        bind.albumMetaLabel.setText(android.text.TextUtils.join(" · ", parts));
+        bind.albumHead.recordMeta.setText(android.text.TextUtils.join(" · ", parts));
         // the facts keep their line while the songs load, so the keys never jump down when they
         // arrive (E-record-head: the keys hold; design wave 6)
-        bind.albumMetaLabel.setVisibility(parts.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+        bind.albumHead.recordMeta.setVisibility(parts.isEmpty() ? View.INVISIBLE : View.VISIBLE);
 
         // when part of the record is still on the computer, say so once, quietly
         Integer total = album != null ? album.getSongCount() : null;
@@ -222,7 +222,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     }
 
     private void initArtistLink() {
-        bind.albumArtistLabel.setOnClickListener(v -> {
+        bind.albumHead.recordLine.setOnClickListener(v -> {
             // cassette: a compilation's "Various Artists" is not someone to go to (BUG-581, the
             // web's rule). On the phone's own copy it has no artist id; the computer's copy of
             // the record gives it one, whose page is nearly empty. Either way the tap does nothing.
@@ -244,10 +244,10 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         albumPageViewModel.getAlbumSongLiveList().observe(getViewLifecycleOwner(), songs -> {
             if (bind == null) return;
             boolean any = songs != null && !songs.isEmpty();
-            bind.albumPagePlayButton.setEnabled(any);
-            bind.albumPageShuffleButton.setEnabled(any);
+            bind.albumHead.recordPlay.setEnabled(any);
+            bind.albumHead.recordShuffle.setEnabled(any);
             if (!any) return;
-            bind.albumPagePlayButton.setOnClickListener(v -> {
+            bind.albumHead.recordPlay.setOnClickListener(v -> {
                 if (isThisAlbumCurrent(songs)) {
                     MediaManager.togglePlayPause(mediaBrowserListenableFuture);
                     activity.setBottomSheetInPeek(true);
@@ -257,7 +257,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
                 activity.setBottomSheetInPeek(true);
             });
 
-            bind.albumPageShuffleButton.setOnClickListener(v -> {
+            bind.albumHead.recordShuffle.setOnClickListener(v -> {
                 List<Child> shuffled = new java.util.ArrayList<>(songs);
                 Collections.shuffle(shuffled);
                 MediaManager.startQueue(mediaBrowserListenableFuture, shuffled, 0);
@@ -346,7 +346,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     private void refreshPlayButtonState() {
         if (bind == null) return;
         boolean playingThisAlbum = CassetteNowPlaying.current().isPlaying && isThisAlbumCurrent(albumSongs);
-        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.albumPagePlayButton, playingThisAlbum);
+        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.albumHead.recordPlay, playingThisAlbum);
     }
 
     /** cassette: is the track currently loaded one of this album's? */

@@ -72,6 +72,8 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
         activity = (MainActivity) getActivity();
 
         bind = FragmentPlaylistPageBinding.inflate(inflater, container, false);
+        // the one record head, its line holding the playlist's own words
+        com.cappielloantonio.tempo.util.CassetteRecordHead.ownWords(bind.playlistHead);
         View view = bind.getRoot();
         playlistPageViewModel = new ViewModelProvider(requireActivity()).get(PlaylistPageViewModel.class);
 
@@ -143,19 +145,19 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
         }
 
         com.cappielloantonio.tempo.subsonic.models.Playlist playlist = playlistPageViewModel.getPlaylist();
-        com.cappielloantonio.tempo.util.CassetteRecordName.fit(bind.playlistNameLabel, playlist.getName() != null ? playlist.getName().toUpperCase(java.util.Locale.getDefault()) : "");
+        com.cappielloantonio.tempo.util.CassetteRecordName.fit(bind.playlistHead.recordName, playlist.getName() != null ? playlist.getName().toUpperCase(java.util.Locale.getDefault()) : "");
         // your own words for it, in the serif; a saved mixtape's boilerplate is left out
         String description = playlist.getComment();
         boolean own = description != null && !description.trim().isEmpty()
                 && !description.toLowerCase(java.util.Locale.ROOT).contains("mixtape");
-        bind.playlistDescriptionLabel.setText(own ? description.trim() : "");
-        bind.playlistDescriptionLabel.setVisibility(own ? View.VISIBLE : View.GONE);
+        bind.playlistHead.recordLine.setText(own ? description.trim() : "");
+        bind.playlistHead.recordLine.setVisibility(own ? View.VISIBLE : View.GONE);
 
         bind.playlistNestedScrollView.setOnScrollChangeListener(
                 (androidx.core.widget.NestedScrollView.OnScrollChangeListener) (v, x, y, ox, oy) -> {
                     if (bind == null) return;
                     int bar = bind.animToolbar.getHeight();
-                    int past = bind.playlistCoverImageView.getBottom() - bar;
+                    int past = bind.playlistHead.recordCover.getBottom() - bar;
                     float t = past <= 0 ? 1f : Math.max(0f, Math.min(1f, (y - past + bar) / (float) bar));
                     bind.playlistBarBackdrop.setAlpha(t);
                     bind.animToolbar.setTitle(t >= 1f ? playlist.getName() : "");
@@ -167,14 +169,14 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
             if (bind == null) return;
             playlistSongs = songs != null ? songs : Collections.emptyList();
             boolean any = !playlistSongs.isEmpty();
-            bind.playlistPagePlayButton.setEnabled(any);
-            bind.playlistPageShuffleButton.setEnabled(any);
+            bind.playlistHead.recordPlay.setEnabled(any);
+            bind.playlistHead.recordShuffle.setEnabled(any);
             bind.playlistEmpty.emptyStateTitle.setText(R.string.cassette_empty_playlist);
             bind.playlistEmpty.emptyStateTitle.setVisibility(any ? View.GONE : View.VISIBLE);
             refreshMeta();
             refreshPlayButtonState();
 
-            bind.playlistPagePlayButton.setOnClickListener(v -> {
+            bind.playlistHead.recordPlay.setOnClickListener(v -> {
                 if (isThisPlaylistCurrent()) {
                     MediaManager.togglePlayPause(mediaBrowserListenableFuture);
                 } else {
@@ -184,7 +186,7 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
                 activity.setBottomSheetInPeek(true);
             });
 
-            bind.playlistPageShuffleButton.setOnClickListener(v -> {
+            bind.playlistHead.recordShuffle.setOnClickListener(v -> {
                 java.util.List<com.cappielloantonio.tempo.subsonic.models.Child> shuffled = new java.util.ArrayList<>(playlistSongs);
                 Collections.shuffle(shuffled);
                 MediaManager.startQueue(mediaBrowserListenableFuture, shuffled, 0);
@@ -211,10 +213,10 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
             for (com.cappielloantonio.tempo.subsonic.models.Child song : playlistSongs) if (song.getDuration() != null) seconds += song.getDuration();
             if (seconds > 0) parts.add(getString(R.string.cassette_minutes, Math.max(1, Math.round(seconds / 60f))));
         }
-        bind.playlistMetaLabel.setText(android.text.TextUtils.join(" · ", parts));
+        bind.playlistHead.recordMeta.setText(android.text.TextUtils.join(" · ", parts));
         // the facts keep their line while the songs load, so the keys never jump down when they
         // arrive (E-record-head: the keys hold; design wave 6)
-        bind.playlistMetaLabel.setVisibility(parts.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+        bind.playlistHead.recordMeta.setVisibility(parts.isEmpty() ? View.INVISIBLE : View.VISIBLE);
     }
 
     private boolean isThisPlaylistCurrent() {
@@ -229,23 +231,23 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
     private void refreshPlayButtonState() {
         if (bind == null) return;
         boolean playing = com.cappielloantonio.tempo.util.CassetteNowPlaying.current().isPlaying && isThisPlaylistCurrent();
-        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.playlistPagePlayButton, playing);
+        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.playlistHead.recordPlay, playing);
     }
 
     /** The playlist's own cover (your pick, else its preset), lighting the page. Never a mosaic. */
     private void initBackCover() {
         String cover = playlistPageViewModel.getPlaylist() != null ? playlistPageViewModel.getPlaylist().getCoverArtId() : null;
         CustomGlideRequest.Builder.from(requireContext(), cover, CustomGlideRequest.ResourceType.Playlist)
-                .build().into(bind.playlistCoverImageView);
-        bind.playlistGlow.setRecipe(com.cappielloantonio.tempo.ui.view.CoverGlowView.PAGE);
-        bind.playlistGlow.setCover(cover, CustomGlideRequest.ResourceType.Playlist);
+                .build().into(bind.playlistHead.recordCover);
+        bind.playlistHead.recordGlow.setRecipe(com.cappielloantonio.tempo.ui.view.CoverGlowView.PAGE);
+        bind.playlistHead.recordGlow.setCover(cover, CustomGlideRequest.ResourceType.Playlist);
         com.cappielloantonio.tempo.util.CoverTint.resolve(requireContext(), cover, CustomGlideRequest.ResourceType.Playlist, next -> {
             if (bind == null) return;
             tint = next;
             com.cappielloantonio.tempo.ui.adapter.CassetteShelf.heading(this, bind.moreLikeShelf, playlistPageViewModel.getPlaylist().getName(), next.text(requireContext()));
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                bind.playlistCoverImageView.setOutlineSpotShadowColor(next.shadow(0.4));
-                bind.playlistCoverImageView.setOutlineAmbientShadowColor(next.shadow(0.4));
+                bind.playlistHead.recordCover.setOutlineSpotShadowColor(next.shadow(0.4));
+                bind.playlistHead.recordCover.setOutlineAmbientShadowColor(next.shadow(0.4));
             }
         });
     }

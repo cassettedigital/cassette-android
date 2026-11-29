@@ -54,6 +54,8 @@ public class MixPageFragment extends Fragment implements ClickCallback {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         activity = (MainActivity) getActivity();
         bind = FragmentPlaylistPageBinding.inflate(inflater, container, false);
+        // the one record head, its line holding the playlist's own words
+        com.cappielloantonio.tempo.util.CassetteRecordHead.ownWords(bind.playlistHead);
 
         CassetteHome.DrawnMix mix = CassetteHome.mix(requireArguments().getString(ARG_MIX_ID));
         activity.setSupportActionBar(bind.animToolbar);
@@ -66,33 +68,33 @@ public class MixPageFragment extends Fragment implements ClickCallback {
         if (mix == null) return bind.getRoot();
 
         songs = new ArrayList<>(mix.getSongs());
-        bind.playlistNameLabel.setText(mix.getTitle().toUpperCase(Locale.getDefault()));
-        bind.playlistDescriptionLabel.setText(mix.getSubtitle());
-        bind.playlistDescriptionLabel.setVisibility(mix.getSubtitle() == null || mix.getSubtitle().isEmpty() ? View.GONE : View.VISIBLE);
+        bind.playlistHead.recordName.setText(mix.getTitle().toUpperCase(Locale.getDefault()));
+        bind.playlistHead.recordLine.setText(mix.getSubtitle());
+        bind.playlistHead.recordLine.setVisibility(mix.getSubtitle() == null || mix.getSubtitle().isEmpty() ? View.GONE : View.VISIBLE);
 
         String cover = mix.getCoverUrl() != null ? mix.getCoverUrl() : (songs.isEmpty() ? null : songs.get(0).getCoverArtId());
         CustomGlideRequest.ResourceType type = mix.getCoverUrl() != null ? CustomGlideRequest.ResourceType.Playlist : CustomGlideRequest.ResourceType.Album;
-        CustomGlideRequest.Builder.from(requireContext(), cover, type).build().into(bind.playlistCoverImageView);
-        bind.playlistGlow.setRecipe(CoverGlowView.PAGE);
-        bind.playlistGlow.setCover(songs.isEmpty() ? cover : songs.get(0).getCoverArtId(), CustomGlideRequest.ResourceType.Album);
+        CustomGlideRequest.Builder.from(requireContext(), cover, type).build().into(bind.playlistHead.recordCover);
+        bind.playlistHead.recordGlow.setRecipe(CoverGlowView.PAGE);
+        bind.playlistHead.recordGlow.setCover(songs.isEmpty() ? cover : songs.get(0).getCoverArtId(), CustomGlideRequest.ResourceType.Album);
 
         long seconds = 0;
         for (Child song : songs) if (song.getDuration() != null) seconds += song.getDuration();
         List<String> parts = new ArrayList<>();
         parts.add(getResources().getQuantityString(R.plurals.cassette_song_count, songs.size(), songs.size()));
         if (seconds > 0) parts.add(getString(R.string.cassette_minutes, Math.max(1, Math.round(seconds / 60f))));
-        bind.playlistMetaLabel.setText(android.text.TextUtils.join(" · ", parts));
+        bind.playlistHead.recordMeta.setText(android.text.TextUtils.join(" · ", parts));
 
         bind.songRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new SongHorizontalAdapter(this, true, false, null);
         bind.songRecyclerView.setAdapter(adapter);
         adapter.setItems(songs);
 
-        bind.playlistPagePlayButton.setOnClickListener(v -> {
+        bind.playlistHead.recordPlay.setOnClickListener(v -> {
             MediaManager.startQueue(mediaBrowserListenableFuture, new ArrayList<>(songs), 0);
             activity.setBottomSheetInPeek(true);
         });
-        bind.playlistPageShuffleButton.setOnClickListener(v -> {
+        bind.playlistHead.recordShuffle.setOnClickListener(v -> {
             List<Child> shuffled = new ArrayList<>(songs);
             Collections.shuffle(shuffled);
             MediaManager.startQueue(mediaBrowserListenableFuture, shuffled, 0);
