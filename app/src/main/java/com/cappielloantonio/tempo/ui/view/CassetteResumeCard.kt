@@ -11,6 +11,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
+import android.text.StaticLayout
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -71,7 +72,7 @@ class CassetteResumeCard @JvmOverloads constructor(
     private val wash = RecordWashView(context)
     private val coverHost: FrameLayout = if (layout == Layout.GROUND) MeltFrame(context, MELT) else FrameLayout(context)
     private val cover: ImageView = if (layout == Layout.GROUND) ImageView(context) else ShapeableImageView(context)
-    private val name = TextView(context)
+    private val name = WholeWordName(context)
     private val artist = TextView(context)
     private val song = TextView(context)
     private val track = FrameLayout(context)
@@ -250,7 +251,7 @@ class CassetteResumeCard @JvmOverloads constructor(
         savedMs: Long,
         durationMs: Long,
     ) {
-        name.text = recordName.uppercase(Locale.getDefault())
+        name.setName(recordName.uppercase(Locale.getDefault()))
         artist.text = artistName.orEmpty()
         artist.visibility = if (artistName.isNullOrEmpty()) GONE else VISIBLE
         song.text = songName.orEmpty()
@@ -366,6 +367,71 @@ class CassetteResumeCard @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         removeCallbacks(ticker)
         super.onDetachedFromWindow()
+    }
+
+    /**
+     * The record's name, cut at a whole word. A name too long for its lines ends on the last word that fits, with the
+     * ellipsis right after it ("OF THE…", never "OF THE …" or "DRIV…"). The view's own ellipsis stays as the fallback
+     * for one word longer than a whole line.
+     */
+    private class WholeWordName(context: Context) : TextView(context) {
+        private var full: CharSequence = ""
+        private var fittedWidth = -1
+
+        fun setName(name: CharSequence) {
+            if (name.toString() == full.toString()) return
+            full = name
+            // Home sets the card again on every change of history or queue, and a TextView of fixed width swaps
+            // new text in without measuring again: cut it here at the width it already has, or the view's own
+            // ellipsis comes back ("OF THE …")
+            val room = width - compoundPaddingLeft - compoundPaddingRight
+            if (room > 0) {
+                fittedWidth = room
+                text = fit(room)
+            } else {
+                fittedWidth = -1
+                text = name
+            }
+            requestLayout()
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val room = MeasureSpec.getSize(widthMeasureSpec) - compoundPaddingLeft - compoundPaddingRight
+            if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED && room > 0 && room != fittedWidth) {
+                // decide once per width, and change the text only when the answer differs, so a pass that decides
+                // the same asks for no new layout
+                fittedWidth = room
+                val shown = fit(room)
+                if (shown.toString() != text.toString()) text = shown
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+
+        private fun lines(candidate: CharSequence, room: Int): Int =
+            StaticLayout.Builder.obtain(candidate, 0, candidate.length, paint, room)
+                .setIncludePad(includeFontPadding)
+                .setLineSpacing(lineSpacingExtra, lineSpacingMultiplier)
+                .setBreakStrategy(breakStrategy)
+                .setHyphenationFrequency(hyphenationFrequency)
+                .build()
+                .lineCount
+
+        private fun fit(room: Int): CharSequence {
+            if (maxLines <= 0 || lines(full, room) <= maxLines) return full
+            val words = full.toString().split(' ').filter { it.isNotEmpty() }
+            for (count in words.size - 1 downTo 1) {
+                // no stray mark before the ellipsis either: "THE DRIVER:" ends "THE DRIVER…"
+                val kept = words.take(count).joinToString(" ").trimEnd(',', ';', ':', '-', '\u2013', '\u2014', '/', '&')
+                if (kept.isEmpty()) continue
+                val candidate = kept + ELLIPSIS
+                if (lines(candidate, room) <= maxLines) return candidate
+            }
+            return full
+        }
+
+        companion object {
+            private const val ELLIPSIS = "\u2026"
+        }
     }
 
     /** B: the cover's near edge, transparent to opaque over the first [share] of its width. */
