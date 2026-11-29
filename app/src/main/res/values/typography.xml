@@ -205,6 +205,17 @@
         <item name="android:textColor">@color/cs_ink</item>
         <item name="android:includeFontPadding">false</item>
     </style>
+    <!-- cassette: the section heading, one part (the kit's SectionHead; AND-04, design wave 6 stop 5): the shout on
+         the kit's heading room, 28 over and 12 under, 20 from each side. Every heading on a page wears this style; a
+         page never types its own padding again (they had drifted to 24 or 26 over, and 4 or 8 under). -->
+    <style name="Cassette.SectionHead" parent="Cassette.Role.Shout">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/kit_heading_side</item>
+        <item name="android:paddingEnd">@dimen/kit_heading_side</item>
+        <item name="android:paddingTop">@dimen/kit_heading_top</item>
+        <item name="android:paddingBottom">@dimen/kit_heading_bottom</item>
+    </style>
     <style name="Cassette.Role.PageTitle" parent="CassetteDisplay">
         <item name="android:textSize">@dimen/kit_type_page_title</item>
         <item name="android:textFontWeight">800</item>

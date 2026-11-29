@@ -105,13 +105,9 @@
                      cloud named; a tap plays it now -->
                 <TextView
                     android:id="@+id/queue_then"
-                    style="@style/Cassette.Role.Shout"
+                    style="@style/Cassette.SectionHead"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="20dp"
-                    android:paddingTop="24dp"
-                    android:paddingEnd="20dp"
-                    android:paddingBottom="8dp"
                     android:visibility="gone" />
 
                 <LinearLayout

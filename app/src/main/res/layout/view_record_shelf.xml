@@ -15,13 +15,9 @@
 
     <TextView
         android:id="@+id/shelf_heading"
-        style="@style/Cassette.Role.Shout"
+        style="@style/Cassette.SectionHead"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="20dp"
-        android:paddingTop="28dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="12dp"
         tools:text="MORE LIKE in rainbows" />
 
     <androidx.recyclerview.widget.RecyclerView

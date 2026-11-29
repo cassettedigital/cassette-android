@@ -49,10 +49,10 @@ public class CassetteMixListAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (viewType == HEADING) {
-            TextView heading = new TextView(new android.view.ContextThemeWrapper(parent.getContext(), R.style.Cassette_Role_Shout));
-            heading.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            // the list keeps the page's edge less 4, so the heading takes 4 a side; its room over and under is the kit's
             float d = parent.getResources().getDisplayMetrics().density;
-            heading.setPadding(Math.round(4 * d), Math.round(28 * d), Math.round(4 * d), Math.round(8 * d));
+            TextView heading = com.cappielloantonio.tempo.util.CassetteSectionHead.inList(parent.getContext(), Math.round(4 * d));
+            heading.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             heading.setText(parent.getContext().getString(R.string.cassette_made_for_you).toUpperCase(java.util.Locale.getDefault()));
             return new RecyclerView.ViewHolder(heading) { };
         }

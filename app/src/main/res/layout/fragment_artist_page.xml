@@ -173,13 +173,9 @@
 
                 <TextView
                     android:id="@+id/most_played_heading"
-                    style="@style/Cassette.Role.Shout"
+                    style="@style/Cassette.SectionHead"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="20dp"
-                    android:paddingTop="28dp"
-                    android:paddingEnd="20dp"
-                    android:paddingBottom="8dp"
                     android:text="@string/cassette_most_played"
                     android:textAllCaps="true" />
 
@@ -199,13 +195,9 @@
                 tools:visibility="visible">
 
                 <TextView
-                    style="@style/Cassette.Role.Shout"
+                    style="@style/Cassette.SectionHead"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="20dp"
-                    android:paddingTop="28dp"
-                    android:paddingEnd="20dp"
-                    android:paddingBottom="12dp"
                     android:text="@string/cassette_albums"
                     android:textAllCaps="true" />
 

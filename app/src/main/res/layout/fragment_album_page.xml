@@ -138,13 +138,9 @@
 
                 <TextView
                     android:id="@+id/more_by_heading"
-                    style="@style/Cassette.Role.Shout"
+                    style="@style/Cassette.SectionHead"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="20dp"
-                    android:paddingTop="28dp"
-                    android:paddingEnd="20dp"
-                    android:paddingBottom="12dp"
                     tools:text="MORE BY radiohead" />
 
                 <androidx.recyclerview.widget.RecyclerView

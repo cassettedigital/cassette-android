@@ -557,9 +557,7 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
             if ("resume".equals(row.getKind())) continue;
             if ("all-shelves".equals(row.getKind())) {
                 // All shelves today: a plain row that opens every shelf made today
-                android.widget.TextView link = new android.widget.TextView(new android.view.ContextThemeWrapper(requireContext(), R.style.Cassette_Role_Shout));
-                float d = getResources().getDisplayMetrics().density;
-                link.setPadding(Math.round(20 * d), Math.round(28 * d), Math.round(20 * d), Math.round(12 * d));
+                android.widget.TextView link = com.cappielloantonio.tempo.util.CassetteSectionHead.make(requireContext());
                 android.util.TypedValue ripple = new android.util.TypedValue();
                 requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
                 link.setBackgroundResource(ripple.resourceId);

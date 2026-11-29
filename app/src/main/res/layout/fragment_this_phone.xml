@@ -132,13 +132,9 @@
 
                 <TextView
                     android:id="@+id/this_phone_kept_off_heading"
-                    style="@style/Cassette.Role.Shout"
+                    style="@style/Cassette.SectionHead"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingStart="20dp"
-                    android:paddingTop="28dp"
-                    android:paddingEnd="20dp"
-                    android:paddingBottom="12dp"
                     tools:text="KEPT OFF this phone" />
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -165,13 +161,9 @@
             <!-- BIGGEST first: long-press one to remove it -->
             <TextView
                 android:id="@+id/this_phone_biggest_heading"
-                style="@style/Cassette.Role.Shout"
+                style="@style/Cassette.SectionHead"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="20dp"
-                android:paddingTop="28dp"
-                android:paddingEnd="20dp"
-                android:paddingBottom="8dp"
                 android:visibility="gone"
                 tools:text="BIGGEST first"
                 tools:visibility="visible" />
