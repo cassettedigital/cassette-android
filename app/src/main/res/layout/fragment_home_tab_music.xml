@@ -163,82 +163,19 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- cassette: Resume card (iOS hero) — last played track, one tap back in -->
-        <com.google.android.material.card.MaterialCardView
+        <!-- cassette: Resume card, "this is what you were playing" (the now-playing round): the record's wash behind
+             it, its name, the artist in its ink, the song and one disc. Its two layouts and their numbers live in
+             CassetteResumeCard; 136 is its one height. -->
+        <com.cappielloantonio.tempo.ui.view.CassetteResumeCard
             android:id="@+id/home_resume_card"
-            style="?attr/materialCardViewFilledStyle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="136dp"
             android:layout_marginStart="16dp"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="14dp"
             android:visibility="gone"
-            app:cardCornerRadius="18dp"
-            tools:visibility="visible">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
-
-                <ImageView
-                    android:id="@+id/home_resume_cover"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:scaleType="centerCrop" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="8dp">
-
-                    <TextView
-                        style="@style/TitleSmall"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.1"
-                        android:textAllCaps="true"
-                        android:text="@string/home_resume_eyebrow" />
-
-                    <TextView
-                        android:id="@+id/home_resume_title"
-                        style="@style/LabelLarge"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:paddingTop="2dp" />
-
-                    <TextView
-                        android:id="@+id/home_resume_artist"
-                        style="@style/TitleMedium"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1" />
-                </LinearLayout>
-
-                <!-- cassette: the play disc ending a wide card, the kit's card step (40) and its
-                     rounded glyph, as the On now cards draw it (C-play-sizes, design wave 6). -->
-                <ImageButton
-                    android:id="@+id/home_resume_play"
-                    android:layout_width="@dimen/kit_key_card"
-                    android:layout_height="@dimen/kit_key_card"
-                    android:background="@drawable/cs_cream_disc"
-                    android:contentDescription="@string/home_resume_eyebrow"
-                    android:scaleType="fitCenter"
-                    android:padding="11dp"
-                    android:paddingStart="12dp"
-                    android:src="@drawable/cs_play_glyph"
-                    app:tint="?attr/colorSurface" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            tools:visibility="visible" />
 
 
         <!-- cassette: One Home. The cloud's rows, in its order, drawn here from

@@ -219,10 +219,13 @@ object CoverTintMath {
         return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
     }
 
+    /** The wash's room (the kit's `Wash`): the cover's hue at one strength; a grey cover the warm neutral room. */
     fun room(base: Int): Int {
+        val w = CassetteKitTokens.Wash
         val (h, s, _) = hsl(base)
-        if (s < 0.08) return hslToRGB(0.09, 0.25, 0.45)
-        return hslToRGB(h, min(max(s, 0.4), 0.65), 0.45)
+        if (s < w.roomGreyBelow) return hslToRGB(w.roomGreyHue.toDouble(), w.roomGreySaturation.toDouble(), w.roomLightness.toDouble())
+        val sat = min(max(s, w.roomSaturationMin.toDouble()), w.roomSaturationMax.toDouble())
+        return hslToRGB(h, sat, w.roomLightness.toDouble())
     }
 
     fun readable(base: Int): Int {

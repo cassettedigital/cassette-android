@@ -270,13 +270,6 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         }
 
         bind.homeResumeCard.setVisibility(View.VISIBLE);
-        bind.homeResumeTitle.setText(track.getTitle());
-        bind.homeResumeArtist.setText(track.getArtist());
-
-        CustomGlideRequest.Builder
-                .from(requireContext(), track.getCoverArtId(), CustomGlideRequest.ResourceType.Song)
-                .build()
-                .into(bind.homeResumeCover);
 
         final com.cappielloantonio.tempo.subsonic.models.Child target = track;
         final long savedPositionMs = resumeFromQueue != null
@@ -285,11 +278,23 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
                 ? resumeFromQueue.getPlayingChanged()
                 : 0L;
 
+        // cassette (the now-playing round): the card names the record; the song is the line under the artist
+        String record = target.getAlbum() != null && !target.getAlbum().isEmpty() ? target.getAlbum() : target.getTitle();
+        long durationMs = target.getDuration() != null ? target.getDuration() * 1000L : 0L;
+        bind.homeResumeCard.show(record, target.getArtist(), target.getTitle(), target.getCoverArtId(),
+                target.getAlbumId(), savedPositionMs, durationMs);
+        bind.homeResumeCard.setPlayer(mediaBrowserListenableFuture);
+
         // cassette: iOS splits these two. Tapping the card OPENS the record;
         // only the play button makes sound. Ours played on any tap, so an
         // exploratory press on the biggest thing on the screen started audio.
         bind.homeResumeCard.setOnClickListener(v -> openResumeContainer(target));
-        bind.homeResumePlay.setOnClickListener(v -> {
+        bind.homeResumeCard.setOnDisc(current -> {
+            // the disc pauses the record while it plays, and plays it on from where the player holds it
+            if (current) {
+                MediaManager.togglePlayPause(mediaBrowserListenableFuture);
+                return;
+            }
             // cassette (BUG-943): carry on with the record, from this song, at the
             // saved position. It used to clear the queue and play this one song.
             MediaManager.resume(mediaBrowserListenableFuture, target, savedPositionMs);
@@ -835,6 +840,8 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
 
     private void initializeMediaBrowser() {
         mediaBrowserListenableFuture = new MediaBrowser.Builder(requireContext(), new SessionToken(requireContext(), new ComponentName(requireContext(), MediaService.class))).buildAsync();
+        // the Resume card asks this player whether its record plays (it may have drawn before the player connected)
+        if (bind != null) bind.homeResumeCard.setPlayer(mediaBrowserListenableFuture);
     }
 
     private void releaseMediaBrowser() {

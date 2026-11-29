@@ -79,16 +79,20 @@ class CoverGlowView @JvmOverloads constructor(
         private val blurrer = Executors.newSingleThreadExecutor()
         private val main = Handler(Looper.getMainLooper())
 
-        /** Downsample to 32px and blur, off the main thread. */
-        private fun makeTiny(source: Bitmap): Bitmap {
+        /**
+         * Downsample to [longSide] px and blur with three box passes of [radius], off the main thread. Three passes
+         * of radius r come to a Gaussian of about sqrt(r(r+1)) px. The glows use 32px and 3; a record's wash
+         * (RecordWashView) the kit's own numbers.
+         */
+        internal fun makeTiny(source: Bitmap, longSide: Float = 32f, radius: Int = 3): Bitmap {
             val longest = max(source.width, source.height).coerceAtLeast(1)
-            val scale = 32f / longest
+            val scale = longSide / longest
             val w = (source.width * scale).roundToInt().coerceAtLeast(1)
             val h = (source.height * scale).roundToInt().coerceAtLeast(1)
             val small = Bitmap.createScaledBitmap(source, w, h, true).copy(Bitmap.Config.ARGB_8888, true)
-            boxBlur(small, 3)
-            boxBlur(small, 3)
-            boxBlur(small, 3)
+            boxBlur(small, radius)
+            boxBlur(small, radius)
+            boxBlur(small, radius)
             return small
         }
 
