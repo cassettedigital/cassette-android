@@ -105,6 +105,27 @@ object CassetteKitTokens {
         val kicker = TypeRole("dm_mono", 500, 13f, 2f, true, false)
         val meta = TypeRole("dm_mono", 500, 13f, 1.7f, true, false)
     }
+    /** One wash behind a record (tokens.json wash; nowplaying/spec.md): the room, the light and the glass. */
+    object Wash {
+        const val roomSaturationMin: Float = 0.4f
+        const val roomSaturationMax: Float = 0.65f
+        const val roomLightness: Float = 0.45f
+        const val roomGreyBelow: Float = 0.08f
+        const val roomGreyHue: Float = 0.09f
+        const val roomGreySaturation: Float = 0.25f
+        /** The warm neutral an unread cover stands in with: the colour role tintNeutral. */
+        val roomNeutral = Color.tintNeutral
+        const val lightDownsample: Float = 32f
+        const val lightBlur: Float = 8f
+        const val lightScale: Float = 1.4f
+        const val lightCentre: Float = 0.42f
+        const val lightPlaying: Float = 0.75f
+        const val lightPaused: Float = 0.62f
+        /** The glass's alpha at each stop, from the cover's end (0) to the far end (1), as alpha, location pairs. */
+        val glassStops: List<Pair<Float, Float>> = listOf(0.5f to 0f, 0.62f to 0.42f, 0.86f to 0.62f, 0.9f to 1f)
+        const val liftMs: Int = 900
+        const val changeMs: Int = 600
+    }
     object Opacity {
         const val faint: Float = 0.08f
         const val scrim: Float = 0.5f
@@ -266,6 +287,10 @@ object CassetteKitTokens {
             val line = TypeRole("newsreader", 400, 15f, 15f, 1.45f, 0f, false)
             val figures = TypeRole("dm_mono", 500, 11f, 11f, 1.3f, 0.08f, false)
             val emphasis = TypeRole("barlow_condensed", 800, 34f, 60f, 0.9f, 0f, true)
+            val lede = TypeRole("newsreader", 400, 18f, 22f, 1.45f, 0f, false)
+            val claim = TypeRole("newsreader", 600, 20f, 24f, 1.25f, -0.005f, false)
+            val quote = TypeRole("newsreader", 400, 21f, 27f, 1.33f, -0.005f, false)
+            val bigQuote = TypeRole("newsreader", 400, 30f, 56f, 1.1f, -0.012f, false)
         }
     }
     /** The page's frame (tokens.json `layout`). */
@@ -287,8 +312,10 @@ object CassetteKitTokens {
         const val sectionMax: Float = 80f
         const val shelfMin: Float = 24f
         const val shelfMax: Float = 32f
-        const val readingMin: Float = 72f
-        const val readingMax: Float = 128f
+        const val readingMin: Float = 64f
+        const val readingMax: Float = 96f
+        const val pointMin: Float = 44f
+        const val pointMax: Float = 72f
         const val underLargeMin: Float = 16f
         const val underLargeMax: Float = 24f
         const val underSmallMin: Float = 12f
