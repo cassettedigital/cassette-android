@@ -114,7 +114,13 @@ class CassetteKitTokensTest {
             for (key in keys) {
                 assertTrue(page, "android:layout_width=\"wrap_content\"" in key)
                 assertTrue(page, "layout_weight" !in key)
+                // the row owns the gap between its keys
+                assertTrue(page, "layout_marginEnd" !in key && "layout_marginStart" !in key)
             }
+            // the keys sit in the one row part, never a hand-built LinearLayout (AND-06)
+            val row = Regex("""<com\.cappielloantonio\.tempo\.ui\.view\.CassettePillRow\b(.*?)</com\.cappielloantonio\.tempo\.ui\.view\.CassettePillRow>""", RegexOption.DOT_MATCHES_ALL)
+                .find(text)?.groupValues?.get(1)
+            assertTrue(page, row != null && keys.all { it in row })
         }
     }
 

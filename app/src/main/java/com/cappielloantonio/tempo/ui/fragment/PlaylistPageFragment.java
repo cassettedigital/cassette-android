@@ -229,8 +229,7 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
     private void refreshPlayButtonState() {
         if (bind == null) return;
         boolean playing = com.cappielloantonio.tempo.util.CassetteNowPlaying.current().isPlaying && isThisPlaylistCurrent();
-        bind.playlistPagePlayButton.setText(playing ? R.string.cassette_pause : R.string.cassette_play);
-        bind.playlistPagePlayButton.setIconResource(playing ? R.drawable.cs_pause_glyph : R.drawable.cs_play_glyph);
+        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.playlistPagePlayButton, playing);
     }
 
     /** The playlist's own cover (your pick, else its preset), lighting the page. Never a mosaic. */

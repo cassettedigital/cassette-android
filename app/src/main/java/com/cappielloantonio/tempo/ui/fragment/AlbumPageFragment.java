@@ -346,8 +346,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     private void refreshPlayButtonState() {
         if (bind == null) return;
         boolean playingThisAlbum = CassetteNowPlaying.current().isPlaying && isThisAlbumCurrent(albumSongs);
-        bind.albumPagePlayButton.setText(playingThisAlbum ? R.string.cassette_pause : R.string.cassette_play);
-        bind.albumPagePlayButton.setIconResource(playingThisAlbum ? R.drawable.cs_pause_glyph : R.drawable.cs_play_glyph);
+        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.albumPagePlayButton, playingThisAlbum);
     }
 
     /** cassette: is the track currently loaded one of this album's? */

@@ -220,16 +220,17 @@ public class StationPageFragment extends Fragment {
         if (bind == null) return;
         boolean playing = onAir() && CassetteNowPlaying.current().isPlaying;
         // Tune in, as the website's station key says it (its RadioTuneInKey; design wave 6)
-        bind.stationPlay.setText(playing ? R.string.cassette_stop : R.string.cassette_tune_in);
-        bind.stationPlay.setIconResource(playing ? R.drawable.cs_pause_glyph : R.drawable.cs_play_glyph);
+        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.stationPlay, playing, R.string.cassette_tune_in, R.string.cassette_stop);
     }
 
     private void paintSave() {
         if (bind == null) return;
         boolean saved = CassetteRadioSaved.isSaved(requireContext(), station.getSlug());
-        bind.stationSave.setText(saved ? R.string.cassette_saved : R.string.cassette_save);
-        // the kit's bookmark, filled once saved, never a check (the founder, 2026-11-19; design wave 6)
-        bind.stationSave.setIconResource(saved ? R.drawable.ic_cs_bookmark_filled : R.drawable.ic_cs_bookmark);
+        // the kit's bookmark, filled once saved, never a check (the founder, 2026-11-19; design wave 6), through its
+        // row so a Save that has given up its word keeps the right one
+        com.cappielloantonio.tempo.ui.view.CassettePillRow.show(bind.stationSave,
+                saved ? R.string.cassette_saved : R.string.cassette_save,
+                saved ? R.drawable.ic_cs_bookmark_filled : R.drawable.ic_cs_bookmark);
     }
 
     private void toggleSave() {

@@ -89,18 +89,16 @@
                         android:layout_marginTop="10dp"
                         tools:text="SEATTLE · LIVE" />
 
-                    <LinearLayout
+                    <com.cappielloantonio.tempo.ui.view.CassettePillRow
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="18dp"
-                        android:orientation="horizontal">
+                        android:layout_marginTop="18dp">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/station_play"
                             style="@style/Cassette.Pill.Play"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="@dimen/kit_space_12"
                             android:text="@string/cassette_tune_in" />
 
                         <com.google.android.material.button.MaterialButton
@@ -109,7 +107,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/cassette_save" />
-                    </LinearLayout>
+                    </com.cappielloantonio.tempo.ui.view.CassettePillRow>
                 </LinearLayout>
             </FrameLayout>
 
