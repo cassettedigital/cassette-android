@@ -566,8 +566,8 @@
         <item quantity="one">%d album</item>
         <item quantity="other">%d albums</item>
     </plurals>
-    <string name="cassette_play_next">Play Next</string>
-    <string name="cassette_add_to_queue">Add to Queue</string>
+    <string name="cassette_play_next">Play next</string>
+    <string name="cassette_add_to_queue">Add to queue</string>
     <string name="cassette_edit">Edit</string>
     <string name="cassette_previous">Previous</string>
     <string name="cassette_next">Next</string>
@@ -624,7 +624,7 @@
     <string name="cassette_credit_title">Built on Tempo</string>
     <string name="cassette_credit_summary">Free software under the GPL v3. Tap for the source.</string>
     <string name="cassette_resync_started">Checking your computer for changes</string>
-    <string name="cassette_remove_from_phone">Remove from This Phone</string>
+    <string name="cassette_remove_from_phone">Remove from this phone</string>
     <string name="cassette_remove_title">Remove “%1$s” from this phone?</string>
     <string name="cassette_remove_message">It stays on your computer.</string>
     <string name="cassette_removed">Removed from this phone</string>

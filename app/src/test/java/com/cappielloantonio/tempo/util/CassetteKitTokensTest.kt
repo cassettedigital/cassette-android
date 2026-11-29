@@ -206,4 +206,21 @@ class CassetteKitTokensTest {
             }
         }
     }
+    /**
+     * A record's actions are one sheet (sheet_record_actions, the kit's Menu): the album sheet and the artist
+     * sheet both draw it, and every sheet row (the account sheet's too) is the one row, Cassette.Sheet.Row.
+     */
+    @Test
+    fun recordSheetsAreOneSheet() {
+        val code = File("src/main/java/com/cappielloantonio/tempo/ui/fragment/bottomsheetdialog")
+        for (sheet in listOf("AlbumBottomSheetDialog.java", "ArtistBottomSheetDialog.java")) {
+            assertTrue(sheet, "R.layout.sheet_record_actions" in File(code, sheet).readText())
+        }
+        val rows = Regex("""<TextView\b(.*?)/>""", RegexOption.DOT_MATCHES_ALL)
+        for (layout in listOf("sheet_record_actions.xml", "sheet_account.xml")) {
+            val text = File(res, "layout/$layout").readText()
+            val sheetRows = rows.findAll(text).map { it.groupValues[1] }.filter { "android:id=\"@+id/" in it && "_sheet_" in it && "name" !in it && "line" !in it && "computer" !in it }
+            for (row in sheetRows) assertTrue("$layout: $row", "@style/Cassette.Sheet.Row" in row)
+        }
+    }
 }

@@ -53,13 +53,7 @@
 
     <TextView
         android:id="@+id/account_sheet_settings"
-        style="@style/Cassette.Role.TileLabel"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
+        style="@style/Cassette.Sheet.Row"
         android:text="@string/menu_settings_button" />
 
     <Space
@@ -68,13 +62,7 @@
 
     <TextView
         android:id="@+id/account_sheet_sign_out"
-        style="@style/Cassette.Role.TileLabel"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
+        style="@style/Cassette.Sheet.Row"
         android:text="@string/settings_logout_title"
         android:textColor="@color/cs_danger" />
 </LinearLayout>

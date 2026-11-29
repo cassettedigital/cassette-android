@@ -97,7 +97,8 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
         if (item.getItemId() == R.id.action_artist_options) {
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.ARTIST_OBJECT, artistPageViewModel.getArtist());
-            Navigation.findNavController(requireView()).navigate(R.id.artistBottomSheetDialog, bundle);
+            // from their own page: the keys behind the sheet already play them
+            Navigation.findNavController(requireView()).navigate(R.id.artistBottomSheetDialog, com.cappielloantonio.tempo.util.CassetteRecordSheet.onItsPage(bundle));
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -521,7 +522,8 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onAlbumLongClick(Bundle bundle) {
-        Navigation.findNavController(requireView()).navigate(R.id.albumBottomSheetDialog, bundle);
+        // one of this artist's albums: Go to artist would go nowhere new
+        Navigation.findNavController(requireView()).navigate(R.id.albumBottomSheetDialog, com.cappielloantonio.tempo.util.CassetteRecordSheet.onArtistPage(bundle));
     }
 
     @Override

@@ -230,6 +230,17 @@
         <item name="shapeAppearanceOverlay">@style/Cassette.Shape.Button</item>
     </style>
 
+    <!-- cassette: one row of a sheet (the account sheet's and a record's actions, design wave 6 stop 5): the tile
+         label in ink, 56 tall, from the page's 20 edge, the whole row the tap. -->
+    <style name="Cassette.Sheet.Row" parent="Cassette.Role.TileLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/kit_space_20</item>
+        <item name="android:paddingEnd">@dimen/kit_space_20</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
     <!-- cassette: artwork corners from the kit (radius.artworkTile 3, artworkRow 5). -->
     <style name="CassetteArtworkTile" parent="">
         <item name="cornerFamily">rounded</item>

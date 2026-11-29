@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: a record's actions, one sheet (the kit's Menu on Android; PXL-09, PXL-V04, design wave 6 stop 5).
+     The album sheet and the artist sheet are this one layout, in the account sheet's look (sheet_account): the
+     record on top, its picture ringed (a circle for an artist), then one row per action in one order:
+     Play and Shuffle (only away from the record's own page, whose keys already play it), Play next, Add to
+     queue, the phone's own actions, Go to artist (an album away from its artist's page), Share. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/record_sheet_picture"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/CassetteArtworkRow"
+            app:strokeColor="@color/cs_tile_ring"
+            app:strokeWidth="1dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/record_sheet_name"
+                style="@style/Cassette.Role.CardTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="IN RAINBOWS" />
+
+            <TextView
+                android:id="@+id/record_sheet_line"
+                style="@style/LabelCardSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Radiohead" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/record_sheet_play"
+        style="@style/Cassette.Sheet.Row"
+        android:text="@string/cassette_play" />
+
+    <TextView
+        android:id="@+id/record_sheet_shuffle"
+        style="@style/Cassette.Sheet.Row"
+        android:text="@string/cassette_shuffle" />
+
+    <TextView
+        android:id="@+id/record_sheet_play_next"
+        style="@style/Cassette.Sheet.Row"
+        android:text="@string/cassette_play_next" />
+
+    <TextView
+        android:id="@+id/record_sheet_add_to_queue"
+        style="@style/Cassette.Sheet.Row"
+        android:text="@string/cassette_add_to_queue" />
+
+    <TextView
+        android:id="@+id/record_sheet_download"
+        style="@style/Cassette.Sheet.Row"
+        android:text="@string/album_bottom_sheet_download_all"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/record_sheet_remove"
+        style="@style/Cassette.Sheet.Row"
+        android:text="@string/cassette_remove_from_phone"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/record_sheet_go_to_artist"
+        style="@style/Cassette.Sheet.Row"
+        android:text="@string/album_bottom_sheet_go_to_artist"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/record_sheet_share"
+        style="@style/Cassette.Sheet.Row"
+        android:text="@string/album_bottom_sheet_share"
+        android:visibility="gone" />
+</LinearLayout>

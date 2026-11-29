@@ -41,7 +41,8 @@ public class ArtistBottomSheetDialog extends BottomSheetDialogFragment implement
     @Nullable
     @Override
     public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.bottom_sheet_artist_dialog, container, false);
+        // one sheet for a record's actions (sheet_record_actions; PXL-09, PXL-V04, design wave 6 stop 5)
+        View view = inflater.inflate(R.layout.sheet_record_actions, container, false);
 
         artist = this.requireArguments().getParcelable(Constants.ARTIST_OBJECT);
 
@@ -68,30 +69,28 @@ public class ArtistBottomSheetDialog extends BottomSheetDialogFragment implement
 
     // TODO Utilizzare il viewmodel come tramite ed evitare le chiamate dirette
     private void init(View view) {
-        ImageView coverArtist = view.findViewById(R.id.artist_cover_image_view);
+        // the artist in a circle (PXL-18), their own photo or one of their records (D46), never a stock figure
+        ImageView coverArtist = com.cappielloantonio.tempo.util.CassetteRecordSheet.head(view,
+                artistBottomSheetViewModel.getArtist().getName(), null, true);
         CustomGlideRequest.Builder
                 .from(requireContext(), artistBottomSheetViewModel.getArtist().getCoverArtId(), CustomGlideRequest.ResourceType.Artist)
                 .build()
                 .into(coverArtist);
 
-        TextView nameArtist = view.findViewById(R.id.song_title_text_view);
-        nameArtist.setText(artistBottomSheetViewModel.getArtist().getName());
-        nameArtist.setSelected(true);
-
-        // cassette: no heart (BUG-947); everything here plays the artist's songs on this phone
-        view.findViewById(R.id.button_favorite).setVisibility(View.GONE);
-        view.findViewById(R.id.play_artist_text_view).setOnClickListener(v -> withSongs(songs -> {
+        // everything here plays the artist's songs on this phone; Play and Shuffle only away from their page
+        com.cappielloantonio.tempo.util.CassetteRecordSheet.playRows(view, getArguments());
+        view.findViewById(R.id.record_sheet_play).setOnClickListener(v -> withSongs(songs -> {
             MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
             ((MainActivity) requireActivity()).setBottomSheetInPeek(true);
         }));
-        view.findViewById(R.id.play_random_text_view).setOnClickListener(v -> withSongs(songs -> {
+        view.findViewById(R.id.record_sheet_shuffle).setOnClickListener(v -> withSongs(songs -> {
             java.util.Collections.shuffle(songs);
             MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
             ((MainActivity) requireActivity()).setBottomSheetInPeek(true);
         }));
-        view.findViewById(R.id.play_next_text_view).setOnClickListener(v -> withSongs(songs ->
+        view.findViewById(R.id.record_sheet_play_next).setOnClickListener(v -> withSongs(songs ->
                 MediaManager.enqueue(mediaBrowserListenableFuture, songs, true)));
-        view.findViewById(R.id.add_to_queue_text_view).setOnClickListener(v -> withSongs(songs ->
+        view.findViewById(R.id.record_sheet_add_to_queue).setOnClickListener(v -> withSongs(songs ->
                 MediaManager.enqueue(mediaBrowserListenableFuture, songs, false)));
     }
 

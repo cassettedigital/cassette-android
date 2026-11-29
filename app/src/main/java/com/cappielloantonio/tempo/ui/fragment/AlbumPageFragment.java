@@ -119,7 +119,8 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         if (item.getItemId() == R.id.action_album_options) {
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.ALBUM_OBJECT, requireArguments().getParcelable(Constants.ALBUM_OBJECT));
-            Navigation.findNavController(requireView()).navigate(R.id.albumBottomSheetDialog, bundle);
+            // from its own page: the keys behind the sheet already play it
+            Navigation.findNavController(requireView()).navigate(R.id.albumBottomSheetDialog, com.cappielloantonio.tempo.util.CassetteRecordSheet.onItsPage(bundle));
             return true;
         }
 

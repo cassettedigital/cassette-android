@@ -58,7 +58,8 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
     @Nullable
     @Override
     public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.bottom_sheet_album_dialog, container, false);
+        // one sheet for a record's actions (sheet_record_actions; PXL-09, PXL-V04, design wave 6 stop 5)
+        View view = inflater.inflate(R.layout.sheet_record_actions, container, false);
 
         album = this.requireArguments().getParcelable(Constants.ALBUM_OBJECT);
 
@@ -85,49 +86,24 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
     }
 
     private void init(View view) {
-        ImageView coverAlbum = view.findViewById(R.id.album_cover_image_view);
+        ImageView coverAlbum = com.cappielloantonio.tempo.util.CassetteRecordSheet.head(view,
+                albumBottomSheetViewModel.getAlbum().getName(), albumBottomSheetViewModel.getAlbum().getArtist(), false);
         CustomGlideRequest.Builder
                 .from(requireContext(), albumBottomSheetViewModel.getAlbum().getCoverArtId(), CustomGlideRequest.ResourceType.Album)
                 .build()
                 .into(coverAlbum);
 
-        TextView titleAlbum = view.findViewById(R.id.album_title_text_view);
-        titleAlbum.setText(albumBottomSheetViewModel.getAlbum().getName());
-        titleAlbum.setSelected(true);
-
-        TextView artistAlbum = view.findViewById(R.id.album_artist_text_view);
-        artistAlbum.setText(albumBottomSheetViewModel.getAlbum().getArtist());
-
-        ToggleButton favoriteToggle = view.findViewById(R.id.button_favorite);
-        favoriteToggle.setChecked(albumBottomSheetViewModel.getAlbum().getStarred() != null);
-        favoriteToggle.setOnClickListener(v -> {
-            albumBottomSheetViewModel.setFavorite();
-        });
-
-        TextView playRadio = view.findViewById(R.id.play_radio_text_view);
-        playRadio.setOnClickListener(v -> {
-            AlbumRepository albumRepository = new AlbumRepository();
-            albumRepository.getInstantMix(album, 20, new MediaCallback() {
-                @Override
-                public void onError(Exception exception) {
-                    exception.printStackTrace();
-                }
-
-                @Override
-                public void onLoadMedia(List<?> media) {
-                    MusicUtil.ratingFilter((ArrayList<Child>) media);
-
-                    if (!media.isEmpty()) {
-                        MediaManager.startQueue(mediaBrowserListenableFuture, (ArrayList<Child>) media, 0);
-                        ((MainActivity) requireActivity()).setBottomSheetInPeek(true);
-                    }
-
-                    dismissBottomSheet();
-                }
+        // Play and Shuffle away from the album's own page (its keys already play it); Play used to be missing
+        com.cappielloantonio.tempo.util.CassetteRecordSheet.playRows(view, getArguments());
+        view.findViewById(R.id.record_sheet_play).setOnClickListener(v -> {
+            new AlbumRepository().getAlbumTracks(album.getId()).observe(getViewLifecycleOwner(), songs -> {
+                MediaManager.startQueue(mediaBrowserListenableFuture, songs, 0);
+                ((MainActivity) requireActivity()).setBottomSheetInPeek(true);
+                dismissBottomSheet();
             });
         });
 
-        TextView playRandom = view.findViewById(R.id.play_random_text_view);
+        TextView playRandom = view.findViewById(R.id.record_sheet_shuffle);
         playRandom.setOnClickListener(v -> {
             AlbumRepository albumRepository = new AlbumRepository();
             albumRepository.getAlbumTracks(album.getId()).observe(getViewLifecycleOwner(), songs -> {
@@ -140,7 +116,7 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
             });
         });
 
-        TextView playNext = view.findViewById(R.id.play_next_text_view);
+        TextView playNext = view.findViewById(R.id.record_sheet_play_next);
         playNext.setOnClickListener(v -> albumBottomSheetViewModel.getAlbumTracks().observe(getViewLifecycleOwner(), songs -> {
             MediaManager.enqueue(mediaBrowserListenableFuture, songs, true);
             ((MainActivity) requireActivity()).setBottomSheetInPeek(true);
@@ -148,7 +124,7 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
             dismissBottomSheet();
         }));
 
-        TextView addToQueue = view.findViewById(R.id.add_to_queue_text_view);
+        TextView addToQueue = view.findViewById(R.id.record_sheet_add_to_queue);
         addToQueue.setOnClickListener(v -> albumBottomSheetViewModel.getAlbumTracks().observe(getViewLifecycleOwner(), songs -> {
             MediaManager.enqueue(mediaBrowserListenableFuture, songs, false);
             ((MainActivity) requireActivity()).setBottomSheetInPeek(true);
@@ -161,18 +137,20 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
         // phone via account sync, so "download all" / "remove all" mean nothing
         // and are hidden. When the account is in Server Mode (streaming), the
         // phone does not auto-mirror, so manual download becomes real again.
-        TextView downloadAll = view.findViewById(R.id.download_all_text_view);
-        TextView removeAll = view.findViewById(R.id.remove_all_text_view);
+        TextView downloadAll = view.findViewById(R.id.record_sheet_download);
+        TextView removeAll = view.findViewById(R.id.record_sheet_remove);
         boolean streaming = com.cappielloantonio.tempo.util.Preferences.isServerMode();
         if (!streaming) {
             downloadAll.setVisibility(View.GONE);
-            // cassette: Remove from This Phone (iPhone 41f7d64f). The files go now,
+            // cassette: Remove from this phone (iPhone 41f7d64f). The files go now,
             // and the cloud keeps the album off this phone so the next sync does
             // not bring it straight back. It stays on the computer.
             removeAll.setVisibility(View.VISIBLE);
             removeAll.setText(R.string.cassette_remove_from_phone);
             removeAll.setOnClickListener(v -> confirmRemoveFromPhone());
         } else {
+            downloadAll.setVisibility(View.VISIBLE);
+            removeAll.setText(R.string.album_bottom_sheet_remove_all);
             albumBottomSheetViewModel.getAlbumTracks().observe(getViewLifecycleOwner(), songs -> {
                 List<MediaItem> mediaItems = MappingUtil.mapDownloads(songs);
                 List<Download> downloads = songs.stream().map(Download::new).collect(Collectors.toList());
@@ -196,7 +174,11 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
             initDownloadUI(removeAll);
         }
 
-        TextView goToArtist = view.findViewById(R.id.go_to_artist_text_view);
+        TextView goToArtist = view.findViewById(R.id.record_sheet_go_to_artist);
+        // not from the artist's own page, which is right behind the sheet
+        boolean onArtistPage = getArguments() != null
+                && getArguments().getBoolean(com.cappielloantonio.tempo.util.CassetteRecordSheet.ON_ARTIST_PAGE, false);
+        goToArtist.setVisibility(onArtistPage ? View.GONE : View.VISIBLE);
         goToArtist.setOnClickListener(v -> albumBottomSheetViewModel.getArtist().observe(getViewLifecycleOwner(), artist -> {
             if (artist != null) {
                 Bundle bundle = new Bundle();
@@ -209,7 +191,7 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
             dismissBottomSheet();
         }));
 
-        TextView share = view.findViewById(R.id.share_text_view);
+        TextView share = view.findViewById(R.id.record_sheet_share);
         share.setOnClickListener(v -> albumBottomSheetViewModel.shareAlbum().observe(getViewLifecycleOwner(), sharedAlbum -> {
             if (sharedAlbum != null) {
                 ClipboardManager clipboardManager = (ClipboardManager) requireActivity().getSystemService(Context.CLIPBOARD_SERVICE);
