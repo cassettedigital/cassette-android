@@ -36,11 +36,11 @@ import kotlin.math.roundToInt
 /**
  * cassette: Home's Resume card, "this is what you were playing" (the now-playing round, nowplaying/spec.md §3), the
  * iPhone's ResumeCardCell on Android. The record's wash behind the whole card ([RecordWashView]); the record's name in
- * the card title's capitals (up to three lines, then cut at a whole word); the artist in the record's ink; under them, a quiet progress line
- * while the card knows where the song is, its room held so the words never move when it comes and goes. One disc on
- * the card's right side, centred, as today's card has it, plays the record, or pauses it while it plays.
- * No RESUME label and no mono: the card is the section. The cover at the card's start, the words beside it, the glass
- * running across from the cover: layout A, `beside`, the founder's pick of 2026-11-29.
+ * the card title's capitals, up to three lines, then cut at a whole word; the artist in the record's ink; under them,
+ * a quiet progress line while the card knows where the song is, its room held so the words never move when it comes
+ * and goes. One disc on the card's right side, centred, as today's card has it, plays the record, or pauses it while
+ * it plays. No RESUME label and no mono: the card is the section. The cover at the card's start, the words beside it,
+ * the glass running across from the cover: layout A, `beside`, the founder's pick of 2026-11-29.
  */
 class CassetteResumeCard @JvmOverloads constructor(
     context: Context,
@@ -189,8 +189,8 @@ class CassetteResumeCard @JvmOverloads constructor(
     }
 
     /**
-     * The record: its name and artist; [savedMs] of [durationMs] is where its song stopped, the progress line's stand-in
-     * while the player holds another record or none.
+     * The record: its name and artist; [savedMs] of [durationMs] is where its song stopped, the progress line's
+     * stand-in while the player holds another record or none.
      */
     fun show(
         recordName: String,

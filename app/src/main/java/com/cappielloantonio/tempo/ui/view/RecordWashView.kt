@@ -34,8 +34,8 @@ import kotlin.math.roundToInt
  *
  * 1. **The room**, a flat fill of the record's colour at one steady strength ([CoverTint.room]).
  * 2. **The light**, the cover itself, downsampled and blurred so it reads as a field, never a picture: a square of
- *    the host's long side × `lightScale`, its centre `lightCentre` of the length from the start, where the cover sits. 0.75 while
- *    the record plays, 0.62 paused, easing over `liftMs`. No tint, no saturation change.
+ *    the host's long side × `lightScale`, its centre `lightCentre` of the length from the start, where the cover
+ *    sits. 0.75 while the record plays, 0.62 paused, easing over `liftMs`. No tint, no saturation change.
  * 3. **The glass**, the paper's sunken surface, thinnest by the cover and thickest under the words (`glassStops`).
  *
  * No breathing: only the light's strength moves, with play and pause; with animations off nothing moves.
