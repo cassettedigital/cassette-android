@@ -34,7 +34,7 @@ import kotlin.math.roundToInt
  *
  * 1. **The room**, a flat fill of the record's colour at one steady strength ([CoverTint.room]).
  * 2. **The light**, the cover itself, downsampled and blurred so it reads as a field, never a picture: a square of
- *    the host's long side × `lightScale`, its centre `lightCentre` of the length from the cover's end. 0.75 while
+ *    the host's long side × `lightScale`, its centre `lightCentre` of the length from the start, where the cover sits. 0.75 while
  *    the record plays, 0.62 paused, easing over `liftMs`. No tint, no saturation change.
  * 3. **The glass**, the paper's sunken surface, thinnest by the cover and thickest under the words (`glassStops`).
  *
@@ -44,12 +44,6 @@ class RecordWashView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
-
-    /** The end of the host its cover sits at: the light's centre and the glass's thin end. */
-    enum class CoverEnd { START, END }
-
-    var coverEnd: CoverEnd = CoverEnd.START
-        set(value) { field = value; glassShader = null; invalidate() }
 
     /** Lifts the light while the record plays and settles it when paused. */
     var isPlaying: Boolean = false
@@ -167,7 +161,7 @@ class RecordWashView @JvmOverloads constructor(
         tiny?.let { bmp ->
             val side = max(w, h) * CassetteKitTokens.Wash.lightScale
             val along = CassetteKitTokens.Wash.lightCentre
-            val cx = if (coverEnd == CoverEnd.START) w * along else w * (1f - along)
+            val cx = w * along
             lightRect.set(cx - side / 2f, h / 2f - side / 2f, cx + side / 2f, h / 2f + side / 2f)
             srcRect.set(0, 0, bmp.width, bmp.height)
             lightPaint.alpha = (lightAlpha * 255).roundToInt()
@@ -179,11 +173,7 @@ class RecordWashView @JvmOverloads constructor(
             val stops = CassetteKitTokens.Wash.glassStops
             val colors = IntArray(stops.size) { (stops[it].first * 255).roundToInt() shl 24 or sunken }
             val positions = FloatArray(stops.size) { stops[it].second }
-            glassShader = if (coverEnd == CoverEnd.START) {
-                LinearGradient(0f, 0f, w, 0f, colors, positions, Shader.TileMode.CLAMP)
-            } else {
-                LinearGradient(w, 0f, 0f, 0f, colors, positions, Shader.TileMode.CLAMP)
-            }
+            glassShader = LinearGradient(0f, 0f, w, 0f, colors, positions, Shader.TileMode.CLAMP)
             glassWidth = width
         }
         glassPaint.shader = glassShader

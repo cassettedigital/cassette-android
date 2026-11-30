@@ -3,13 +3,7 @@ package com.cappielloantonio.tempo.ui.view
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
-import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.text.StaticLayout
 import android.text.TextUtils
@@ -44,34 +38,24 @@ import kotlin.math.roundToInt
  * iPhone's ResumeCardCell on Android. The record's wash behind the whole card ([RecordWashView]); the record's name in
  * the card title's capitals (two lines, then cut); the artist in the record's ink; the song; a progress line while
  * the card knows where the song is; one disc on the cover's corner that plays the record, or pauses it while it plays.
- * No RESUME label and no mono: the card is the section.
- *
- * Two layouts while the founder picks one, as the windows build them:
- * - **A `beside`**: the cover at the card's start, the words beside it, the glass running across from the cover.
- * - **B `ground`**: the cover at the card's end, its whole height, its near edge melting into the wash over 45%.
- *
- * B is the debug preference `resumeLayout` = `ground` in the `cassette_debug` preferences; A otherwise.
+ * No RESUME label and no mono: the card is the section. The cover at the card's start, the words beside it, the glass
+ * running across from the cover: layout A, `beside`, the founder's pick of 2026-11-29.
  */
 class CassetteResumeCard @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : FrameLayout(context, attrs) {
 
-    enum class Layout { BESIDE, GROUND }
-
     /** The disc was pressed; [current] says whether the player holds this record now (playing or paused). */
     fun interface OnDisc {
         fun onDisc(current: Boolean)
     }
 
-    val layout: Layout = readLayout(context)
-
     private val density = resources.displayMetrics.density
     private fun dp(v: Float): Int = (v * density).roundToInt()
 
     private val wash = RecordWashView(context)
-    private val coverHost: FrameLayout = if (layout == Layout.GROUND) MeltFrame(context, MELT) else FrameLayout(context)
-    private val cover: ImageView = if (layout == Layout.GROUND) ImageView(context) else ShapeableImageView(context)
+    private val cover = ShapeableImageView(context)
     private val name = WholeWordName(context)
     private val artist = TextView(context)
     private val song = TextView(context)
@@ -116,53 +100,29 @@ class CassetteResumeCard @JvmOverloads constructor(
         addView(wash, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         buildWords()
         buildDisc()
-        when (layout) {
-            Layout.BESIDE -> buildBeside()
-            Layout.GROUND -> buildGround()
-        }
+        buildCard()
         applyTint(CoverTint.NEUTRAL)
         setPlayback(playing = false, progress = null)
     }
 
-    private fun buildBeside() {
-        wash.coverEnd = RecordWashView.CoverEnd.START
-        (cover as ShapeableImageView).apply {
-            shapeAppearanceModel = ShapeAppearanceModel.builder(context, 0, R.style.CassetteArtworkTile).build()
-            strokeColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.cs_tile_ring))
-            strokeWidth = density
-        }
+    private fun buildCard() {
+        cover.shapeAppearanceModel = ShapeAppearanceModel.builder(context, 0, R.style.CassetteArtworkTile).build()
+        cover.strokeColor = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.cs_tile_ring))
+        cover.strokeWidth = density
         cover.scaleType = ImageView.ScaleType.CENTER_CROP
-        coverHost.addView(cover, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(coverHost, LayoutParams(dp(BESIDE_COVER), dp(BESIDE_COVER), Gravity.START or Gravity.CENTER_VERTICAL).apply {
+        addView(cover, LayoutParams(dp(COVER), dp(COVER), Gravity.START or Gravity.CENTER_VERTICAL).apply {
             marginStart = dp(PAD)
         })
         addView(words, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
-            marginStart = dp(PAD + BESIDE_COVER + GAP)
+            marginStart = dp(PAD + COVER + GAP)
             marginEnd = dp(PAD)
             topMargin = dp(PAD)
             bottomMargin = dp(PAD)
         })
         // the disc on the cover's corner, 12 in from its end and its foot
         addView(disc, LayoutParams(dp(DISC), dp(DISC), Gravity.START or Gravity.BOTTOM).apply {
-            marginStart = dp(PAD + BESIDE_COVER - DISC_INSET - DISC)
+            marginStart = dp(PAD + COVER - DISC_INSET - DISC)
             bottomMargin = dp(PAD + DISC_INSET)
-        })
-    }
-
-    private fun buildGround() {
-        wash.coverEnd = RecordWashView.CoverEnd.END
-        cover.scaleType = ImageView.ScaleType.CENTER_CROP
-        coverHost.addView(cover, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(coverHost, LayoutParams(dp(HEIGHT), LayoutParams.MATCH_PARENT, Gravity.END))
-        addView(words, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
-            marginStart = dp(PAD)
-            marginEnd = dp(HEIGHT + GROUND_COVER_GAP)
-            topMargin = dp(PAD)
-            bottomMargin = dp(PAD)
-        })
-        addView(disc, LayoutParams(dp(DISC), dp(DISC), Gravity.END or Gravity.BOTTOM).apply {
-            marginEnd = dp(DISC_INSET)
-            bottomMargin = dp(DISC_INSET)
         })
     }
 
@@ -296,10 +256,10 @@ class CassetteResumeCard @JvmOverloads constructor(
     private fun settleCover() {
         if (!isAttachedToWindow || !ValueAnimator.areAnimatorsEnabled()) return
         val spring = CassetteKitTokens.Motion.springCurve
-        coverHost.translationY = dp(8f).toFloat()
-        coverHost.scaleX = 0.985f
-        coverHost.scaleY = 0.985f
-        coverHost.animate()
+        cover.translationY = dp(8f).toFloat()
+        cover.scaleX = 0.985f
+        cover.scaleY = 0.985f
+        cover.animate()
             .translationY(0f).scaleX(1f).scaleY(1f)
             .setDuration(CassetteKitTokens.Motion.cover)
             .setInterpolator(PathInterpolator(spring.x1, spring.y1, spring.x2, spring.y2))
@@ -434,49 +394,17 @@ class CassetteResumeCard @JvmOverloads constructor(
         }
     }
 
-    /** B: the cover's near edge, transparent to opaque over the first [share] of its width. */
-    private class MeltFrame(context: Context, private val share: Float) : FrameLayout(context) {
-        private val paint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
-        private var shaderWidth = 0
-
-        init {
-            setWillNotDraw(false)
-        }
-
-        override fun dispatchDraw(canvas: Canvas) {
-            val w = width.toFloat()
-            val h = height.toFloat()
-            val layer = canvas.saveLayer(0f, 0f, w, h, null)
-            super.dispatchDraw(canvas)
-            if (shaderWidth != width) {
-                val start = if (layoutDirection == LAYOUT_DIRECTION_RTL) w else 0f
-                val end = if (layoutDirection == LAYOUT_DIRECTION_RTL) w * (1f - share) else w * share
-                paint.shader = LinearGradient(start, 0f, end, 0f, Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP)
-                shaderWidth = width
-            }
-            canvas.drawRect(0f, 0f, w, h, paint)
-            canvas.restoreToCount(layer)
-        }
-    }
-
     companion object {
-        /** One height for both layouts: A's cover and its padding; B's cover is the whole height. */
+        /** The cover and its padding. */
         const val HEIGHT = 136f
         private const val PAD = 12f
         private const val GAP = 16f
-        private const val BESIDE_COVER = HEIGHT - 2 * PAD
-        private const val GROUND_COVER_GAP = 8f
-        private const val MELT = 0.45f
+        private const val COVER = HEIGHT - 2 * PAD
         private const val DISC = 40f
         private const val DISC_INSET = 12f
         private const val PROGRESS = 3f
         private const val PROGRESS_TRACK = 0.14f
         private const val TICK_MS = 1000L
-
-        private fun readLayout(context: Context): Layout =
-            if (context.getSharedPreferences("cassette_debug", Context.MODE_PRIVATE)
-                    .getString("resumeLayout", "beside") == "ground"
-            ) Layout.GROUND else Layout.BESIDE
 
         private fun withAlpha(color: Int, alpha: Float): Int =
             (color and 0x00FFFFFF) or ((alpha * 255).roundToInt() shl 24)
