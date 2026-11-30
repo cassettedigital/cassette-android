@@ -278,10 +278,10 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
                 ? resumeFromQueue.getPlayingChanged()
                 : 0L;
 
-        // cassette (the now-playing round): the card names the record; the song is the line under the artist
+        // cassette (the now-playing round): the card names the record and its artist, never the song
         String record = target.getAlbum() != null && !target.getAlbum().isEmpty() ? target.getAlbum() : target.getTitle();
         long durationMs = target.getDuration() != null ? target.getDuration() * 1000L : 0L;
-        bind.homeResumeCard.show(record, target.getArtist(), target.getTitle(), target.getCoverArtId(),
+        bind.homeResumeCard.show(record, target.getArtist(), target.getCoverArtId(),
                 target.getAlbumId(), savedPositionMs, durationMs);
         bind.homeResumeCard.setPlayer(mediaBrowserListenableFuture);
 

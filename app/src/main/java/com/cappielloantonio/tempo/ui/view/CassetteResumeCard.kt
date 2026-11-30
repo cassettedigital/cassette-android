@@ -36,9 +36,9 @@ import kotlin.math.roundToInt
 /**
  * cassette: Home's Resume card, "this is what you were playing" (the now-playing round, nowplaying/spec.md §3), the
  * iPhone's ResumeCardCell on Android. The record's wash behind the whole card ([RecordWashView]); the record's name in
- * the card title's capitals (two lines, then cut); the artist in the record's ink; the song; a progress line while
- * the card knows where the song is; one disc on the card's right side, centred, as today's card has it, that plays the
- * record, or pauses it while it plays.
+ * the card title's capitals (two lines, then cut); the artist in the record's ink; under them, a quiet progress line
+ * while the card knows where the song is, its room held so the words never move when it comes and goes. One disc on
+ * the card's right side, centred, as today's card has it, plays the record, or pauses it while it plays.
  * No RESUME label and no mono: the card is the section. The cover at the card's start, the words beside it, the glass
  * running across from the cover: layout A, `beside`, the founder's pick of 2026-11-29.
  */
@@ -59,7 +59,6 @@ class CassetteResumeCard @JvmOverloads constructor(
     private val cover = ShapeableImageView(context)
     private val name = WholeWordName(context)
     private val artist = TextView(context)
-    private val song = TextView(context)
     private val track = FrameLayout(context)
     private val fill = View(context)
     private val disc = ImageButton(context)
@@ -149,18 +148,7 @@ class CassetteResumeCard @JvmOverloads constructor(
             topMargin = dp(4f)
         })
 
-        // the song: the mini player's title role, the reading face, never mono
-        TextViewCompat.setTextAppearance(song, R.style.Cassette_Role_TileLabel)
-        song.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.kit_type_mini_title))
-        song.setTextColor(ContextCompat.getColor(context, R.color.cs_ink2))
-        song.includeFontPadding = false
-        song.maxLines = 1
-        song.ellipsize = TextUtils.TruncateAt.END
-        words.addView(song, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(4f)
-        })
-
-        // the progress: the track at 14% of the ink, the played part in the record's ink
+        // the progress: the track at 14% of the ink, the played part in the record's ink; its room stays when it hides
         track.background = GradientDrawable().apply {
             cornerRadius = dp(PROGRESS).toFloat() / 2f
             setColor(withAlpha(ContextCompat.getColor(context, R.color.cs_ink), PROGRESS_TRACK))
@@ -200,13 +188,12 @@ class CassetteResumeCard @JvmOverloads constructor(
     }
 
     /**
-     * The record: its name, artist and the song to resume; [savedMs] of [durationMs] is where that song stopped, the
-     * progress line's stand-in while the player holds another record or none.
+     * The record: its name and artist; [savedMs] of [durationMs] is where its song stopped, the progress line's stand-in
+     * while the player holds another record or none.
      */
     fun show(
         recordName: String,
         artistName: String?,
-        songName: String?,
         coverArtId: String?,
         albumId: String?,
         savedMs: Long,
@@ -215,12 +202,9 @@ class CassetteResumeCard @JvmOverloads constructor(
         name.setName(recordName.uppercase(Locale.getDefault()))
         artist.text = artistName.orEmpty()
         artist.visibility = if (artistName.isNullOrEmpty()) GONE else VISIBLE
-        song.text = songName.orEmpty()
-        song.visibility = if (songName.isNullOrEmpty()) GONE else VISIBLE
         contentDescription = listOfNotNull(
             context.getString(R.string.home_resume_eyebrow) + " " + recordName,
             artistName?.takeIf { it.isNotEmpty() },
-            songName?.takeIf { it.isNotEmpty() },
         ).joinToString(", ")
         this.savedMs = savedMs
         this.durationMs = durationMs
@@ -304,7 +288,8 @@ class CassetteResumeCard @JvmOverloads constructor(
         }
         wash.isPlaying = playing
         val wasShown = track.visibility == VISIBLE
-        track.visibility = if (progress == null) GONE else VISIBLE
+        // hidden, never gone: the name and the artist hold their place whether the line shows or not
+        track.visibility = if (progress == null) INVISIBLE else VISIBLE
         val previous = this.progress
         this.progress = progress
         if (progress == null) return
