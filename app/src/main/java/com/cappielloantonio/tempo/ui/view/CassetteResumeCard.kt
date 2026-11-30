@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.text.StaticLayout
 import android.text.TextUtils
@@ -38,9 +39,10 @@ import kotlin.math.roundToInt
  * iPhone's ResumeCardCell on Android. The record's wash behind the whole card ([RecordWashView]); the record's name in
  * the card title's capitals, up to three lines, then cut at a whole word; the artist in the record's ink; under them,
  * a quiet progress line while the card knows where the song is, its room held so the words never move when it comes
- * and goes. One disc on the card's right side, centred, as today's card has it, plays the record, or pauses it while
- * it plays. No RESUME label and no mono: the card is the section. The cover at the card's start, the words beside it,
- * the glass running across from the cover: layout A, `beside`, the founder's pick of 2026-11-29.
+ * and goes. The words' block is centred on the card, on the disc's line. One disc on the card's right side, centred,
+ * as today's card has it, plays the record, or pauses it while it plays. No RESUME label and no mono: the card is the
+ * section. The cover at the card's start, the words beside it, the glass running across from the cover: layout A,
+ * `beside`, the founder's pick of 2026-11-29.
  */
 class CassetteResumeCard @JvmOverloads constructor(
     context: Context,
@@ -113,11 +115,13 @@ class CassetteResumeCard @JvmOverloads constructor(
         addView(cover, LayoutParams(dp(COVER), dp(COVER), Gravity.START or Gravity.CENTER_VERTICAL).apply {
             marginStart = dp(PAD)
         })
-        // the words, and the progress line under them, stop a gap before the disc's column
+        // the words, and the progress line under them, stop a gap before the disc's column. Their room runs from the
+        // cover's top, less the air above the name's capitals, to the cover's foot: centred in it, what shows (the
+        // capitals down to the progress line) sits on the disc's line, and a long name stays inside the cover's height
         addView(words, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
             marginStart = dp(PAD + COVER + GAP)
             marginEnd = dp(PAD + DISC + GAP)
-            topMargin = dp(PAD)
+            topMargin = dp(PAD) - nameCapInset()
             bottomMargin = dp(PAD)
         })
         // the disc on the card's right side, centred: nothing sits on the cover
@@ -126,10 +130,17 @@ class CassetteResumeCard @JvmOverloads constructor(
         })
     }
 
+    /** The empty room between the name's line top and its capitals (the font's ascent over its cap height). */
+    private fun nameCapInset(): Int {
+        val caps = Rect()
+        name.paint.getTextBounds("H", 0, 1, caps)
+        return (-name.paint.fontMetricsInt.ascent - caps.height()).coerceAtLeast(0)
+    }
+
     private fun buildWords() {
         words.orientation = LinearLayout.VERTICAL
-        // the words sit at the foot and grow up; a three-line name may take a little of the room above them
-        words.gravity = Gravity.BOTTOM
+        // the words' block is centred on the card, on the disc's line; a long name grows it both ways
+        words.gravity = Gravity.CENTER_VERTICAL
         words.clipChildren = false
         words.clipToPadding = false
 
@@ -160,7 +171,7 @@ class CassetteResumeCard @JvmOverloads constructor(
         fill.scaleX = 0f
         track.addView(fill, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         words.addView(track, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(PROGRESS)).apply {
-            topMargin = dp(10f)
+            topMargin = dp(8f)
         })
     }
 
