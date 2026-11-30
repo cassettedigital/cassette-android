@@ -37,7 +37,8 @@ import kotlin.math.roundToInt
  * cassette: Home's Resume card, "this is what you were playing" (the now-playing round, nowplaying/spec.md §3), the
  * iPhone's ResumeCardCell on Android. The record's wash behind the whole card ([RecordWashView]); the record's name in
  * the card title's capitals (two lines, then cut); the artist in the record's ink; the song; a progress line while
- * the card knows where the song is; one disc on the cover's corner that plays the record, or pauses it while it plays.
+ * the card knows where the song is; one disc on the card's right side, centred, as today's card has it, that plays the
+ * record, or pauses it while it plays.
  * No RESUME label and no mono: the card is the section. The cover at the card's start, the words beside it, the glass
  * running across from the cover: layout A, `beside`, the founder's pick of 2026-11-29.
  */
@@ -113,16 +114,16 @@ class CassetteResumeCard @JvmOverloads constructor(
         addView(cover, LayoutParams(dp(COVER), dp(COVER), Gravity.START or Gravity.CENTER_VERTICAL).apply {
             marginStart = dp(PAD)
         })
+        // the words, and the progress line under them, stop a gap before the disc's column
         addView(words, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
             marginStart = dp(PAD + COVER + GAP)
-            marginEnd = dp(PAD)
+            marginEnd = dp(PAD + DISC + GAP)
             topMargin = dp(PAD)
             bottomMargin = dp(PAD)
         })
-        // the disc on the cover's corner, 12 in from its end and its foot
-        addView(disc, LayoutParams(dp(DISC), dp(DISC), Gravity.START or Gravity.BOTTOM).apply {
-            marginStart = dp(PAD + COVER - DISC_INSET - DISC)
-            bottomMargin = dp(PAD + DISC_INSET)
+        // the disc on the card's right side, centred: nothing sits on the cover
+        addView(disc, LayoutParams(dp(DISC), dp(DISC), Gravity.END or Gravity.CENTER_VERTICAL).apply {
+            marginEnd = dp(PAD)
         })
     }
 
@@ -401,7 +402,6 @@ class CassetteResumeCard @JvmOverloads constructor(
         private const val GAP = 16f
         private const val COVER = HEIGHT - 2 * PAD
         private const val DISC = 40f
-        private const val DISC_INSET = 12f
         private const val PROGRESS = 3f
         private const val PROGRESS_TRACK = 0.14f
         private const val TICK_MS = 1000L
