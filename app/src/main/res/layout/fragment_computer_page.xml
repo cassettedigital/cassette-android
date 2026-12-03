@@ -32,29 +32,45 @@
                 android:visibility="gone"
                 tools:visibility="visible">
 
+                <com.cappielloantonio.tempo.ui.view.CoverShadowView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:coverShadowCorner="@dimen/kit_radius_artwork_tile"
+                    app:coverShadowTarget="@id/computer_fan_left" />
+
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/computer_fan_left"
                     android:layout_width="150dp"
                     android:layout_height="150dp"
                     android:layout_gravity="center_horizontal|bottom"
-                    android:elevation="10dp"
                     android:scaleType="centerCrop"
                     android:translationX="-104dp"
                     app:shapeAppearanceOverlay="@style/CassetteArtworkTile"
                     app:strokeColor="@color/cs_tile_ring"
                     app:strokeWidth="1dp" />
 
+                <com.cappielloantonio.tempo.ui.view.CoverShadowView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:coverShadowCorner="@dimen/kit_radius_artwork_tile"
+                    app:coverShadowTarget="@id/computer_fan_right" />
+
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/computer_fan_right"
                     android:layout_width="150dp"
                     android:layout_height="150dp"
                     android:layout_gravity="center_horizontal|bottom"
-                    android:elevation="10dp"
                     android:scaleType="centerCrop"
                     android:translationX="104dp"
                     app:shapeAppearanceOverlay="@style/CassetteArtworkTile"
                     app:strokeColor="@color/cs_tile_ring"
                     app:strokeWidth="1dp" />
+
+                <com.cappielloantonio.tempo.ui.view.CoverShadowView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:coverShadowCorner="@dimen/kit_radius_artwork_tile"
+                    app:coverShadowTarget="@id/computer_fan_middle" />
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/computer_fan_middle"
@@ -62,7 +78,6 @@
                     android:layout_height="150dp"
                     android:layout_gravity="center_horizontal|bottom"
                     android:layout_marginBottom="14dp"
-                    android:elevation="14dp"
                     android:scaleType="centerCrop"
                     app:shapeAppearanceOverlay="@style/CassetteArtworkTile"
                     app:strokeColor="@color/cs_tile_ring"

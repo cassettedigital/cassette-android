@@ -2,7 +2,6 @@ package com.cappielloantonio.tempo.ui.adapter;
 
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -102,11 +101,6 @@ public class CassetteGenreTileAdapter extends RecyclerView.Adapter<CassetteGenre
             fill.setColor(ColorStateList.valueOf(tint.tileFill(c)));
             bind.genreTileName.setTextColor(tint.tileInk(c));
             bind.genreTileCount.setTextColor(tint.tileCount(c));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                int shadow = tint.shadow(0.45);
-                bind.genreTileCover.setOutlineSpotShadowColor(shadow);
-                bind.genreTileCover.setOutlineAmbientShadowColor(shadow);
-            }
         }
     }
 }

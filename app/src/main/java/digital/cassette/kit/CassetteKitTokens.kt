@@ -126,6 +126,16 @@ object CassetteKitTokens {
         const val liftMs: Int = 900
         const val changeMs: Int = 600
     }
+    /** One shadow under a cover (tokens.json shadow, the website's --cover-shadow): a CSS box-shadow's numbers in dp, and its colour on each paper. */
+    object Shadow {
+        object Cover {
+            const val y: Float = 22f
+            const val blur: Float = 44f
+            const val spread: Float = -20f
+            const val light: Long = 0x80342210
+            const val dark: Long = 0xB8000000
+        }
+    }
     object Opacity {
         const val faint: Float = 0.08f
         const val scrim: Float = 0.5f
@@ -291,6 +301,7 @@ object CassetteKitTokens {
             val claim = TypeRole("newsreader", 600, 20f, 24f, 1.25f, -0.005f, false)
             val quote = TypeRole("newsreader", 400, 21f, 27f, 1.33f, -0.005f, false)
             val bigQuote = TypeRole("newsreader", 400, 30f, 56f, 1.1f, -0.012f, false)
+            val readingHead = TypeRole("barlow_condensed", 800, 40f, 80f, 0.88f, -0.01f, true)
         }
     }
     /** The page's frame (tokens.json `layout`). */
@@ -343,6 +354,15 @@ object CassetteKitTokens {
         const val card: Float = 14f
         const val pictureCard: Float = 18f
         const val panel: Float = 14f
+    }
+    /** The rooms a phone holds still (tokens.json `hold`): a passing line's room, a name's lines with the picture on
+        top, the least a grown head grows, a caption's lines in a shelf and in a grid. */
+    object Hold {
+        const val line: Float = 17f
+        const val stackedLines: Int = 3
+        const val growBy: Float = 24f
+        const val captionShelf: Int = 1
+        const val captionGrid: Int = 2
     }
     /** How things move (tokens.json `motion`): a curve's four numbers, and durations in milliseconds. */
     data class Curve(val x1: Float, val y1: Float, val x2: Float, val y2: Float)

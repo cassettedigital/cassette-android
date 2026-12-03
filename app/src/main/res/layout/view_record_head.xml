@@ -16,6 +16,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- the cover's one shadow (round 1202, the website's): drawn here, under the cover, never an elevation -->
+    <com.cappielloantonio.tempo.ui.view.CoverShadowView
+        android:id="@+id/record_shadow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:coverShadowCorner="@dimen/kit_radius_artwork_tile"
+        app:coverShadowTarget="@id/record_cover" />
+
     <LinearLayout
         android:id="@+id/record_info"
         android:layout_width="match_parent"
@@ -31,7 +39,6 @@
             android:layout_width="@dimen/kit_hero_cover"
             android:layout_height="@dimen/kit_hero_cover"
             android:layout_gravity="center_horizontal"
-            android:elevation="14dp"
             android:scaleType="centerCrop"
             app:shapeAppearanceOverlay="@style/CassetteArtworkTile"
             app:strokeColor="@color/cs_tile_ring"

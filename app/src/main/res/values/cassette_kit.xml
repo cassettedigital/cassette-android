@@ -209,4 +209,8 @@
     <item name="kit_type_meta_tracking" format="float" type="dimen">0.131</item>
     <item name="kit_shape_station" format="float" type="dimen">0.18</item>
     <item name="kit_shape_app_icon" format="float" type="dimen">0.22</item>
+    <dimen name="kit_shadow_cover_y">22dp</dimen>
+    <dimen name="kit_shadow_cover_blur">44dp</dimen>
+    <dimen name="kit_shadow_cover_spread">-20dp</dimen>
+    <color name="kit_shadow_cover">#80342210</color>
 </resources>

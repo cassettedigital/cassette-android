@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: the attributes of Cassette's own views. -->
+<resources>
+    <!-- The one cover shadow (CoverShadowView, round 1202): the cover it draws under, that cover's corner, and
+         whether the cover is a circle. -->
+    <declare-styleable name="CoverShadowView">
+        <attr name="coverShadowTarget" format="reference" />
+        <attr name="coverShadowCorner" format="dimension" />
+        <attr name="coverShadowOval" format="boolean" />
+    </declare-styleable>
+</resources>

@@ -46,9 +46,6 @@ data class CoverTint(val baseRGB: Int) {
     /** Now Playing's room: the cover's hue at one steady strength. */
     fun room(): Int = opaque(CoverTintMath.room(baseRGB))
 
-    /** The glow mixed toward black: a cover's drop shadow (0.4 detail hero, 0.45 Resume). */
-    fun shadow(strength: Double): Int = opaque(CoverTintMath.mix(glowRGB, 0x000000, strength.coerceIn(0.0, 1.0)))
-
     /** Ink mixed with the glow: a kicker over a lit card (0.75 Resume, 0.70 Now Playing). */
     fun kickerInk(context: Context, inkShare: Double = 0.75): Int {
         val ink = if (isNight(context)) CoverTintMath.INK else (CassetteKitTokens.ColorLight.textPrimary and 0xFFFFFF).toInt()

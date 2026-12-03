@@ -245,10 +245,6 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
             if (bind == null) return;
             tint = next;
             com.cappielloantonio.tempo.ui.adapter.CassetteShelf.heading(this, bind.moreLikeShelf, playlistPageViewModel.getPlaylist().getName(), next.text(requireContext()));
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                bind.playlistHead.recordCover.setOutlineSpotShadowColor(next.shadow(0.4));
-                bind.playlistHead.recordCover.setOutlineAmbientShadowColor(next.shadow(0.4));
-            }
         });
     }
 

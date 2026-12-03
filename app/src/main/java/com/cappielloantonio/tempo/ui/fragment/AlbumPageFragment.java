@@ -186,10 +186,6 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         tint = next;
         int text = next.text(requireContext());
         bind.albumHead.recordLine.setTextColor(text);
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-            bind.albumHead.recordCover.setOutlineSpotShadowColor(next.shadow(0.4));
-            bind.albumHead.recordCover.setOutlineAmbientShadowColor(next.shadow(0.4));
-        }
         if (songHorizontalAdapter != null) songHorizontalAdapter.setTint(text);
         refreshMoreByHeading();
     }

@@ -21,4 +21,5 @@
     <color name="kit_tint_neutral">#6B5A44</color>
     <color name="kit_tint_neutral_glow">#EDE4D0</color>
     <color name="kit_tint_neutral_text">#EDE4D0</color>
+    <color name="kit_shadow_cover">#B8000000</color>
 </resources>

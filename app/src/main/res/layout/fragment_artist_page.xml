@@ -66,15 +66,21 @@
                         android:id="@+id/artist_fan"
                         android:layout_width="match_parent"
                         android:layout_height="260dp"
+                        android:clipChildren="false"
                         android:layout_marginTop="?attr/actionBarSize"
                         android:visibility="gone">
+
+                        <com.cappielloantonio.tempo.ui.view.CoverShadowView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:coverShadowCorner="@dimen/kit_radius_artwork_tile"
+                            app:coverShadowTarget="@id/artist_fan_left" />
 
                         <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/artist_fan_left"
                             android:layout_width="170dp"
                             android:layout_height="170dp"
                             android:layout_gravity="center"
-                            android:elevation="6dp"
                             android:rotation="-9"
                             android:scaleType="centerCrop"
                             android:translationX="-86dp"
@@ -83,12 +89,17 @@
                             app:strokeColor="@color/cs_tile_ring"
                             app:strokeWidth="1dp" />
 
+                        <com.cappielloantonio.tempo.ui.view.CoverShadowView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:coverShadowCorner="@dimen/kit_radius_artwork_tile"
+                            app:coverShadowTarget="@id/artist_fan_right" />
+
                         <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/artist_fan_right"
                             android:layout_width="170dp"
                             android:layout_height="170dp"
                             android:layout_gravity="center"
-                            android:elevation="7dp"
                             android:rotation="9"
                             android:scaleType="centerCrop"
                             android:translationX="86dp"
@@ -97,12 +108,17 @@
                             app:strokeColor="@color/cs_tile_ring"
                             app:strokeWidth="1dp" />
 
+                        <com.cappielloantonio.tempo.ui.view.CoverShadowView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:coverShadowCorner="@dimen/kit_radius_artwork_tile"
+                            app:coverShadowTarget="@id/artist_fan_center" />
+
                         <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/artist_fan_center"
                             android:layout_width="190dp"
                             android:layout_height="190dp"
                             android:layout_gravity="center"
-                            android:elevation="10dp"
                             android:scaleType="centerCrop"
                             app:shapeAppearanceOverlay="@style/CassetteArtworkTile"
                             app:strokeColor="@color/cs_tile_ring"
