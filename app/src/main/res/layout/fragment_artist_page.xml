@@ -152,14 +152,14 @@
                             style="@style/Cassette.Role.Meta"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginTop="@dimen/kit_hero_line_to_meta"
                             android:gravity="center_horizontal"
                             tools:text="4 ALBUMS · 41 SONGS" />
 
                         <com.cappielloantonio.tempo.ui.view.CassettePillRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="18dp"
+                            android:layout_marginTop="@dimen/kit_hero_meta_to_pills"
                             android:gravity="center_horizontal">
 
                             <com.google.android.material.button.MaterialButton

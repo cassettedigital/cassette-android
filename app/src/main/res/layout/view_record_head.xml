@@ -4,7 +4,8 @@
      once it stacks, the whole top is centred): the record's glow behind it, the cover centred up top, then
      centred under it the name fitted big (CassetteRecordName.stacked, E-record-head), the line under it (the
      album's artist, or a playlist's own words), the facts, and the keys in the one key row (CassettePillRow).
-     A page binds its record through CassetteRecordHead; it never builds a head of its own again. -->
+     A page binds its record through CassetteRecordHead; it never builds a head of its own again. Its rhythm is the
+     kit's hero (round 1202): the iPhone's head and the website's page inside the app read the same numbers. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -29,9 +30,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="22dp"
+        android:paddingStart="@dimen/kit_hero_side"
         android:paddingTop="8dp"
-        android:paddingEnd="22dp"
+        android:paddingEnd="@dimen/kit_hero_side"
         android:paddingBottom="8dp">
 
         <com.google.android.material.imageview.ShapeableImageView
@@ -49,7 +50,7 @@
             style="@style/Cassette.Role.PageTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/kit_hero_cover_to_title"
             android:breakStrategy="balanced"
             android:gravity="center_horizontal"
             tools:text="IN RAINBOWS" />
@@ -59,7 +60,7 @@
             style="@style/Cassette.Role.Answer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="@dimen/kit_hero_title_to_line"
             android:background="?attr/selectableItemBackground"
             android:ellipsize="end"
             android:gravity="center_horizontal"
@@ -71,7 +72,7 @@
             style="@style/Cassette.Role.Meta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="@dimen/kit_hero_line_to_meta"
             android:gravity="center_horizontal"
             tools:text="2007 · 10 SONGS · 42 MIN" />
 
@@ -79,7 +80,7 @@
             android:id="@+id/record_keys"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="@dimen/kit_hero_meta_to_pills"
             android:gravity="center_horizontal">
 
             <com.google.android.material.button.MaterialButton
