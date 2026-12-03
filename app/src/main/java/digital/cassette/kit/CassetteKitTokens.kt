@@ -212,6 +212,7 @@ object CassetteKitTokens {
             const val titleToLine: Float = 6f
             const val lineToMeta: Float = 10f
             const val metaToPills: Float = 18f
+            const val bottom: Float = 24f
         }
         object HubRow { // SettingsView HubRow
             const val tile: Float = 36f

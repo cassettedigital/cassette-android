@@ -116,6 +116,7 @@
     <dimen name="kit_hero_title_to_line">6dp</dimen>
     <dimen name="kit_hero_line_to_meta">10dp</dimen>
     <dimen name="kit_hero_meta_to_pills">18dp</dimen>
+    <dimen name="kit_hero_bottom">24dp</dimen>
     <dimen name="kit_hub_row_tile">36dp</dimen>
     <dimen name="kit_hub_row_glyph">17dp</dimen>
     <dimen name="kit_hub_row_min_height">50dp</dimen>
