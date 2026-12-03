@@ -15,13 +15,13 @@ import java.util.WeakHashMap
  * pick on 2026-11-24 ("B. Grows up") and their 2026-11-27 amendment ("No matter how long an album
  * name is, we should always print it in full"), as the iPhone's heads draw it.
  *
- * On the artist head the name sits on the foot of a room three of its lines tall, so what's under it
- * stays in one place and extra lines climb ([fit]). The album, playlist and mix heads draw the website's
- * stacked title instead, fitted big and holding no room ([stacked], the navigator's call on 2026-12-02:
- * the room left a hole under the cover for every short name). Either way a name that needs more than
- * three lines steps down to the section heading's size (the kit's shout), its floor, and wraps for every
- * line it needs: never an ellipsis on a record's own page. Shelves and grids still cut a long name to
- * their lines.
+ * No head holds a room for its name any more (the navigator's calls on 2026-12-02: a room three lines tall
+ * left a hole under the cover or the fan for every short name). The album, playlist and mix heads draw the
+ * website's stacked title, fitted big ([stacked]); the artist head draws its name in the hero voice, centred
+ * as the website's artist page is below 760 ([fit]). Either way the name meets its picture, a long one
+ * pushes what's under it down, and a name that needs more than three lines steps down to the section
+ * heading's size (the kit's shout), its floor, and wraps for every line it needs: never an ellipsis on a
+ * record's own page. Shelves and grids still cut a long name to their lines.
  */
 object CassetteRecordName {
     /** Each name view's own size from its style, before any step down. */
@@ -123,7 +123,7 @@ object CassetteRecordName {
         val text = name ?: ""
         view.text = text
         view.contentDescription = text
-        view.gravity = Gravity.BOTTOM or Gravity.START
+        view.gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP
         // every line it needs, from the first frame
         view.maxLines = Int.MAX_VALUE
         view.ellipsize = null
@@ -138,9 +138,8 @@ object CassetteRecordName {
         val room = height(view, "A\nA\nA", base, width)
         val fits = height(view, shown, base, width) <= room + 1
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (fits) base else view.resources.getDimension(R.dimen.kit_type_shout))
-        // the room is a floor, not a box: the view measures its own lines, so a name that needs more
-        // grows the head and is never cut, whatever this measure missed
-        view.minHeight = room + view.paddingTop + view.paddingBottom
+        // no room held: the view measures its own lines, so a long name grows the head and is never cut
+        view.minHeight = 0
         val params = view.layoutParams
         if (params != null && params.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
             params.height = ViewGroup.LayoutParams.WRAP_CONTENT

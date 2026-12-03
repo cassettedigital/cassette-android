@@ -224,6 +224,23 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
         bind.artistInfo.setLayoutParams(lp);
     }
 
+    /**
+     * The name sits the record head's gap (the kit's hero coverToTitle, 24) under the fan's middle cover, as the
+     * iPhone's does (the navigator's call on 2026-12-02: no room held). The middle cover is centred in the fan's
+     * frame, so its foot is half the frame's spare height above the frame's foot; the info's own top padding comes
+     * off too.
+     */
+    private void underTheFan() {
+        if (bind == null) return;
+        int spare = (bind.artistFan.getLayoutParams().height - bind.artistFanCenter.getLayoutParams().height) / 2;
+        int gap = getResources().getDimensionPixelSize(R.dimen.kit_hero_cover_to_title);
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) bind.artistInfo.getLayoutParams();
+        int top = gap - spare - bind.artistInfo.getPaddingTop();
+        if (lp.topMargin == top) return;
+        lp.topMargin = top;
+        bind.artistInfo.setLayoutParams(lp);
+    }
+
     /** Lit by their newest record; with no photo of their own, their three newest covers fan out. */
     private void lightFrom(List<AlbumID3> albums, boolean fan) {
         if (bind == null) return;
@@ -241,7 +258,7 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
         }
         if (!fan) return;
         bind.artistFan.setVisibility(View.VISIBLE);
-        clearTheBar(false); // the fan already sits below the bar
+        underTheFan();
         android.widget.ImageView[] slots = {bind.artistFanCenter, bind.artistFanLeft, bind.artistFanRight};
         for (int i = 0; i < slots.length; i++) {
             if (i < albums.size()) {

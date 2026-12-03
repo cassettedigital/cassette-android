@@ -141,6 +141,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:breakStrategy="balanced"
+                            android:gravity="center_horizontal"
                             android:shadowColor="#66000000"
                             android:shadowDy="2"
                             android:shadowRadius="10"
@@ -152,12 +153,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
+                            android:gravity="center_horizontal"
                             tools:text="4 ALBUMS · 41 SONGS" />
 
                         <com.cappielloantonio.tempo.ui.view.CassettePillRow
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="18dp">
+                            android:layout_marginTop="18dp"
+                            android:gravity="center_horizontal">
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/artist_page_play_button"
