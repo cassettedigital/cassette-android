@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- cassette: a record's head, one part (the kit's Hero on Android, RecordPageScaffold; design wave 6 stop 5).
-     The album and the playlist pages both draw this one: the record's glow behind it, the cover centred up top,
-     the name on the foot of its room (CassetteRecordName, E-record-head), the line under it (the album's artist,
-     or a playlist's own words), the facts, and the keys in the one key row (CassettePillRow). A page binds its
-     record through CassetteRecordHead; it never builds a head of its own again. -->
+     The album, playlist and mix pages all draw this one, as the website's stacked head (the founder, 2026-11-17:
+     once it stacks, the whole top is centred): the record's glow behind it, the cover centred up top, then
+     centred under it the name fitted big (CassetteRecordName.stacked, E-record-head), the line under it (the
+     album's artist, or a playlist's own words), the facts, and the keys in the one key row (CassettePillRow).
+     A page binds its record through CassetteRecordHead; it never builds a head of its own again. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -43,6 +44,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:breakStrategy="balanced"
+            android:gravity="center_horizontal"
             tools:text="IN RAINBOWS" />
 
         <TextView
@@ -53,6 +55,7 @@
             android:layout_marginTop="4dp"
             android:background="?attr/selectableItemBackground"
             android:ellipsize="end"
+            android:gravity="center_horizontal"
             android:maxLines="1"
             tools:text="Radiohead" />
 
@@ -62,13 +65,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
+            android:gravity="center_horizontal"
             tools:text="2007 · 10 SONGS · 42 MIN" />
 
         <com.cappielloantonio.tempo.ui.view.CassettePillRow
             android:id="@+id/record_keys"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp">
+            android:layout_marginTop="18dp"
+            android:gravity="center_horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/record_play"

@@ -68,7 +68,7 @@ public class MixPageFragment extends Fragment implements ClickCallback {
         if (mix == null) return bind.getRoot();
 
         songs = new ArrayList<>(mix.getSongs());
-        bind.playlistHead.recordName.setText(mix.getTitle().toUpperCase(Locale.getDefault()));
+        com.cappielloantonio.tempo.util.CassetteRecordName.stacked(bind.playlistHead.recordName, mix.getTitle().toUpperCase(Locale.getDefault()));
         bind.playlistHead.recordLine.setText(mix.getSubtitle());
         bind.playlistHead.recordLine.setVisibility(mix.getSubtitle() == null || mix.getSubtitle().isEmpty() ? View.GONE : View.VISIBLE);
 

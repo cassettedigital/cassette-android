@@ -164,7 +164,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     private void initHeader() {
         albumPageViewModel.getAlbum().observe(getViewLifecycleOwner(), album -> {
             if (bind == null || album == null) return;
-            com.cappielloantonio.tempo.util.CassetteRecordName.fit(bind.albumHead.recordName, album.getName() != null ? album.getName().toUpperCase(java.util.Locale.getDefault()) : "");
+            com.cappielloantonio.tempo.util.CassetteRecordName.stacked(bind.albumHead.recordName, album.getName() != null ? album.getName().toUpperCase(java.util.Locale.getDefault()) : "");
             bind.albumHead.recordLine.setText(album.getArtist());
 
             CustomGlideRequest.Builder.from(requireContext(), album.getCoverArtId(), CustomGlideRequest.ResourceType.Album).build().into(bind.albumHead.recordCover);
