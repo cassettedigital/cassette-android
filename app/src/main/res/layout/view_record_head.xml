@@ -81,16 +81,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/kit_hero_meta_to_pills"
-            android:gravity="center_horizontal">
+            app:pillRowStretch="true">
 
-            <com.google.android.material.button.MaterialButton
+            <com.cappielloantonio.tempo.ui.view.CassetteKey
                 android:id="@+id/record_play"
                 style="@style/Cassette.Pill.Play"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/cassette_play" />
 
-            <com.google.android.material.button.MaterialButton
+            <com.cappielloantonio.tempo.ui.view.CassetteKey
                 android:id="@+id/record_shuffle"
                 style="@style/Cassette.Pill.Shuffle"
                 android:layout_width="wrap_content"

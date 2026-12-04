@@ -14,9 +14,13 @@ import com.google.android.material.button.MaterialButton
  * AND-06, design wave 6 stop 5). Every record head's keys are one of these (album, playlist, genre, artist,
  * station), so a head never builds its row by hand again.
  *
- * Each key sits at its own width, the kit's key gap apart, never stretched. Short of room, a key gives up its
- * word for its glyph, last key first (Shuffle, then Play; Save, then Tune in), and takes it back when room
+ * Each key sits at its own width, the kit's key gap apart: a CassetteKey's width is its widest word's, so the row
+ * decides on that and a key never gives way or comes back because the music started. Short of room, a key gives up
+ * its word for its glyph, last key first (Shuffle, then Play; Save, then Tune in), and takes it back when room
  * returns. A key without its word is a circle the key's height, and its word stays its name for TalkBack.
+ *
+ * A stretched row (`app:pillRowStretch`, the phones' stacked record heads) lays its keys as equal parts of its whole
+ * width, the key gap apart, each always with its words: build 8's halves, at today's keys (the founder, 2026-12-04).
  */
 class CassettePillRow @JvmOverloads constructor(
     context: Context,
@@ -31,11 +35,21 @@ class CassettePillRow @JvmOverloads constructor(
     private val pad = resources.getDimensionPixelSize(R.dimen.kit_key_pad)
     private val gap = resources.getDimensionPixelSize(R.dimen.kit_key_gap)
 
+    /** Equal parts of the row's whole width, each key with its words: a phone's stacked record head. */
+    var stretch = false
+        set(value) {
+            field = value
+            requestLayout()
+        }
+
     init {
         orientation = HORIZONTAL
         // the row owns the gap between its keys: a key never carries a margin of its own
         dividerDrawable = GradientDrawable().apply { setSize(gap, 0) }
         showDividers = SHOW_DIVIDER_MIDDLE
+        val a = context.obtainStyledAttributes(attrs, R.styleable.CassettePillRow)
+        stretch = a.getBoolean(R.styleable.CassettePillRow_pillRowStretch, false)
+        a.recycle()
     }
 
     private fun keys(): List<MaterialButton> =
@@ -44,6 +58,7 @@ class CassettePillRow @JvmOverloads constructor(
     /** Sets `key`'s word, whether it shows it now or has given it up for its glyph. */
     fun setWord(key: MaterialButton, word: CharSequence) {
         words[key] = word
+        (key as? CassetteKey)?.holds(word)
         key.contentDescription = word
         if (key in glyphOnly) return
         key.text = word
@@ -51,8 +66,19 @@ class CassettePillRow @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val all = keys()
-        for (k in all) if (k !in words) words[k] = k.text
-        if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+        for (k in all) if (k !in words) words[k] = k.text.also { (k as? CassetteKey)?.holds(it) }
+        if (stretch) {
+            // equal parts, every key with its words: the row's width is shared, never given up
+            for (k in all) {
+                val lp = k.layoutParams as LayoutParams
+                if (lp.width != 0 || lp.weight != 1f) {
+                    lp.width = 0
+                    lp.weight = 1f
+                    k.layoutParams = lp
+                }
+                showWord(k)
+            }
+        } else if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
             // decide from the keys' widths with their words, then change only the keys whose state differs, so a
             // pass that decides the same changes nothing and asks for no new layout
             val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
@@ -68,8 +94,9 @@ class CassettePillRow @JvmOverloads constructor(
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
-    /** A key's width with its word: its side room, its glyph, the gap to its word, the word. */
+    /** A key's width with its word (a CassetteKey's widest): its side room, its glyph, the gap to its word, the word. */
     private fun wordWidth(k: MaterialButton): Int {
+        if (k is CassetteKey) return k.widest()
         val word = words[k] ?: k.text
         val shown = k.transformationMethod?.getTransformation(word, k) ?: word
         val text = kotlin.math.ceil(k.paint.measureText(shown, 0, shown.length)).toInt()
@@ -79,6 +106,7 @@ class CassettePillRow @JvmOverloads constructor(
 
     private fun showGlyph(k: MaterialButton) {
         if (!glyphOnly.add(k)) return
+        (k as? CassetteKey)?.glyphOnly = true
         k.text = ""
         k.contentDescription = words[k]
         k.iconPadding = 0
@@ -88,6 +116,7 @@ class CassettePillRow @JvmOverloads constructor(
 
     private fun showWord(k: MaterialButton) {
         if (!glyphOnly.remove(k)) return
+        (k as? CassetteKey)?.glyphOnly = false
         k.text = words[k]
         k.iconPadding = gap
         k.setPaddingRelative(pad, k.paddingTop, pad, k.paddingBottom)
@@ -96,7 +125,8 @@ class CassettePillRow @JvmOverloads constructor(
     companion object {
         /**
          * The head's first key while its record plays: Pause (or Stop, for a station) with the pause glyph; else
-         * Play (or Tune in) with the play glyph. One swap for every head; it was copied into four pages.
+         * Play (or Tune in) with the play glyph. One swap for every head; it was copied into four pages. The key
+         * holds both words, so it is the wider one's width in either state.
          */
         @JvmStatic
         @JvmOverloads
@@ -106,6 +136,7 @@ class CassettePillRow @JvmOverloads constructor(
             @StringRes idle: Int = R.string.cassette_play,
             @StringRes active: Int = R.string.cassette_pause,
         ) {
+            (key as? CassetteKey)?.holds(idle, active)
             key.setIconResource(if (playing) R.drawable.cs_pause_glyph else R.drawable.cs_play_glyph)
             word(key, key.context.getString(if (playing) active else idle))
         }

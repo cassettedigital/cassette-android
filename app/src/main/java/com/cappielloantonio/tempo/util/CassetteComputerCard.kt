@@ -69,6 +69,10 @@ object CassetteComputerCard {
         Phase.NOT_SET_UP -> "Your music plays from Cassette on your computer"
     }
 
+    /** Every ask the card's one key can make, so the key is always the widest one's width. */
+    @JvmStatic
+    fun asks(): Array<CharSequence> = Phase.values().mapNotNull { action(it)?.first }.toTypedArray()
+
     /** One button only where the person can act ("title" to the site's path); none while they wait. */
     @JvmStatic
     fun action(p: Phase): Pair<String, String>? = when (p) {

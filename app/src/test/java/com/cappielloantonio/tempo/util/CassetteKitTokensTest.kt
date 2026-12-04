@@ -99,17 +99,24 @@ class CassetteKitTokensTest {
         assertEquals("@font/barlow_condensed_bold", words["android:fontFamily"])
     }
 
-    /** Every record head's keys sit at their own widths (the website's row), never stretched halves. */
+    /**
+     * Every record head's keys are the one key part (CassetteKey, which holds its widest words) in the one row part.
+     * The phones' stacked heads (album, playlist, mix, artist) stretch their row into equal parts (the founder,
+     * 2026-12-04); the left-set heads (genre, station) keep their keys at their own widths. Either way the row lays the
+     * keys, never the layout: no key carries a weight or a margin of its own.
+     */
     @Test
     fun recordRowsAreTheWebsites() {
         // the album's and the playlist's keys are in the one record head they both draw
-        val pages = listOf(
-            "view_record_head.xml", "fragment_genre_page.xml",
-            "fragment_artist_page.xml", "fragment_station_page.xml",
+        val stretched = mapOf(
+            "view_record_head.xml" to true, "fragment_artist_page.xml" to true,
+            "fragment_genre_page.xml" to false, "fragment_station_page.xml" to false,
         )
-        for (page in pages) {
+        for ((page, stretch) in stretched) {
             val text = File(res, "layout/$page").readText()
-            val keys = Regex("""<com\.google\.android\.material\.button\.MaterialButton\b(.*?)/>""", RegexOption.DOT_MATCHES_ALL)
+            // a head's key is never a bare MaterialButton: it would size to its words now
+            assertTrue(page, Regex("""<com\.google\.android\.material\.button\.MaterialButton\b[^>]*Cassette\.Pill""").find(text) == null)
+            val keys = Regex("""<com\.cappielloantonio\.tempo\.ui\.view\.CassetteKey\b(.*?)/>""", RegexOption.DOT_MATCHES_ALL)
                 .findAll(text).map { it.groupValues[1] }.filter { "Cassette.Pill" in it }.toList()
             assertEquals(page, 2, keys.size)
             for (key in keys) {
@@ -122,7 +129,29 @@ class CassetteKitTokensTest {
             val row = Regex("""<com\.cappielloantonio\.tempo\.ui\.view\.CassettePillRow\b(.*?)</com\.cappielloantonio\.tempo\.ui\.view\.CassettePillRow>""", RegexOption.DOT_MATCHES_ALL)
                 .find(text)?.groupValues?.get(1)
             assertTrue(page, row != null && keys.all { it in row })
+            val opens = Regex("""<com\.cappielloantonio\.tempo\.ui\.view\.CassettePillRow\b[^>]*>""").find(text)!!.value
+            assertEquals(page, stretch, "app:pillRowStretch=\"true\"" in opens)
         }
+    }
+
+    /**
+     * Every key is the one key part, which holds its widest words, so no key changes width when its state does (the
+     * founder, 2026-12-04): no layout draws a Cassette.Pill key as a bare MaterialButton, and a key whose words change
+     * names them all (the Home computer card's three asks).
+     */
+    @Test
+    fun everyKeyHoldsItsWidestWords() {
+        val bare = Regex("""<com\.google\.android\.material\.button\.MaterialButton\b[^>]*Cassette\.Pill""")
+        for (layout in File(res, "layout").listFiles()!!.filter { it.extension == "xml" }) {
+            assertTrue(layout.name, bare.find(layout.readText()) == null)
+        }
+        val java = File(res, "../java/com/cappielloantonio/tempo")
+        val home = File(java, "ui/fragment/HomeTabMusicFragment.java").readText()
+        assertTrue("the computer card's key holds every ask", "homeComputerAction.holds(" in home)
+        val station = File(java, "ui/fragment/StationPageFragment.java").readText()
+        assertTrue("the station's Save holds Saved", Regex("""stationSave\.holds\(""").containsMatchIn(station))
+        val row = File(java, "ui/view/CassettePillRow.kt").readText()
+        assertTrue("the play swap holds both words", "(key as? CassetteKey)?.holds(idle, active)" in row)
     }
 
     /** Every Settings row is the one settings row, its two voices and its edge the kit's. */

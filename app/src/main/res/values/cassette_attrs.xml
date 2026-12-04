@@ -8,4 +8,9 @@
         <attr name="coverShadowCorner" format="dimension" />
         <attr name="coverShadowOval" format="boolean" />
     </declare-styleable>
+    <!-- The kit's key row (CassettePillRow): stretched, its keys share its whole width as equal parts (the phones'
+         stacked record heads, the founder, 2026-12-04). -->
+    <declare-styleable name="CassettePillRow">
+        <attr name="pillRowStretch" format="boolean" />
+    </declare-styleable>
 </resources>

@@ -519,6 +519,8 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
                 bind.homeComputerBody.setText(com.cappielloantonio.tempo.util.CassetteComputerCard.body(phase, onPhone, total));
                 kotlin.Pair<String, String> action = com.cappielloantonio.tempo.util.CassetteComputerCard.action(phase);
                 bind.homeComputerAction.setVisibility(action == null ? View.GONE : View.VISIBLE);
+                // the card's one key, as wide as its longest ask in every phase
+                bind.homeComputerAction.holds(com.cappielloantonio.tempo.util.CassetteComputerCard.asks());
                 if (action != null) {
                     bind.homeComputerAction.setText(action.getFirst());
                     bind.homeComputerAction.setOnClickListener(v -> startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,

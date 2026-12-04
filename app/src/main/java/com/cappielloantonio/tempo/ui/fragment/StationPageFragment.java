@@ -142,6 +142,8 @@ public class StationPageFragment extends Fragment {
             }
         });
         CassetteNowPlaying.live().observe(getViewLifecycleOwner(), state -> paintPlay());
+        // Save and Saved: the key is the wider one's width in either state
+        bind.stationSave.holds(R.string.cassette_save, R.string.cassette_saved);
         bind.stationSave.setOnClickListener(v -> toggleSave());
         CassetteRadioSaved.saved(requireContext()).observe(getViewLifecycleOwner(), saved -> paintSave());
 
