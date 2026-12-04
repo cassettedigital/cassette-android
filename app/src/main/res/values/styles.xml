@@ -166,7 +166,7 @@
          wave 6): 48 tall, round ends, side room 20 both sides, its glyph (20) 12 before its words. A row
          of them sits at their own widths, 12 apart, never stretched into halves. -->
     <style name="Cassette.Pill" parent="Widget.Material3.Button">
-        <!-- one line, always: a key never grows taller; past its room its words are cut (a half under 318dp) -->
+        <!-- one line, always: a key never grows taller (a row too narrow for its words gives way to glyphs first) -->
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:minHeight">@dimen/kit_key_action</item>
@@ -213,7 +213,7 @@
         <item name="shapeAppearanceOverlay">@style/Cassette.Shape.Button</item>
     </style>
     <style name="Cassette.Pill.Shuffle" parent="Widget.Material3.Button.OutlinedButton">
-        <!-- one line, always: a key never grows taller; past its room its words are cut (a half under 318dp) -->
+        <!-- one line, always: a key never grows taller (a row too narrow for its words gives way to glyphs first) -->
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:minHeight">@dimen/kit_key_action</item>

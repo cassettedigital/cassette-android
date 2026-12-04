@@ -20,7 +20,8 @@ import com.google.android.material.button.MaterialButton
  * returns. A key without its word is a circle the key's height, and its word stays its name for TalkBack.
  *
  * A stretched row (`app:pillRowStretch`, the phones' stacked record heads) lays its keys as equal parts of its whole
- * width, the key gap apart, each always with its words: build 8's halves, at today's keys (the founder, 2026-12-04).
+ * width, the key gap apart, each with its words: build 8's halves, at today's keys (the founder, 2026-12-04). Only on a
+ * screen too narrow for a part to hold a key's words does the last key give way to its glyph; a word is never cut.
  */
 class CassettePillRow @JvmOverloads constructor(
     context: Context,
@@ -68,15 +69,30 @@ class CassettePillRow @JvmOverloads constructor(
         val all = keys()
         for (k in all) if (k !in words) words[k] = k.text.also { (k as? CassetteKey)?.holds(it) }
         if (stretch) {
-            // equal parts, every key with its words: the row's width is shared, never given up
+            // equal parts, each key with its words. A key never shows a cut word: when a part is too narrow for a key's
+            // widest words (a screen under 318dp), the last key with words gives way to its glyph, a circle, and the
+            // rest share what it leaves (Shuffle first; Play keeps its words), as the website's row gives way
+            val give = HashSet<MaterialButton>()
+            if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+                val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+                val worded = all.toMutableList()
+                while (worded.size > 1) {
+                    val share = (room - gap * (all.size - 1) - keyHeight * give.size) / worded.size
+                    if (worded.all { wordWidth(it) <= share }) break
+                    give.add(worded.removeAt(worded.size - 1))
+                }
+            }
             for (k in all) {
+                val circle = k in give
                 val lp = k.layoutParams as LayoutParams
-                if (lp.width != 0 || lp.weight != 1f) {
-                    lp.width = 0
-                    lp.weight = 1f
+                val width = if (circle) keyHeight else 0
+                val weight = if (circle) 0f else 1f
+                if (lp.width != width || lp.weight != weight) {
+                    lp.width = width
+                    lp.weight = weight
                     k.layoutParams = lp
                 }
-                showWord(k)
+                if (circle) showGlyph(k) else showWord(k)
             }
         } else if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
             // decide from the keys' widths with their words, then change only the keys whose state differs, so a
