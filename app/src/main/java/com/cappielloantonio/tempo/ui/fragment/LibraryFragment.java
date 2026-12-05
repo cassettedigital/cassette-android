@@ -332,6 +332,18 @@ public class LibraryFragment extends Fragment implements ClickCallback {
         bind.libraryEmpty.emptyStateTitle.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
     }
 
+    /**
+     * round Save: the playlists with "Saved songs" pinned first. The count line and the empty title follow what's
+     * listed, so "Saved songs" alone never sits under "No playlists yet".
+     */
+    private void showPlaylists(java.util.List<com.cappielloantonio.tempo.subsonic.models.Playlist> playlists) {
+        java.util.List<com.cappielloantonio.tempo.subsonic.models.Playlist> shown =
+                com.cappielloantonio.tempo.util.CassetteSavedSongs.pinned(requireContext(), playlists);
+        playlistAdapter.setItems(shown);
+        playlistCount = shown.size();
+        refreshCountLine();
+    }
+
     private void initAppBar() {
         MaterialToolbar materialToolbar = bind.getRoot().findViewById(R.id.toolbar);
 
@@ -406,15 +418,15 @@ public class LibraryFragment extends Fragment implements ClickCallback {
         playlistCatalogueViewModel.getPlaylistList(getViewLifecycleOwner()).observe(getViewLifecycleOwner(), playlists -> {
             if (playlists != null) {
                 lastPlaylists = playlists;
-                playlistAdapter.setItems(com.cappielloantonio.tempo.util.CassetteSavedSongs.pinned(requireContext(), playlists));
+                showPlaylists(playlists);
+            } else {
+                playlistCount = -1;
+                refreshCountLine();
             }
-            playlistCount = playlists != null ? playlists.size() : -1;
-            refreshCountLine();
         });
 
         com.cappielloantonio.tempo.util.CassetteSaves.saved(requireContext()).observe(getViewLifecycleOwner(), read -> {
-            if (lastPlaylists != null) playlistAdapter.setItems(
-                    com.cappielloantonio.tempo.util.CassetteSavedSongs.pinned(requireContext(), lastPlaylists));
+            if (lastPlaylists != null) showPlaylists(lastPlaylists);
         });
 
         // cassette: the grid fills in as music arrives on the phone, without a
