@@ -188,11 +188,15 @@ public class PlayerBottomSheetFragment extends Fragment {
         if (mediaBrowser.getMediaMetadata().extras != null) {
             switch (mediaBrowser.getMediaMetadata().extras.getString("type", Constants.MEDIA_TYPE_MUSIC)) {
                 case Constants.MEDIA_TYPE_PODCAST:
+                    onStation = false;
+                    paintPlayKey();
                     bind.playerHeaderLayout.playerHeaderFastForwardMediaButton.setVisibility(View.VISIBLE);
                     bind.playerHeaderLayout.playerHeaderRewindMediaButton.setVisibility(View.VISIBLE);
                     bind.playerHeaderLayout.playerHeaderNextMediaButton.setVisibility(View.GONE);
                     break;
                 case Constants.MEDIA_TYPE_RADIO:
+                    onStation = true;
+                    paintPlayKey();
                     // cassette: a station is one live thing: no Next (iPhone 9666b1e1)
                     bind.playerHeaderLayout.playerHeaderFastForwardMediaButton.setVisibility(View.GONE);
                     bind.playerHeaderLayout.playerHeaderRewindMediaButton.setVisibility(View.GONE);
@@ -200,6 +204,8 @@ public class PlayerBottomSheetFragment extends Fragment {
                     break;
                 case Constants.MEDIA_TYPE_MUSIC:
                 default:
+                    onStation = false;
+                    paintPlayKey();
                     bind.playerHeaderLayout.playerHeaderFastForwardMediaButton.setVisibility(View.GONE);
                     bind.playerHeaderLayout.playerHeaderRewindMediaButton.setVisibility(View.GONE);
                     bind.playerHeaderLayout.playerHeaderNextMediaButton.setVisibility(View.VISIBLE);
@@ -218,8 +224,26 @@ public class PlayerBottomSheetFragment extends Fragment {
     }
 
     private void setPlayingState(boolean isPlaying) {
+        this.isPlaying = isPlaying;
         bind.playerHeaderLayout.playerHeaderButton.setChecked(isPlaying);
+        paintPlayKey();
         runProgressBarHandler(isPlaying);
+    }
+
+    /** Whether the playing item is a station, whose key stops rather than pauses. */
+    private boolean onStation;
+    private boolean isPlaying;
+
+    /**
+     * The key draws what pressing it does, Play, Pause, or Stop while a station plays (as the iPhone's mini player
+     * does), and tells TalkBack the same words (board #1358): it always said "Play".
+     */
+    private void paintPlayKey() {
+        if (bind == null) return;
+        android.widget.ToggleButton key = bind.playerHeaderLayout.playerHeaderButton;
+        key.setBackgroundResource(onStation ? R.drawable.cs_mini_play_stop : R.drawable.cs_mini_play_pause);
+        key.setContentDescription(getString(!isPlaying ? R.string.cassette_play
+                : onStation ? R.string.cassette_stop : R.string.cassette_pause));
     }
 
     private void setHeaderMediaController() {

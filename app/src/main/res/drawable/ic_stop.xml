@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: the mini player's Stop while a station plays (board #1358), the kit's stop square (cs_stop_glyph) in
+     the mini player's ink, beside its ic_play and ic_pause. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/titleTextColor"
+        android:pathData="M7.5,5.5h9a2,2 0,0 1,2 2v9a2,2 0,0 1,-2 2h-9a2,2 0,0 1,-2 -2v-9a2,2 0,0 1,2 -2z" />
+</vector>

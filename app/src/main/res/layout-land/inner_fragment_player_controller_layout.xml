@@ -391,7 +391,7 @@
         app:layout_constraintEnd_toStartOf="@+id/player_play_pause_placeholder_view"
         app:layout_constraintStart_toEndOf="@id/placeholder_view_left"
         app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view"
-        app:srcCompat="@drawable/ic_add"
+        app:srcCompat="@drawable/ic_cs_bookmark"
         app:tint="@color/cs_ink" />
 
     <ImageButton

@@ -228,7 +228,9 @@ public class PlayerControllerFragment extends Fragment {
         ImageButton save = bind.getRoot().findViewById(R.id.player_radio_save);
         if (save == null) return;
         boolean saved = com.cappielloantonio.tempo.util.CassetteRadioSaved.isSaved(requireContext(), radioSlug);
-        save.setImageResource(saved ? R.drawable.ic_done : R.drawable.ic_add);
+        // the kit's bookmark, filled once saved, never a plus and a check (board #1358; the founder, 2026-11-19), as
+        // the station page's Save draws it
+        save.setImageResource(saved ? R.drawable.ic_cs_bookmark_filled : R.drawable.ic_cs_bookmark);
         save.setContentDescription(getString(saved ? R.string.cassette_saved : R.string.cassette_save));
     }
 
