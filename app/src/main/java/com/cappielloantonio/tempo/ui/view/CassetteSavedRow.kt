@@ -198,12 +198,15 @@ class CassetteSavedActions(
         }
     }
 
-    /** The row: your own song or record plays; a radio song we can't name is looked for; the rest open their page. */
+    /**
+     * The row: your own song or record plays from this phone; a radio song we can't name is looked for here; the rest
+     * open the read's `href` (a song you don't own lands on the song on its record's page, its preview one press away).
+     */
     fun tap(item: Item) {
         when {
             item.owned && (item.kind == CassetteSaves.SONG || item.kind == CassetteSaves.RECORD) -> play(item)
             item.isAirSong -> lookFor(item)
-            else -> open(item.page)
+            else -> open(item.rowPage)
         }
     }
 
@@ -217,7 +220,7 @@ class CassetteSavedActions(
                 settle(item, "bought", context.getString(R.string.cassette_saved_left, item.title.orEmpty()))
             }
             "look_for_it" -> lookFor(item)
-            "open" -> open(item.page)
+            "open" -> open(item.rowPage)
         }
     }
 
@@ -267,11 +270,10 @@ class CassetteSavedActions(
             val songs: List<Child> = ownedSongs(item)
             fragment.activity?.runOnUiThread {
                 val future = browser() ?: return@runOnUiThread
-                when {
-                    songs.isNotEmpty() -> MediaManager.startQueue(future, songs, 0)
-                    item.page != null -> open(item.page)
-                    else -> say(context.getString(R.string.cassette_saved_not_on_phone))
-                }
+                // review 1, P4 (the navigator's call A): Android stays offline-first, so your own music that isn't on
+                // this phone says so, and the row stays in Saved
+                if (songs.isNotEmpty()) MediaManager.startQueue(future, songs, 0)
+                else say(context.getString(R.string.cassette_saved_not_on_phone))
             }
         }
     }

@@ -119,6 +119,22 @@ class CassetteSavesTest {
     }
 
     @Test
+    fun aRowOpensTheReadsHrefAsGiven() {
+        // W5 (build review 1): a song you don't own lands on the song, its preview one press away
+        val json = """{"kind":"song","id":"11420085","owned":false,"pile":"hear","next":"buy","savedAt":"2026-12-05T22:19:40Z",
+            "title":"Just Another Moment","artist":"Michael Kiwanuka","trackId":11420085,
+            "record":{"slug":"fudge-2f49bef5","title":"FUDGE"},"page":"/album/fudge-2f49bef5",
+            "href":"/album/fudge-2f49bef5?song=11420085&via=saved"}"""
+        val item = Gson().fromJson(json, CassetteSaves.Item::class.java)
+        assertEquals("opened exactly as given", "/album/fudge-2f49bef5?song=11420085&via=saved", item.rowPage)
+        assertEquals("Buy and Go to Album keep the record's page", "/album/fudge-2f49bef5", item.page)
+        assertEquals("a read from before href opens the page", "/album/fudge-2f49bef5", item.copy(href = null).rowPage)
+        // the row's tap opens it; Buy keeps the page
+        val row = File(java, "ui/view/CassetteSavedRow.kt").readText()
+        assertTrue(row.contains("else -> open(item.rowPage)"))
+    }
+
+    @Test
     fun aSaveDrawsTheContractsWords() {
         val zone = TimeZone.getTimeZone("America/Chicago")
         val now = CassetteSaves.parseIso("2026-12-05T23:00:00Z")!! // Sat 5:00 pm

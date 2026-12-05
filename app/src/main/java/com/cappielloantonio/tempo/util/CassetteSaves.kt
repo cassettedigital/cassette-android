@@ -97,8 +97,16 @@ object CassetteSaves {
         val slug: String? = null,
         val fresh: Fresh? = null,
         val page: String? = null,
+        /** Where the row opens, as a path (W5, build review 1): opened exactly as given, never built. */
+        val href: String? = null,
     ) {
         val isAirSong: Boolean get() = kind == AIR_SONG
+
+        /**
+         * The page a row's tap opens: the read's `href` (a song you don't own lands on the song, its preview one
+         * press away); `page` only from a read older than `href`.
+         */
+        val rowPage: String? get() = href ?: page
 
         /** The picture's address on the image ladder, for a frame [px] across; null when there is none. */
         fun imageUrl(px: Int): String? {
