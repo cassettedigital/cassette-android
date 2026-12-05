@@ -1,6 +1,7 @@
 package com.cappielloantonio.tempo.ui.fragment
 
 import android.content.ComponentName
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +13,7 @@ import androidx.media3.session.SessionToken
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.databinding.FragmentSavedBinding
 import com.cappielloantonio.tempo.service.MediaService
 import com.cappielloantonio.tempo.ui.activity.MainActivity
@@ -19,18 +21,37 @@ import com.cappielloantonio.tempo.ui.view.CassetteSavedActions
 import com.cappielloantonio.tempo.ui.view.CassetteSavedAdapter
 import com.cappielloantonio.tempo.ui.view.CassetteSavedRow
 import com.cappielloantonio.tempo.util.CassetteSaves
+import com.cappielloantonio.tempo.util.CassetteSaves.What
+import com.cappielloantonio.tempo.util.CassetteSaves.Whose
 import com.google.common.util.concurrent.ListenableFuture
 
 /**
- * cassette round Save, part 2 (the founder's pick B, "by what's next"; the iPhone's SavedVC): the piles as the cloud
- * sorts and names them, newest first inside each, a pile only when it isn't empty; each row's one key; the long-press
- * holds Share, Remove from Saved and Go to Album, and a swipe removes. Nothing saved: the kit's empty state.
+ * cassette round Save (the founder's filters, 12-05; the iPhone's SavedVC): Saved as one list shown by fact, never
+ * blended. Two switches: first Yours | Not yours, then Songs | Records, with Artists under Not yours only when one is
+ * saved. It opens on the last view used; the first time, Yours › Songs if there's any, else Not yours. Inside a view,
+ * newest first under time headers; Yours › Songs is the saved-songs playlist, with Play and Shuffle on top. Each row
+ * carries the keys its facts allow; the long-press holds Share, Remove from Saved and Go to Album, and a swipe
+ * removes, with Undo. Nothing else takes a save out.
  */
 @UnstableApi
 class SavedFragment : Fragment() {
     private var bind: FragmentSavedBinding? = null
     private var browser: ListenableFuture<MediaBrowser>? = null
     private lateinit var adapter: CassetteSavedAdapter
+    private lateinit var actions: CassetteSavedActions
+    private var whose: Whose? = null
+    private var what: What? = null
+    /** While the switches are being set from the read, their listeners stay quiet. */
+    private var painting = false
+
+    companion object {
+        private const val PREFS = "cassette_saved"
+        private const val KEY_WHOSE = "whose"
+        private const val KEY_WHAT = "what"
+
+        /** Opens Saved on Yours › Songs (the pinned "Saved songs" in Playlists). */
+        const val ARG_SAVED_SONGS = "cassette_saved_songs"
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val b = FragmentSavedBinding.inflate(inflater, container, false)
@@ -45,16 +66,44 @@ class SavedFragment : Fragment() {
         activity.setSupportActionBar(b.toolbar)
         activity.supportActionBar?.setDisplayHomeAsUpEnabled(true)
         activity.supportActionBar?.setDisplayShowHomeEnabled(true)
-        // the page's own title is in its list; the bar never shows the app's name (it did after a recreate)
+        // the page's own title is under the bar; the bar never shows the app's name (it did after a recreate)
         activity.supportActionBar?.setDisplayShowTitleEnabled(false)
         b.toolbar.title = ""
         b.toolbar.setNavigationOnClickListener { activity.navController.navigateUp() }
 
-        adapter = CassetteSavedAdapter(CassetteSavedActions(this) { browser }, CassetteSavedRow.Form.ROW)
+        actions = CassetteSavedActions(this) { browser }
+        adapter = CassetteSavedAdapter(actions, CassetteSavedRow.Form.ROW)
         b.savedList.layoutManager = LinearLayoutManager(requireContext())
         b.savedList.adapter = adapter
 
-        // a swipe removes (with Undo); a title or a pile's name doesn't move
+        // the last view used, kept on this device; the pinned "Saved songs" opens on Yours › Songs
+        val prefs = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (arguments?.getBoolean(ARG_SAVED_SONGS) == true) {
+            whose = Whose.YOURS
+            what = What.SONGS
+        } else {
+            whose = prefs.getString(KEY_WHOSE, null)?.let { runCatching { Whose.valueOf(it) }.getOrNull() }
+            what = prefs.getString(KEY_WHAT, null)?.let { runCatching { What.valueOf(it) }.getOrNull() }
+        }
+
+        b.savedWhose.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked || painting) return@addOnButtonCheckedListener
+            whose = if (id == R.id.saved_yours) Whose.YOURS else Whose.NOT_YOURS
+            remember()
+            paint(CassetteSaves.read(requireContext()))
+        }
+        b.savedWhat.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked || painting) return@addOnButtonCheckedListener
+            what = when (id) {
+                R.id.saved_records -> What.RECORDS
+                R.id.saved_artists -> What.ARTISTS
+                else -> What.SONGS
+            }
+            remember()
+            paint(CassetteSaves.read(requireContext()))
+        }
+
+        // a swipe removes (with Undo); Play and Shuffle and the time headers don't move
         ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             override fun getSwipeDirs(rv: RecyclerView, vh: RecyclerView.ViewHolder): Int =
                 if (adapter.itemAt(vh.bindingAdapterPosition) == null) 0 else super.getSwipeDirs(rv, vh)
@@ -63,17 +112,40 @@ class SavedFragment : Fragment() {
 
             override fun onSwiped(vh: RecyclerView.ViewHolder, direction: Int) {
                 val item = adapter.itemAt(vh.bindingAdapterPosition) ?: return
-                CassetteSavedActions(this@SavedFragment) { browser }.remove(item)
+                actions.remove(item)
             }
         }).attachToRecyclerView(b.savedList)
 
         CassetteSaves.saved(requireContext()).observe(viewLifecycleOwner) { read -> paint(read) }
     }
 
+    private fun remember() {
+        val w = whose ?: return
+        val t = what ?: return
+        requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_WHOSE, w.name).putString(KEY_WHAT, t.name).apply()
+    }
+
     private fun paint(read: CassetteSaves.Read) {
         val b = bind ?: return
-        adapter.setRead(read)
-        b.savedEmpty.visibility = if (read.isEmpty) View.VISIBLE else View.GONE
+        val (w, t) = CassetteSaves.opening(read, whose, what)
+        whose = w
+        what = t
+        painting = true
+        val choices = CassetteSaves.choices(read, w)
+        b.savedArtists.visibility = if (What.ARTISTS in choices) View.VISIBLE else View.GONE
+        b.savedWhose.check(if (w == Whose.YOURS) R.id.saved_yours else R.id.saved_not_yours)
+        b.savedWhat.check(
+            when (t) {
+                What.SONGS -> R.id.saved_songs
+                What.RECORDS -> R.id.saved_records
+                What.ARTISTS -> R.id.saved_artists
+            }
+        )
+        painting = false
+        val items = CassetteSaves.view(read, w, t)
+        adapter.setView(items, playable = w == Whose.YOURS && t == What.SONGS)
+        b.savedEmpty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
     }
 
     override fun onStart() {

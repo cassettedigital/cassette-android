@@ -108,7 +108,8 @@ public class PlaylistCatalogueFragment extends Fragment implements ClickCallback
 
         if (getActivity() != null) {
             playlistCatalogueViewModel.getPlaylistList(getViewLifecycleOwner()).observe(getViewLifecycleOwner(), playlists -> {
-                if (playlists != null) playlistHorizontalAdapter.setItems(playlists);
+                if (playlists != null) playlistHorizontalAdapter.setItems(
+                        com.cappielloantonio.tempo.util.CassetteSavedSongs.pinned(requireContext(), playlists));
             });
         }
 
@@ -171,6 +172,14 @@ public class PlaylistCatalogueFragment extends Fragment implements ClickCallback
 
     @Override
     public void onPlaylistClick(Bundle bundle) {
+        com.cappielloantonio.tempo.subsonic.models.Playlist pinned = bundle.getParcelable(Constants.PLAYLIST_OBJECT);
+        if (com.cappielloantonio.tempo.util.CassetteSavedSongs.isPinned(pinned)) {
+            // round Save: "Saved songs" is Saved › Yours › Songs, with Play and Shuffle
+            Bundle args = new Bundle();
+            args.putBoolean(com.cappielloantonio.tempo.ui.fragment.SavedFragment.ARG_SAVED_SONGS, true);
+            Navigation.findNavController(requireView()).navigate(R.id.savedFragment, args);
+            return;
+        }
         bundle.putBoolean("is_offline", false);
         Navigation.findNavController(requireView()).navigate(R.id.playlistPageFragment, bundle);
         hideKeyboard(requireView());
@@ -178,6 +187,8 @@ public class PlaylistCatalogueFragment extends Fragment implements ClickCallback
 
     @Override
     public void onPlaylistLongClick(Bundle bundle) {
+        // round Save: "Saved songs" isn't a playlist you edit
+        if (com.cappielloantonio.tempo.util.CassetteSavedSongs.isPinned(bundle.getParcelable(Constants.PLAYLIST_OBJECT))) return;
         PlaylistEditorDialog dialog = new PlaylistEditorDialog(null);
         dialog.setArguments(bundle);
         dialog.show(activity.getSupportFragmentManager(), null);

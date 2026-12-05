@@ -182,18 +182,77 @@ public class PlaylistRepository {
         });
     }
 
+    /**
+     * Saved's playlist chooser (the founder, 12-05): a tick puts the saved song in [playlistId] at once, as the
+     * playlist item [itemId] the phone chose, so an un-tick can take exactly that item out. [done] runs on the main
+     * thread with whether the cloud took it.
+     */
+    public void addSavedSongItem(String playlistId, String itemId, String localId, @androidx.annotation.Nullable String mbid,
+                                 @androidx.annotation.Nullable java.util.function.Consumer<Boolean> done) {
+        EXEC.execute(() -> {
+            boolean ok = false;
+            String bearer = Preferences.getCassetteBearerToken();
+            if (bearer != null && !bearer.isEmpty() && localId != null) {
+                try {
+                    JsonArray ops = new JsonArray();
+                    ops.add(addOp(itemId, localId, mbid, System.currentTimeMillis(), java.time.Instant.now().toString()));
+                    CassetteSyncApi.applyPlaylistOps(bearer, playlistId, ops);
+                    ok = true;
+                } catch (Exception e) {
+                    Log.w(TAG, "addSavedSongItem failed", e);
+                }
+            }
+            boolean answer = ok;
+            if (done != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> done.accept(answer));
+        });
+    }
+
+    /** Saved's playlist chooser: an un-tick takes the playlist item [itemId] out of [playlistId] at once. */
+    public void removePlaylistItem(String playlistId, String itemId,
+                                   @androidx.annotation.Nullable java.util.function.Consumer<Boolean> done) {
+        EXEC.execute(() -> {
+            boolean ok = false;
+            String bearer = Preferences.getCassetteBearerToken();
+            if (bearer != null && !bearer.isEmpty()) {
+                try {
+                    JsonArray ops = new JsonArray();
+                    ops.add(removeOp(itemId));
+                    CassetteSyncApi.applyPlaylistOps(bearer, playlistId, ops);
+                    ok = true;
+                } catch (Exception e) {
+                    Log.w(TAG, "removePlaylistItem failed", e);
+                }
+            }
+            boolean answer = ok;
+            if (done != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> done.accept(answer));
+        });
+    }
+
     private static JsonArray savedSongOps(String localId, @androidx.annotation.Nullable String mbid) {
+        JsonArray ops = new JsonArray();
+        ops.add(addOp(UUID.randomUUID().toString(), localId, mbid, System.currentTimeMillis(), java.time.Instant.now().toString()));
+        return ops;
+    }
+
+    /** round Save: the cloud's op that puts a saved song in a playlist as the item [itemId], at the end. */
+    public static JsonObject addOp(String itemId, String localId, @androidx.annotation.Nullable String mbid, double position, String at) {
         JsonObject op = new JsonObject();
         op.addProperty("op", "add");
-        op.addProperty("item_id", UUID.randomUUID().toString());
+        op.addProperty("item_id", itemId);
         op.addProperty("cassette_local_id", localId);
         if (mbid != null && !mbid.isEmpty()) op.addProperty("mbid", mbid);
-        op.addProperty("position", (double) System.currentTimeMillis());
-        op.addProperty("added_at", java.time.Instant.now().toString());
+        op.addProperty("position", position);
+        op.addProperty("added_at", at);
         op.addProperty("added_by_device", "android");
-        JsonArray ops = new JsonArray();
-        ops.add(op);
-        return ops;
+        return op;
+    }
+
+    /** round Save: the cloud's op that takes the playlist item [itemId] out (an un-tick in Saved's chooser). */
+    public static JsonObject removeOp(String itemId) {
+        JsonObject op = new JsonObject();
+        op.addProperty("op", "remove");
+        op.addProperty("item_id", itemId);
+        return op;
     }
 
     public void createPlaylist(String playlistId, String name, ArrayList<String> songsId) {

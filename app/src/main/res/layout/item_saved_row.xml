@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- round Save: one save as a row (the Saved page). The same ids as item_saved_tile, so one binder
      (CassetteSavedRow) draws both: the cover, the title, the artist line (NEW for an artist's new record),
-     where it came from (the station's mark and the line), and the row's one key at its end. -->
+     where it came from (the station's mark and the line), and the keys its facts allow at its end. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -52,7 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:singleLine="true"
+            android:maxLines="2"
             tools:text="Just Another Moment" />
 
         <LinearLayout
@@ -116,19 +116,37 @@
         </LinearLayout>
     </LinearLayout>
 
-    <FrameLayout
+    <!-- the row's keys, by fact (the contract's table): your song Add to playlist; a song or record you don't own
+         Preview and Buy; a radio song Look for it; an artist the chevron; your record none -->
+    <LinearLayout
         android:id="@+id/saved_key_host"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/saved_key_preview"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/cs_saved_key_ring"
+            android:contentDescription="@string/cassette_saved_preview"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/cs_play_glyph"
+            android:visibility="gone"
+            app:tint="@color/cs_ink"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
 
         <com.cappielloantonio.tempo.ui.view.CassetteKey
             android:id="@+id/saved_key_buy"
             style="@style/Cassette.Pill.Shuffle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:minHeight="40dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
             android:text="@string/cassette_saved_buy"
             android:visibility="gone"
             app:icon="@null"
@@ -149,11 +167,10 @@
             android:id="@+id/saved_key_open"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_lucide_chevron_right"
             android:visibility="gone"
             app:tint="@color/cs_ink2"
             xmlns:app="http://schemas.android.com/apk/res-auto" />
-    </FrameLayout>
+    </LinearLayout>
 </LinearLayout>

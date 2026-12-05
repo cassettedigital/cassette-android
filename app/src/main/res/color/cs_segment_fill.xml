@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Saved's switches: the chosen segment raised, the others on the sunken track (the iPhone's segmented control) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/cs_raised" android:state_checked="true" />
+    <item android:color="@color/cs_sunken" />
+</selector>

@@ -20,10 +20,12 @@ class CassetteSavesTest {
     private val res = File("src/main/res")
     private val java = File("src/main/java/com/cappielloantonio/tempo")
 
-    private fun item(kind: String, id: String, pile: String, savedAt: String = "2026-12-05T12:00:00Z", title: String? = "T",
+    /** A save as the read gives it. ([unused] kept the place of the piles' old argument, so the older tests read as written.) */
+    @Suppress("UNUSED_PARAMETER")
+    private fun item(kind: String, id: String, unused: String, savedAt: String = "2026-12-05T12:00:00Z", title: String? = "T",
                      artist: String? = "A", trackId: Long? = null, localId: String? = null, mbid: String? = null,
-                     slug: String? = null, source: CassetteSaves.Source? = null) =
-        CassetteSaves.Item(kind = kind, id = id, pile = pile, savedAt = savedAt, title = title, artist = artist,
+                     slug: String? = null, source: CassetteSaves.Source? = null, owned: Boolean = false) =
+        CassetteSaves.Item(kind = kind, id = id, owned = owned, savedAt = savedAt, title = title, artist = artist,
             trackId = trackId, localId = localId, mbid = mbid, slug = slug, source = source)
 
     @Test
@@ -85,37 +87,103 @@ class CassetteSavesTest {
     }
 
     @Test
-    fun theReadIsDrawnAsTheCloudSortsItAndASettledRowComesBackInItsPlace() {
-        val json = """{"version":2,"total":3,"piles":[
-            {"id":"playlist","title":"Waiting for a playlist","saves":[
-              {"kind":"song","id":"new","owned":true,"pile":"playlist","next":"add_to_playlist","savedAt":"2026-12-05T12:00:00Z","imageRef":null,"record":null,"fresh":null,"trackId":null},
-              {"kind":"song","id":"old","owned":true,"pile":"playlist","next":"add_to_playlist","savedAt":"2026-12-01T12:00:00Z",
-               "imageRef":{"src":"https://pictures.example/c/{rung}.jpg","kind":"cover"}}]},
-            {"id":"artists","title":"Artists to look into","saves":[
-              {"kind":"artist","id":"clinic","pile":"artists","next":"open","savedAt":"2026-12-03T12:00:00Z","title":"Clinic"}]}]}"""
+    fun theReadIsOneListNewestFirstAndARemovedRowComesBackInItsPlace() {
+        val json = """{"version":2,"total":3,"saves":[
+              {"kind":"song","id":"new","owned":true,"savedAt":"2026-12-05T12:00:00Z","imageRef":null,"record":null,"fresh":null,"trackId":null},
+              {"kind":"artist","id":"clinic","savedAt":"2026-12-03T12:00:00Z","title":"Clinic"},
+              {"kind":"song","id":"old","owned":true,"savedAt":"2026-12-01T12:00:00Z",
+               "imageRef":{"src":"https://pictures.example/c/{rung}.jpg","kind":"cover"}}]}"""
         val read = Gson().fromJson(json, CassetteSaves.Read::class.java)
-        assertEquals(listOf("new", "old", "clinic"), read.saves.map { it.id })
-        assertNull("a field the answer leaves out is empty, not a crash", read.saves.last().imageRef)
+        assertEquals(listOf("new", "clinic", "old"), read.saves.map { it.id })
+        assertNull("a field the answer leaves out is empty, not a crash", read.saves[1].imageRef)
         assertNull("a null picture is no picture", read.saves[0].imageUrl(96))
-        assertEquals("https://pictures.example/c/" + CassetteImageLadder.ladderSize(96) + ".jpg", read.saves[1].imageUrl(96))
+        assertEquals("https://pictures.example/c/" + CassetteImageLadder.ladderSize(96) + ".jpg", read.saves[2].imageUrl(96))
 
-        // settling takes the row out; a pile left empty goes; Undo's save goes back by its own savedAt
-        val old = read.saves[1]
-        val settled = CassetteSaves.dropping(read, "old")
-        assertEquals(listOf("new", "clinic"), settled.saves.map { it.id })
-        val undone = CassetteSaves.inserting(settled, old)
-        assertEquals("back in its own place, not on top", listOf("new", "old", "clinic"), undone.saves.map { it.id })
+        // only the person takes a save out; Undo puts it back by its own savedAt, not on top
+        val old = read.saves[2]
+        val removed = CassetteSaves.dropping(read, "old")
+        assertEquals(listOf("new", "clinic"), removed.saves.map { it.id })
+        val undone = CassetteSaves.inserting(removed, old)
+        assertEquals("back in its own place", listOf("new", "clinic", "old"), undone.saves.map { it.id })
         assertEquals(3, undone.total)
-        val noArtists = CassetteSaves.dropping(read, "clinic")
-        assertEquals(listOf("playlist"), noArtists.piles!!.map { it.id })
+        // Home's shelf: the newest few
+        assertEquals(listOf("new", "clinic"), CassetteSaves.newest(read, 2).map { it.id })
+        // the phone's copy kept from before the filters, in piles, still reads as one list
+        val piled = """{"version":2,"total":2,"piles":[{"id":"hear","title":"Songs to hear again","saves":[
+              {"kind":"song","id":"a","savedAt":"2026-12-01T12:00:00Z"}]},{"id":"playlist","title":"x","saves":[
+              {"kind":"song","id":"b","owned":true,"savedAt":"2026-12-04T12:00:00Z"}]}]}"""
+        assertEquals(listOf("b", "a"), Gson().fromJson(piled, CassetteSaves.Read::class.java).saves.map { it.id })
+    }
 
-        // a pile that wasn't there takes its place in the contract's order, with its words
-        val record = item("record", "ride", "get", savedAt = "2026-12-04T12:00:00Z")
-        val withRecord = CassetteSaves.inserting(read, record)
-        assertEquals(listOf("playlist", "get", "artists"), withRecord.piles!!.map { it.id })
-        assertEquals("Records to get", withRecord.piles!![1].title)
-        // Home's shelf: the newest across every pile
-        assertEquals(listOf("new", "ride", "clinic"), CassetteSaves.newest(withRecord, 3).map { it.id })
+    @Test
+    fun savedShowsTheListByFactNeverBlended() {
+        val read = CassetteSaves.Read(list = listOf(
+            item("song", "mine", "", owned = true),
+            item("song", "theirs", ""),
+            item("air_song", "heard", "", owned = true),
+            item("record", "pawn", "", owned = true),
+            item("record", "ride", ""),
+        ))
+        // Yours | Not yours by owned; a radio song (and an artist) is always Not yours; a radio song counts as a song
+        assertEquals(listOf("mine"), CassetteSaves.view(read, CassetteSaves.Whose.YOURS, CassetteSaves.What.SONGS).map { it.id })
+        assertEquals(listOf("theirs", "heard"), CassetteSaves.view(read, CassetteSaves.Whose.NOT_YOURS, CassetteSaves.What.SONGS).map { it.id })
+        assertEquals(listOf("pawn"), CassetteSaves.view(read, CassetteSaves.Whose.YOURS, CassetteSaves.What.RECORDS).map { it.id })
+        assertEquals(listOf("ride"), CassetteSaves.view(read, CassetteSaves.Whose.NOT_YOURS, CassetteSaves.What.RECORDS).map { it.id })
+        // Artists only under Not yours, and only when one is saved
+        assertEquals(2, CassetteSaves.choices(read, CassetteSaves.Whose.NOT_YOURS).size)
+        val withArtist = CassetteSaves.inserting(read, item("artist", "clinic", "", owned = true))
+        assertEquals(3, CassetteSaves.choices(withArtist, CassetteSaves.Whose.NOT_YOURS).size)
+        assertEquals(2, CassetteSaves.choices(withArtist, CassetteSaves.Whose.YOURS).size)
+        assertEquals(listOf("clinic"), CassetteSaves.view(withArtist, CassetteSaves.Whose.NOT_YOURS, CassetteSaves.What.ARTISTS).map { it.id })
+        // it opens on the last view used; the first time, Yours › Songs if any, else Not yours
+        assertEquals(CassetteSaves.Whose.YOURS to CassetteSaves.What.SONGS, CassetteSaves.opening(read, null, null))
+        val noneOfYours = CassetteSaves.Read(list = listOf(item("song", "theirs", "")))
+        assertEquals(CassetteSaves.Whose.NOT_YOURS to CassetteSaves.What.SONGS, CassetteSaves.opening(noneOfYours, null, null))
+        assertEquals(CassetteSaves.Whose.NOT_YOURS to CassetteSaves.What.RECORDS,
+            CassetteSaves.opening(read, CassetteSaves.Whose.NOT_YOURS, CassetteSaves.What.RECORDS))
+        assertEquals("Artists gone, Songs", CassetteSaves.Whose.NOT_YOURS to CassetteSaves.What.SONGS,
+            CassetteSaves.opening(read, CassetteSaves.Whose.NOT_YOURS, CassetteSaves.What.ARTISTS))
+    }
+
+    @Test
+    fun theTimeHeadersAreTheDaysInThePersonsClock() {
+        val zone = TimeZone.getTimeZone("America/Chicago")
+        val now = CassetteSaves.parseIso("2026-12-05T23:00:00Z")!! // Sat 5:00 pm
+        fun at(iso: String) = CassetteSaves.whenOf(item("song", "x", "", savedAt = iso), now, zone)
+        assertEquals(CassetteSaves.When.TODAY, at("2026-12-05T07:00:00Z")) // 1:00 am that day
+        assertEquals(CassetteSaves.When.THIS_WEEK, at("2026-12-05T03:00:00Z")) // Fri 9:00 pm
+        assertEquals(CassetteSaves.When.THIS_WEEK, at("2026-11-29T18:00:00Z")) // six days back
+        assertEquals(CassetteSaves.When.EARLIER, at("2026-11-28T18:00:00Z"))
+    }
+
+    @Test
+    fun nothingSettlesAndTheChoosersTicksAreOps() {
+        // only `removed` is ever sent: Add to playlist keeps the song, Buy hands off to the browser
+        val saves = File(java, "util/CassetteSaves.kt").readText()
+        assertFalse(saves.contains("\"playlist\")") || saves.contains("\"bought\")"))
+        assertTrue(saves.contains("delete(bearer, item.kind, item.id, \"removed\")"))
+        val row = File(java, "ui/view/CassetteSavedRow.kt").readText()
+        assertFalse("no settling left", row.contains("settle("))
+        // a tick puts the song in as its own item, an un-tick takes exactly that item out
+        val add = com.cappielloantonio.tempo.repository.PlaylistRepository.addOp("item-1", "abc", null, 5.0, "2026-12-05T00:00:00Z")
+        assertEquals("add", add.get("op").asString)
+        assertEquals("item-1", add.get("item_id").asString)
+        assertEquals("abc", add.get("cassette_local_id").asString)
+        assertFalse("no empty mbid", add.has("mbid"))
+        val remove = com.cappielloantonio.tempo.repository.PlaylistRepository.removeOp("item-1")
+        assertEquals(setOf("op", "item_id"), remove.keySet())
+        assertEquals("remove", remove.get("op").asString)
+        // the chooser ticks the playlists the song is already in
+        assertTrue(row.contains("pl.items.firstOrNull { it.cassetteLocalId == localId }?.id"))
+    }
+
+    @Test
+    fun savedSongsIsPinnedFirstInPlaylistsAndTheCar() {
+        val lib = File(java, "ui/fragment/LibraryFragment.java").readText()
+        assertTrue(lib.contains("CassetteSavedSongs.pinned("))
+        assertTrue(File(java, "ui/fragment/PlaylistCatalogueFragment.java").readText().contains("CassetteSavedSongs.pinned("))
+        val car = File(java, "util/CassetteCar.kt").readText()
+        assertTrue(car.indexOf("PLAYLIST + CassetteSavedSongs.ID") in 0 until car.indexOf("playlists().mapNotNull"))
     }
 
     @Test
@@ -195,8 +263,8 @@ class CassetteSavesTest {
         // P4: your own song that isn't on this phone is never a dead tap, and goes into a playlist by the read's id
         val row = File(java, "ui/view/CassetteSavedRow.kt").readText()
         assertTrue(row.contains("cassette_saved_not_on_phone"))
-        assertTrue(row.contains("dialog.savedLocalId = localId"))
-        // P5: Create settles too
+        assertTrue(row.contains("val localId = item.localId ?:"))
+        // P5: Create makes the playlist with the song in it (nothing settles since the founder's filters)
         assertTrue(File(java, "ui/dialog/PlaylistEditorDialog.java").readText().contains("createPlaylistWithSavedSong"))
     }
 

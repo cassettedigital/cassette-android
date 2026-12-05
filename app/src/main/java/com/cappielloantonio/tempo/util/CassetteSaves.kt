@@ -12,6 +12,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.annotations.SerializedName
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -29,9 +30,10 @@ import java.util.concurrent.TimeUnit
 /**
  * cassette round Save (the founder, 2026-12-05; the iPhone's CassetteSaves): one act, the bookmark, saves whatever
  * is in front of you: the song you're hearing (on a station, the song on air), a record, an artist, owned or not.
- * It never asks which list. Saves are the cloud's (round-save/api-contract.md): one read, GET /api/saves?v=2, already
- * sorted into Saved's piles, and one write, POST / DELETE /api/saves. The phone keeps the last read, so a key answers
- * at once and the notification and the car know too. A save never stars the music server.
+ * It never asks which list. Saves are the cloud's (round-save/api-contract.md): one read, GET /api/saves?v=2, one list
+ * newest first, and one write, POST / DELETE /api/saves. The phone keeps the last read, so a key answers at once and
+ * the notification and the car know too. A save never stars the music server. Saved shows the list by fact, never
+ * by a guessed intent (the founder, 12-05): Yours | Not yours, then Songs | Records (| Artists).
  */
 object CassetteSaves {
     private const val TAG = "CassetteSaves"
@@ -43,23 +45,23 @@ object CassetteSaves {
     /** A song heard on a station that we can't name yet: the song as the station gave it. */
     const val AIR_SONG = "air_song"
 
-    /** The piles, in the contract's order, and their words for a pile the phone draws before the next read. */
-    @JvmField val PILE_ORDER = listOf("playlist", "hear", "get", "play", "artists")
-    private val PILE_TITLES = mapOf(
-        "playlist" to "Waiting for a playlist", "hear" to "Songs to hear again", "get" to "Records to get",
-        "play" to "Records to play", "artists" to "Artists to look into",
-    )
-
     // ------------------------------------------------------------------ the read
 
-    /** Everything saved, already sorted into Saved's piles by the cloud. */
-    data class Read(val version: Int = 2, val total: Int = 0, val piles: List<Pile>? = null) {
-        /** Every save, pile by pile, newest first inside each. */
-        val saves: List<Item> get() = piles.orEmpty().flatMap { it.saves.orEmpty() }
+    /** Everything saved, as one list. */
+    data class Read(
+        val version: Int = 2,
+        val total: Int = 0,
+        @field:SerializedName("saves") val list: List<Item>? = null,
+        /** An answer (or a phone's copy) from before the filters, in piles: read as one list. */
+        val piles: List<Pile>? = null,
+    ) {
+        /** Every save, newest first. */
+        val saves: List<Item>
+            get() = (list ?: piles.orEmpty().flatMap { it.saves.orEmpty() }).sortedByDescending { it.savedAt }
         val isEmpty: Boolean get() = saves.isEmpty()
     }
 
-    /** One of Saved's piles: its words come from the cloud and are drawn as given. */
+    /** A pile, as the read came before the filters (only ever flattened). */
     data class Pile(val id: String = "", val title: String = "", val saves: List<Item>? = null)
 
     data class Source(
@@ -82,9 +84,6 @@ object CassetteSaves {
         val kind: String = SONG,
         val id: String = "",
         val owned: Boolean = false,
-        val pile: String = "",
-        /** The row's one key: add_to_playlist, buy, look_for_it, open, or null for none. */
-        val next: String? = null,
         val savedAt: String = "",
         val source: Source? = null,
         val title: String? = null,
@@ -332,31 +331,85 @@ object CassetteSaves {
 
     // ------------------------------------------------------------------ the read on the phone
 
-    /** [read] with [item] in its pile, newest first; a pile that wasn't there takes its place in the contract's order. */
+    /** [read] with [item] in its own place, newest first by savedAt (Undo puts a row back where it was). */
     @JvmStatic
     fun inserting(read: Read, item: Item): Read {
-        val piles = read.piles.orEmpty().map { p -> p.copy(saves = p.saves.orEmpty().filter { it.id != item.id }) }.toMutableList()
-        val at = piles.indexOfFirst { it.id == item.pile }
-        if (at >= 0) {
-            piles[at] = piles[at].copy(saves = (piles[at].saves.orEmpty() + item).sortedByDescending { it.savedAt })
-        } else {
-            piles.add(Pile(item.pile, PILE_TITLES[item.pile] ?: item.pile, listOf(item)))
-            piles.sortBy { PILE_ORDER.indexOf(it.id).let { i -> if (i < 0) 9 else i } }
-        }
-        val kept = piles.filter { it.saves.orEmpty().isNotEmpty() }
-        return Read(2, kept.sumOf { it.saves.orEmpty().size }, kept)
+        val list = (read.saves.filter { it.id != item.id } + item).sortedByDescending { it.savedAt }
+        return Read(2, list.size, list)
     }
 
-    /** Home's shelf: the newest [count] saves across every pile. */
+    /** Home's shelf: the newest [count] saves. */
     @JvmStatic
-    fun newest(read: Read, count: Int): List<Item> = read.saves.sortedByDescending { it.savedAt }.take(count)
+    fun newest(read: Read, count: Int): List<Item> = read.saves.take(count)
 
-    /** [read] without the save [id]; a pile left empty goes. */
+    /** [read] without the save [id]. */
     @JvmStatic
     fun dropping(read: Read, id: String): Read {
-        val kept = read.piles.orEmpty().map { p -> p.copy(saves = p.saves.orEmpty().filter { it.id != id }) }
-            .filter { it.saves.orEmpty().isNotEmpty() }
-        return Read(2, kept.sumOf { it.saves.orEmpty().size }, kept)
+        val list = read.saves.filter { it.id != id }
+        return Read(2, list.size, list)
+    }
+
+    // ------------------------------------------------------------------ Saved's views, by fact
+
+    /** The first switch: whose it is. */
+    enum class Whose { YOURS, NOT_YOURS }
+
+    /** The second switch: what it is. Artists only under Not yours. */
+    enum class What { SONGS, RECORDS, ARTISTS }
+
+    /** Yours: your own song or record. A radio song and an artist are always Not yours. */
+    @JvmStatic
+    fun isYours(item: Item): Boolean = item.owned && (item.kind == SONG || item.kind == RECORD)
+
+    /** What it is: a radio song counts as a song. */
+    @JvmStatic
+    fun whatOf(item: Item): What = when (item.kind) {
+        SONG, AIR_SONG -> What.SONGS
+        RECORD -> What.RECORDS
+        else -> What.ARTISTS
+    }
+
+    /** One view of the list, newest first: never blended. */
+    @JvmStatic
+    fun view(read: Read, whose: Whose, what: What): List<Item> =
+        read.saves.filter { (isYours(it) == (whose == Whose.YOURS)) && whatOf(it) == what }
+
+    /** The second switch's choices under [whose]: Songs and Records, and Artists under Not yours when one is saved. */
+    @JvmStatic
+    fun choices(read: Read, whose: Whose): List<What> =
+        if (whose == Whose.NOT_YOURS && read.saves.any { whatOf(it) == What.ARTISTS }) listOf(What.SONGS, What.RECORDS, What.ARTISTS)
+        else listOf(What.SONGS, What.RECORDS)
+
+    /**
+     * The view Saved opens on: the last one used ([lastWhose], [lastWhat]) while it can still be shown; the first
+     * time, Yours › Songs if you have any, else Not yours › Songs.
+     */
+    @JvmStatic
+    fun opening(read: Read, lastWhose: Whose?, lastWhat: What?): Pair<Whose, What> {
+        if (lastWhose != null && lastWhat != null) {
+            val what = if (lastWhat in choices(read, lastWhose)) lastWhat else What.SONGS
+            return lastWhose to what
+        }
+        return if (view(read, Whose.YOURS, What.SONGS).isNotEmpty()) Whose.YOURS to What.SONGS else Whose.NOT_YOURS to What.SONGS
+    }
+
+    /** The time headers inside a view, from savedAt in the person's own clock. */
+    enum class When { TODAY, THIS_WEEK, EARLIER }
+
+    @JvmStatic
+    @JvmOverloads
+    fun whenOf(item: Item, now: Long = System.currentTimeMillis(), zone: TimeZone = TimeZone.getDefault()): When {
+        val at = parseIso(item.savedAt) ?: return When.EARLIER
+        fun dayStart(t: Long) = Calendar.getInstance(zone).apply {
+            timeInMillis = t
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val days = Math.round((dayStart(now) - dayStart(at)) / 86_400_000.0)
+        return when {
+            days <= 0L -> When.TODAY
+            days <= 6L -> When.THIS_WEEK
+            else -> When.EARLIER
+        }
     }
 
     private const val FILE = "saves-v2.json"
@@ -408,8 +461,8 @@ object CassetteSaves {
     }
 
     /** What Undo posts back: the cloud's restore body, or null when it gave none. Runs on the main thread. */
-    fun interface Settled {
-        fun settled(restore: JsonObject?)
+    fun interface Removed {
+        fun removed(restore: JsonObject?)
     }
 
     /** Save or take away; every key showing it changes at once, the cloud follows. [done] runs on the main thread. */
@@ -454,27 +507,28 @@ object CassetteSaves {
     }
 
     /**
-     * Takes a save out from Saved itself: "removed" (Remove from Saved, a swipe), "playlist" (it was added to one) or
-     * "bought". It leaves the page at once; [settled] gets what Undo posts back.
+     * Takes a save out from Saved itself (Remove from Saved, a swipe): only the person does, and nothing else settles
+     * (the founder, 12-05: adding to a playlist keeps the song; buying moves it to Yours on its own). It leaves the page
+     * at once; [removed] gets what Undo posts back.
      */
     @JvmStatic
-    fun settle(context: Context, item: Item, reason: String, settled: Settled?) {
+    fun remove(context: Context, item: Item, removed: Removed?) {
         val app = context.applicationContext
         write(app, dropping(read(app), item.id))
         val bearer = Preferences.getCassetteBearerToken()
         io.execute {
             val restore = if (bearer == null) null else try {
-                delete(bearer, item.kind, item.id, reason)
+                delete(bearer, item.kind, item.id, "removed")
             } catch (e: Exception) {
-                Log.w(TAG, "settle failed", e)
+                Log.w(TAG, "remove failed", e)
                 null
             }
             fetch(app, bearer)
-            main.post { settled?.settled(restore) }
+            main.post { removed?.removed(restore) }
         }
     }
 
-    /** Undo: puts a settled save back where it was (its own savedAt, so its own place in its pile). */
+    /** Undo: puts a removed save back where it was (its own savedAt, so its own place in the list). */
     @JvmStatic
     fun undo(context: Context, restore: JsonObject) {
         val app = context.applicationContext

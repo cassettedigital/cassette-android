@@ -147,6 +147,13 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
                 Collections.shuffle(playlists);
                 break;
         }
+        // round Save: "Saved songs" stays pinned first, whatever the order
+        for (int i = 0; i < playlists.size(); i++) {
+            if (com.cappielloantonio.tempo.util.CassetteSavedSongs.isPinned(playlists.get(i))) {
+                playlists.add(0, playlists.remove(i));
+                break;
+            }
+        }
 
         notifyDataSetChanged();
     }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Saved › Yours › Songs: Play and Shuffle play exactly these songs, newest first (the saved-songs playlist) -->
+<com.cappielloantonio.tempo.ui.view.CassettePillRow xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="4dp"
+    app:pillRowStretch="true">
+
+    <com.cappielloantonio.tempo.ui.view.CassetteKey
+        android:id="@+id/saved_play"
+        style="@style/Cassette.Pill.Play"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/cassette_play" />
+
+    <com.cappielloantonio.tempo.ui.view.CassetteKey
+        android:id="@+id/saved_shuffle"
+        style="@style/Cassette.Pill.Shuffle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/cassette_shuffle" />
+</com.cappielloantonio.tempo.ui.view.CassettePillRow>

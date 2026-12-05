@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- round Save, part 2 (the founder's pick B, "by what's next"): Saved, the piles as the cloud sorts and names them,
-     newest first inside each; the kit's empty state when nothing is saved. -->
+<!-- round Save (the founder's filters, 12-05): Saved as one list shown by fact, never blended. Two switches, first
+     Yours | Not yours, then Songs | Records (| Artists under Not yours, when one is saved); time headers inside each
+     view; the kit's empty title when a view has nothing. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -17,6 +18,80 @@
         app:titleCentered="true"
         app:titleTextAppearance="@style/Cassette.Text.TitleLarge" />
 
+    <TextView
+        style="@style/Cassette.Role.PageTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:paddingStart="16dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
+        android:text="@string/cassette_saved"
+        android:textAllCaps="true" />
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/saved_whose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <Button
+            android:id="@+id/saved_yours"
+            style="@style/Cassette.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/cassette_saved_yours" />
+
+        <Button
+            android:id="@+id/saved_not_yours"
+            style="@style/Cassette.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/cassette_saved_not_yours" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/saved_what"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <Button
+            android:id="@+id/saved_songs"
+            style="@style/Cassette.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/cassette_saved_songs" />
+
+        <Button
+            android:id="@+id/saved_records"
+            style="@style/Cassette.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/cassette_saved_records" />
+
+        <Button
+            android:id="@+id/saved_artists"
+            style="@style/Cassette.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/cassette_saved_artists"
+            android:visibility="gone" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -26,9 +101,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
+            android:paddingTop="4dp"
             android:paddingBottom="@dimen/global_padding_bottom" />
 
-        <!-- the kit's empty state: the title alone (the phones' empty rule; the website keeps its line) -->
+        <!-- the kit's empty state: the title alone (the phones' empty rule) -->
         <LinearLayout
             android:id="@+id/saved_empty"
             android:layout_width="match_parent"

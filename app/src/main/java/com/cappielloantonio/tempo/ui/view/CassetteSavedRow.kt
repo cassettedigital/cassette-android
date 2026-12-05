@@ -21,29 +21,33 @@ import androidx.media3.session.MediaBrowser
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.cappielloantonio.tempo.R
-import com.cappielloantonio.tempo.database.AppDatabase
 import com.cappielloantonio.tempo.glide.CustomGlideRequest
 import com.cappielloantonio.tempo.model.Download
 import com.cappielloantonio.tempo.service.MediaManager
-import com.cappielloantonio.tempo.subsonic.models.AlbumID3
 import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.ui.activity.MainActivity
-import com.cappielloantonio.tempo.ui.dialog.PlaylistChooserDialog
+import com.cappielloantonio.tempo.repository.PlaylistRepository
+import com.cappielloantonio.tempo.ui.dialog.PlaylistEditorDialog
 import com.cappielloantonio.tempo.util.Cassette
 import com.cappielloantonio.tempo.util.CassetteRadio
 import com.cappielloantonio.tempo.util.CassetteSaves
+import com.cappielloantonio.tempo.util.CassetteSavedSongs
+import com.cappielloantonio.tempo.util.CassetteLocalId
 import com.cappielloantonio.tempo.util.CassetteSaves.Item
+import com.cappielloantonio.tempo.util.CassetteSyncApi
 import com.cappielloantonio.tempo.util.Constants
+import com.cappielloantonio.tempo.util.Preferences
 import com.cappielloantonio.tempo.viewmodel.SearchViewModel
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.common.util.concurrent.ListenableFuture
+import java.util.UUID
 import java.util.concurrent.Executors
 
 /**
- * cassette round Save, part 2 (the founder's pick B, "by what's next"; the iPhone's SavedItemView): one save, drawn
- * as a row on the Saved page or as a tile on Home's Saved shelf, from the same ids in item_saved_row and
- * item_saved_tile. The row carries its one key at its end, the one the cloud names: Add to playlist, Buy, Look for
- * it, or the chevron.
+ * cassette round Save (the founder's filters, 12-05; the iPhone's SavedItemView): one save, drawn as a row on the
+ * Saved page or as a tile on Home's Saved shelf, from the same ids in item_saved_row and item_saved_tile. The row
+ * carries the keys its facts allow (kind and owned, the contract's table), never a guessed intent.
  */
 object CassetteSavedRow {
     enum class Form { ROW, TILE }
@@ -70,8 +74,8 @@ object CassetteSavedRow {
             else -> CassetteSaves.artistLine(item).orEmpty()
         }
         artist.visibility = if (artist.text.isNullOrEmpty()) View.GONE else View.VISIBLE
-        // a radio song's "heard on" has no third line, so its artist line may take two at a phone's width
-        artist.maxLines = if (form == Form.ROW && item.isAirSong) 2 else 1
+        // whole names at a phone's width: the artist line may take two lines in a row, rather than be cut beside keys
+        artist.maxLines = if (form == Form.ROW) 2 else 1
         badge?.visibility = if (fresh != null && form == Form.ROW) View.VISIBLE else View.GONE
 
         // where it came from: the row's third line, the tile's mark on its cover
@@ -124,28 +128,34 @@ object CassetteSavedRow {
         ) { _, _ -> actions.remove(item); true }
     }
 
+    /** The keys this save's facts allow (the contract's "A row's buttons, by fact"), as many as fit beside a whole name. */
     private fun paintKey(root: View, item: Item, actions: CassetteSavedActions) {
+        val preview = root.findViewById<View>(R.id.saved_key_preview)
         val buy = root.findViewById<View>(R.id.saved_key_buy)
         val round = root.findViewById<ImageButton>(R.id.saved_key_round)
         val open = root.findViewById<View>(R.id.saved_key_open)
-        buy.visibility = View.GONE
-        round.visibility = View.GONE
-        open.visibility = View.GONE
-        when (item.next) {
-            "buy" -> {
-                buy.visibility = View.VISIBLE
-                buy.setOnClickListener { actions.key(item) }
-            }
-            "add_to_playlist", "look_for_it" -> {
-                val playlist = item.next == "add_to_playlist"
+        listOf(preview, buy, round, open).forEach { it.visibility = View.GONE }
+        when {
+            item.kind == CassetteSaves.ARTIST -> open.visibility = View.VISIBLE
+            item.isAirSong -> {
                 round.visibility = View.VISIBLE
-                round.setImageResource(if (playlist) R.drawable.ic_playlist_add else R.drawable.ic_lucide_search)
-                round.contentDescription = root.context.getString(
-                    if (playlist) R.string.cassette_saved_add_to_playlist else R.string.cassette_saved_look_for_it
-                )
-                round.setOnClickListener { actions.key(item) }
+                round.setImageResource(R.drawable.ic_lucide_search)
+                round.contentDescription = root.context.getString(R.string.cassette_saved_look_for_it)
+                round.setOnClickListener { actions.lookFor(item) }
             }
-            "open" -> open.visibility = View.VISIBLE
+            CassetteSaves.isYours(item) && item.kind == CassetteSaves.SONG -> {
+                round.visibility = View.VISIBLE
+                round.setImageResource(R.drawable.ic_playlist_add)
+                round.contentDescription = root.context.getString(R.string.cassette_saved_add_to_playlist)
+                round.setOnClickListener { actions.addToPlaylist(item) }
+            }
+            CassetteSaves.isYours(item) -> Unit // your record: the tap plays it
+            else -> {
+                preview.visibility = View.VISIBLE
+                preview.setOnClickListener { actions.preview(item) }
+                buy.visibility = View.VISIBLE
+                buy.setOnClickListener { actions.buy(item) }
+            }
         }
     }
 
@@ -162,8 +172,9 @@ object CassetteSavedRow {
 }
 
 /**
- * What a save does when it's tapped, when its key is pressed, and its long-press menu: the same on Home's shelf and
- * on the Saved page. Settling (Add to playlist, Buy, Remove) takes the row out with the kit's toast and Undo.
+ * What a save does when it's tapped, when its keys are pressed, and its long-press menu: the same on Home's shelf and
+ * on the Saved page. Nothing settles (the founder, 12-05): Add to playlist keeps the song and Buy hands off to the
+ * browser; only Remove (the menu, a swipe) takes a save out, with Undo.
  */
 @UnstableApi
 class CassetteSavedActions(
@@ -182,45 +193,43 @@ class CassetteSavedActions(
 
         /** Your own copy of a saved song, or a saved record's songs in play order, from what this phone holds. */
         @JvmStatic
-        fun ownedSongs(item: Item): List<Download> {
-            val dao = AppDatabase.getInstance().downloadDao()
-            if (item.kind == CassetteSaves.RECORD) {
-                val album: AlbumID3 = CassetteRadio.onPhone(item.title, item.artist) ?: return emptyList()
-                return album.id?.let { dao.getAlbumSync(it) }.orEmpty()
-            }
-            val one = item.localId?.let { dao.getByCassetteLocalId(it) }
-                ?: item.mbid?.let { dao.getByMbid(it) }
-                ?: dao.getAllDownloadedSync().firstOrNull {
-                    CassetteSaves.norm(it.title) == CassetteSaves.norm(item.title) &&
-                        CassetteSaves.norm(it.artist) == CassetteSaves.norm(item.artist)
-                }
-            return listOfNotNull(one)
-        }
+        fun ownedSongs(item: Item): List<Download> = CassetteSavedSongs.onPhone(item)
+
+        /** Saved songs, your own, newest first, as this phone holds them (the saved-songs playlist). */
+        @JvmStatic
+        fun savedSongsOnPhone(read: CassetteSaves.Read): List<Download> = CassetteSavedSongs.onPhone(read)
     }
 
     /**
-     * The row: your own song or record plays from this phone; a radio song we can't name is looked for here; the rest
-     * open the read's `href` (a song you don't own lands on the song on its record's page, its preview one press away).
+     * The row, by fact: your own song plays from there on in Saved songs; your own record plays; a song you don't own
+     * previews (the read's `href`, the song on its record's page); a radio song is looked for here; a record you don't
+     * own and an artist open their page.
      */
     fun tap(item: Item) {
         when {
-            item.owned && (item.kind == CassetteSaves.SONG || item.kind == CassetteSaves.RECORD) -> play(item)
+            CassetteSaves.isYours(item) && item.kind == CassetteSaves.SONG -> playFrom(item)
+            CassetteSaves.isYours(item) -> play(item)
             item.isAirSong -> lookFor(item)
             else -> open(item.rowPage)
         }
     }
 
-    /** The row's one key. */
-    fun key(item: Item) {
-        when (item.next) {
-            "add_to_playlist" -> addToPlaylist(item)
-            "buy" -> {
-                // Buy hands off to the browser, as everywhere; pressing counts (the contract's "bought")
-                open(item.page)
-                settle(item, "bought", context.getString(R.string.cassette_saved_left, item.title.orEmpty()))
+    /** Preview: the read's `href`, where the website plays the preview (the phone has none of its own). */
+    fun preview(item: Item) = open(item.rowPage)
+
+    /** Buy hands off to the browser, as everywhere. The save stays: buying moves it to Yours once the fact changes. */
+    fun buy(item: Item) = open(item.page ?: item.rowPage)
+
+    /** Play and Shuffle at the top of Yours › Songs: exactly these songs, newest first, as this phone holds them. */
+    fun playSaved(shuffle: Boolean) {
+        val read = CassetteSaves.read(context)
+        work.execute {
+            val songs: List<Child> = savedSongsOnPhone(read)
+            fragment.activity?.runOnUiThread {
+                val future = browser() ?: return@runOnUiThread
+                if (songs.isEmpty()) say(context.getString(R.string.cassette_saved_not_on_phone))
+                else MediaManager.startQueue(future, if (shuffle) songs.shuffled() else songs, 0)
             }
-            "look_for_it" -> lookFor(item)
-            "open" -> open(item.rowPage)
         }
     }
 
@@ -248,15 +257,13 @@ class CassetteSavedActions(
         popup.show()
     }
 
-    /** Remove from Saved and the swipe: the row leaves with Undo, as on the website (a swipe is easy to make by mistake). */
-    fun remove(item: Item) = settle(item, "removed", context.getString(R.string.cassette_saved_removed))
-
-    private fun settle(item: Item, reason: String, words: String) {
+    /** Remove from Saved and the swipe: the only way a save leaves, with Undo (a swipe is easy to make by mistake). */
+    fun remove(item: Item) {
         val app = context.applicationContext
         val host = fragment
-        CassetteSaves.settle(app, item, reason) { restore ->
-            if (restore == null || !host.isAdded || host.view == null) return@settle
-            val bar = Snackbar.make(host.requireView(), words, 6000)
+        CassetteSaves.remove(app, item) { restore ->
+            if (restore == null || !host.isAdded || host.view == null) return@remove
+            val bar = Snackbar.make(host.requireView(), app.getString(R.string.cassette_saved_removed), 6000)
                 .setAction(R.string.cassette_saved_undo) { CassetteSaves.undo(app, restore) }
                 .setActionTextColor(ContextCompat.getColor(app, R.color.cs_accent))
             anchor(bar)
@@ -264,14 +271,30 @@ class CassetteSavedActions(
         }
     }
 
-    /** Your own song or record plays from this phone; one that isn't here yet says so (review 1, P4: never a dead tap). */
+    /** Your own song plays from there on in Saved songs; one that isn't on this phone says so (P4, A: offline-first). */
+    private fun playFrom(item: Item) {
+        val items = CassetteSaves.view(CassetteSaves.read(context), CassetteSaves.Whose.YOURS, CassetteSaves.What.SONGS)
+        work.execute {
+            val held = items.map { it to ownedSongs(it).firstOrNull() }
+            val tapped = held.firstOrNull { it.first.id == item.id }?.second
+            fragment.activity?.runOnUiThread {
+                val future = browser() ?: return@runOnUiThread
+                if (tapped == null) {
+                    say(context.getString(R.string.cassette_saved_not_on_phone))
+                } else {
+                    val songs: List<Child> = held.mapNotNull { it.second }
+                    MediaManager.startQueue(future, songs, songs.indexOf(tapped).coerceAtLeast(0))
+                }
+            }
+        }
+    }
+
+    /** Your own record plays, and nothing else plays it; one that isn't on this phone says so. */
     private fun play(item: Item) {
         work.execute {
             val songs: List<Child> = ownedSongs(item)
             fragment.activity?.runOnUiThread {
                 val future = browser() ?: return@runOnUiThread
-                // review 1, P4 (the navigator's call A): Android stays offline-first, so your own music that isn't on
-                // this phone says so, and the row stays in Saved
                 if (songs.isNotEmpty()) MediaManager.startQueue(future, songs, 0)
                 else say(context.getString(R.string.cassette_saved_not_on_phone))
             }
@@ -298,37 +321,79 @@ class CassetteSavedActions(
     }
 
     /**
-     * Add to playlist: by the song's Cassette ids from the read, so it goes in whether this phone holds the song or
-     * not; the phone's own copy only when the read gives no id. The row settles once the song is in, Create included.
+     * Add to playlist, one or several (the founder, 12-05): the chooser ticks the playlists the song is already in; a
+     * tick puts it in at once and an un-tick takes it out. By the song's Cassette ids from the read, so it works
+     * whether this phone holds the song or not. The song stays in Saved.
      */
-    private fun addToPlaylist(item: Item) {
-        val localId = item.localId
-        if (localId != null) {
-            choose(item, Child(localId), localId, item.mbid)
-            return
-        }
+    fun addToPlaylist(item: Item) {
         work.execute {
-            val song = ownedSongs(item).firstOrNull()
+            val held = if (item.localId == null) ownedSongs(item).firstOrNull() else null
+            val localId = item.localId ?: held?.let {
+                it.cassetteLocalId ?: CassetteLocalId.compute(it.artist.orEmpty(), it.title.orEmpty(), it.duration ?: 0)
+            }
+            val mbid = item.mbid ?: held?.mbid
+            val bearer = Preferences.getCassetteBearerToken()
+            val lists = if (localId == null || bearer == null) null else runCatching { CassetteSyncApi.listPlaylists(bearer, true) }.getOrNull()
             fragment.activity?.runOnUiThread {
-                if (song != null) choose(item, Child(song.id), null, null)
-                else say(context.getString(R.string.cassette_saved_not_on_phone))
+                when {
+                    localId == null -> say(context.getString(R.string.cassette_saved_not_on_phone))
+                    lists == null -> say(context.getString(R.string.cassette_remove_offline))
+                    else -> chooser(localId, mbid, lists)
+                }
             }
         }
     }
 
-    private fun choose(item: Item, song: Child, localId: String?, mbid: String?) {
+    private fun chooser(localId: String, mbid: String?, lists: List<CassetteSyncApi.CloudPlaylist>) {
         if (!fragment.isAdded) return
-        val dialog = PlaylistChooserDialog()
-        dialog.arguments = android.os.Bundle().apply { putParcelable(Constants.TRACK_OBJECT, song) }
-        dialog.savedLocalId = localId
-        dialog.savedMbid = mbid
-        dialog.onAdded = PlaylistChooserDialog.OnAdded { name ->
-            settle(item, "playlist", context.getString(R.string.cassette_saved_added_to, name.orEmpty()))
+        val repo = PlaylistRepository()
+        // the playlist item that holds this song in each playlist, so an un-tick takes exactly that one out
+        val itemIds: Array<String?> = lists.map { pl -> pl.items.firstOrNull { it.cassetteLocalId == localId }?.id }.toTypedArray()
+        val checked = BooleanArray(lists.size) { itemIds[it] != null }
+        val builder = MaterialAlertDialogBuilder(context).setTitle(R.string.cassette_saved_add_to_playlist)
+        var dialog: androidx.appcompat.app.AlertDialog? = null
+        fun undoTick(which: Int, on: Boolean) {
+            checked[which] = on
+            dialog?.listView?.setItemChecked(which, on)
+            say(context.getString(R.string.cassette_remove_offline))
         }
-        dialog.show(activity.supportFragmentManager, null)
+        if (lists.isEmpty()) {
+            builder.setMessage(R.string.cassette_saved_no_playlists)
+        } else {
+            builder.setMultiChoiceItems(lists.map { it.name }.toTypedArray(), checked) { _, which, on ->
+                checked[which] = on
+                if (on) {
+                    val itemId = UUID.randomUUID().toString()
+                    itemIds[which] = itemId
+                    repo.addSavedSongItem(lists[which].id, itemId, localId, mbid) { ok ->
+                        if (!ok) { itemIds[which] = null; undoTick(which, false) }
+                    }
+                } else {
+                    val itemId = itemIds[which] ?: return@setMultiChoiceItems
+                    itemIds[which] = null
+                    repo.removePlaylistItem(lists[which].id, itemId) { ok ->
+                        if (!ok) { itemIds[which] = itemId; undoTick(which, true) }
+                    }
+                }
+            }
+        }
+        builder.setNeutralButton(R.string.cassette_saved_new_playlist) { _, _ -> newPlaylist(localId, mbid) }
+        builder.setPositiveButton(R.string.cassette_saved_done, null)
+        dialog = builder.show()
     }
 
-    private fun lookFor(item: Item) {
+    /** New playlist, from the chooser: the playlist made with the saved song in it (the song stays in Saved). */
+    private fun newPlaylist(localId: String, mbid: String?) {
+        if (!fragment.isAdded) return
+        val editor = PlaylistEditorDialog(null)
+        editor.arguments = android.os.Bundle().apply { putParcelable(Constants.TRACK_OBJECT, Child(localId)) }
+        editor.savedLocalId = localId
+        editor.savedMbid = mbid
+        editor.show(activity.supportFragmentManager, null)
+    }
+
+    /** Look for it: Android's own search, with the artist and the title as the station gave them. */
+    fun lookFor(item: Item) {
         val words = listOfNotNull(item.artist, item.title).joinToString(" ")
         ViewModelProvider(activity)[SearchViewModel::class.java].query = words
         activity.navController.navigate(R.id.searchFragment)
@@ -363,8 +428,8 @@ class CassetteSavedActions(
 }
 
 /**
- * Saved's lists: the page (its title, then each pile's name and its rows) or Home's shelf (the newest tiles). Both
- * draw each save with [CassetteSavedRow].
+ * Saved's lists: one view of the page (Play and Shuffle on Yours › Songs, then the time headers and their rows) or
+ * Home's shelf (the newest tiles). Both draw each save with [CassetteSavedRow].
  */
 @UnstableApi
 class CassetteSavedAdapter(
@@ -372,8 +437,8 @@ class CassetteSavedAdapter(
     private val form: CassetteSavedRow.Form,
 ) : RecyclerView.Adapter<CassetteSavedAdapter.Holder>() {
     sealed class Entry {
-        object Title : Entry()
-        data class PileHead(val title: String, val count: Int) : Entry()
+        object Play : Entry()
+        data class Head(val time: CassetteSaves.When) : Entry()
         data class Save(val item: Item) : Entry()
     }
 
@@ -382,11 +447,17 @@ class CassetteSavedAdapter(
     var entries: List<Entry> = emptyList()
         private set
 
-    /** The page: its title, then the piles as the cloud sorts and names them. */
-    fun setRead(read: CassetteSaves.Read) {
-        entries = listOf(Entry.Title) + read.piles.orEmpty().filter { !it.saves.isNullOrEmpty() }.flatMap { pile ->
-            listOf<Entry>(Entry.PileHead(pile.title, pile.saves.orEmpty().size)) + pile.saves.orEmpty().map { Entry.Save(it) }
+    /** One view of the page: [items] newest first under their time headers; Play and Shuffle on top when [playable]. */
+    fun setView(items: List<Item>, playable: Boolean) {
+        val out = mutableListOf<Entry>()
+        if (playable && items.isNotEmpty()) out += Entry.Play
+        var last: CassetteSaves.When? = null
+        for (item in items) {
+            val time = CassetteSaves.whenOf(item)
+            if (time != last) { out += Entry.Head(time); last = time }
+            out += Entry.Save(item)
         }
+        entries = out
         @Suppress("NotifyDataSetChanged") notifyDataSetChanged()
     }
 
@@ -399,8 +470,8 @@ class CassetteSavedAdapter(
     override fun getItemCount() = entries.size
 
     override fun getItemViewType(position: Int) = when (entries[position]) {
-        is Entry.Title -> 0
-        is Entry.PileHead -> 1
+        is Entry.Play -> 0
+        is Entry.Head -> 1
         is Entry.Save -> 2
     }
 
@@ -408,8 +479,8 @@ class CassetteSavedAdapter(
         val inflater = LayoutInflater.from(parent.context)
         return Holder(
             when (viewType) {
-                0 -> inflater.inflate(R.layout.item_saved_title, parent, false)
-                1 -> inflater.inflate(R.layout.item_saved_pile, parent, false)
+                0 -> inflater.inflate(R.layout.item_saved_play, parent, false)
+                1 -> inflater.inflate(R.layout.item_saved_head, parent, false)
                 else -> inflater.inflate(
                     if (form == CassetteSavedRow.Form.TILE) R.layout.item_saved_tile else R.layout.item_saved_row, parent, false,
                 )
@@ -419,15 +490,24 @@ class CassetteSavedAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         when (val e = entries[position]) {
-            is Entry.Title -> Unit
-            is Entry.PileHead -> {
-                holder.itemView.findViewById<TextView>(R.id.saved_pile_title).text = e.title
-                holder.itemView.findViewById<TextView>(R.id.saved_pile_count).text = e.count.toString()
+            is Entry.Play -> {
+                holder.itemView.findViewById<View>(R.id.saved_play).setOnClickListener { actions.playSaved(false) }
+                holder.itemView.findViewById<View>(R.id.saved_shuffle).setOnClickListener { actions.playSaved(true) }
+            }
+            is Entry.Head -> {
+                holder.itemView.findViewById<TextView>(R.id.saved_head_title).setText(
+                    when (e.time) {
+                        CassetteSaves.When.TODAY -> R.string.cassette_saved_today
+                        CassetteSaves.When.THIS_WEEK -> R.string.cassette_saved_this_week
+                        CassetteSaves.When.EARLIER -> R.string.cassette_saved_earlier
+                    }
+                )
+                holder.itemView.findViewById<View>(R.id.saved_head_count).visibility = View.GONE
             }
             is Entry.Save -> CassetteSavedRow.bind(holder.itemView, e.item, form, actions)
         }
     }
 
-    /** The save at [position], for the swipe; null on a title or a pile's name. */
+    /** The save at [position], for the swipe; null on Play and Shuffle or a time header. */
     fun itemAt(position: Int): Item? = (entries.getOrNull(position) as? Entry.Save)?.item
 }

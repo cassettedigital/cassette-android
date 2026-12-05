@@ -541,13 +541,25 @@
     <string name="cassette_saved_look_for_it">Look for it</string>
     <string name="cassette_saved_share">Share</string>
     <string name="cassette_saved_go_to_album">Go to Album</string>
-    <string name="cassette_saved_left">%1$s left Saved</string>
     <string name="cassette_saved_removed">Removed from Saved</string>
-    <string name="cassette_saved_added_to">Added to %1$s</string>
     <string name="cassette_saved_undo">Undo</string>
     <string name="cassette_saved_empty">Nothing saved yet</string>
     <string name="cassette_saved_open">Open Saved</string>
     <string name="cassette_saved_not_on_phone">Not on this phone yet</string>
+    <!-- Saved, by fact (the founder, 12-05): two switches, never blended -->
+    <string name="cassette_saved_yours">Yours</string>
+    <string name="cassette_saved_not_yours">Not yours</string>
+    <string name="cassette_saved_songs">Songs</string>
+    <string name="cassette_saved_records">Records</string>
+    <string name="cassette_saved_artists">Artists</string>
+    <string name="cassette_saved_today">Today</string>
+    <string name="cassette_saved_this_week">This week</string>
+    <string name="cassette_saved_earlier">Earlier</string>
+    <string name="cassette_saved_preview">Preview</string>
+    <string name="cassette_saved_songs_playlist">Saved songs</string>
+    <string name="cassette_saved_new_playlist">New playlist</string>
+    <string name="cassette_saved_done">Done</string>
+    <string name="cassette_saved_no_playlists">No playlists yet</string>
     <string name="cassette_stop">Stop</string>
     <string name="cassette_on_air">On air</string>
     <string name="cassette_now">Now</string>

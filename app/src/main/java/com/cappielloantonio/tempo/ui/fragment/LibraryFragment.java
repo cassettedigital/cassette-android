@@ -111,6 +111,8 @@ public class LibraryFragment extends Fragment implements ClickCallback {
     }
 
     private int albumCount = -1, artistCount = -1, playlistCount = -1, songsSeen = -1, stationCount = -1;
+    // round Save: the last playlists drawn, so "Saved songs" follows Saved as it changes
+    private java.util.List<com.cappielloantonio.tempo.subsonic.models.Playlist> lastPlaylists;
     private com.cappielloantonio.tempo.ui.adapter.CassetteLetteredAlbumAdapter letteredAlbums;
     private boolean showingLetters = false;
     public static final String CATEGORY_RADIO = "radio";
@@ -402,9 +404,17 @@ public class LibraryFragment extends Fragment implements ClickCallback {
             refreshCountLine();
         });
         playlistCatalogueViewModel.getPlaylistList(getViewLifecycleOwner()).observe(getViewLifecycleOwner(), playlists -> {
-            if (playlists != null) playlistAdapter.setItems(playlists);
+            if (playlists != null) {
+                lastPlaylists = playlists;
+                playlistAdapter.setItems(com.cappielloantonio.tempo.util.CassetteSavedSongs.pinned(requireContext(), playlists));
+            }
             playlistCount = playlists != null ? playlists.size() : -1;
             refreshCountLine();
+        });
+
+        com.cappielloantonio.tempo.util.CassetteSaves.saved(requireContext()).observe(getViewLifecycleOwner(), read -> {
+            if (lastPlaylists != null) playlistAdapter.setItems(
+                    com.cappielloantonio.tempo.util.CassetteSavedSongs.pinned(requireContext(), lastPlaylists));
         });
 
         // cassette: the grid fills in as music arrives on the phone, without a
@@ -564,11 +574,21 @@ public class LibraryFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onPlaylistClick(Bundle bundle) {
+        com.cappielloantonio.tempo.subsonic.models.Playlist pinned = bundle.getParcelable(com.cappielloantonio.tempo.util.Constants.PLAYLIST_OBJECT);
+        if (com.cappielloantonio.tempo.util.CassetteSavedSongs.isPinned(pinned)) {
+            // round Save: "Saved songs" is Saved › Yours › Songs, with Play and Shuffle
+            Bundle args = new Bundle();
+            args.putBoolean(com.cappielloantonio.tempo.ui.fragment.SavedFragment.ARG_SAVED_SONGS, true);
+            Navigation.findNavController(requireView()).navigate(R.id.savedFragment, args);
+            return;
+        }
         Navigation.findNavController(requireView()).navigate(R.id.playlistPageFragment, bundle);
     }
 
     @Override
     public void onPlaylistLongClick(Bundle bundle) {
+        // round Save: "Saved songs" isn't a playlist you edit
+        if (com.cappielloantonio.tempo.util.CassetteSavedSongs.isPinned(bundle.getParcelable(com.cappielloantonio.tempo.util.Constants.PLAYLIST_OBJECT))) return;
         PlaylistEditorDialog dialog = new PlaylistEditorDialog(new PlaylistCallback() {
             @Override
             public void onDismiss() {

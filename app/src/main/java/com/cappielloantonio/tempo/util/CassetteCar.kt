@@ -139,7 +139,12 @@ object CassetteCar {
         id == HOME -> home(app)
         id == ALBUMS -> phone().albums.map { albumRow(it) }
         id == ARTISTS -> phone().let { p -> p.artists.map { (key, name) -> artistRow(key, name, p.albumsBy(key)) } }
-        id == PLAYLISTS -> playlists().mapNotNull { (p, here) ->
+        id == PLAYLISTS -> listOfNotNull(
+            // round Save: "Saved songs" pinned first, your own saved songs on this phone (the founder, 12-05)
+            if (savedSongs(app).isEmpty()) null
+            else folder(app.getString(com.cappielloantonio.tempo.R.string.cassette_saved_songs_playlist),
+                PLAYLIST + CassetteSavedSongs.ID, MediaMetadata.MEDIA_TYPE_PLAYLIST)
+        ) + playlists().mapNotNull { (p, here) ->
             if (here.isEmpty()) null
             else folder(p.name, PLAYLIST + p.id, MediaMetadata.MEDIA_TYPE_PLAYLIST,
                 artwork = CassetteCarArt.web(p.coverImageUrl ?: p.derivedCoverUrl, p.name))
@@ -150,7 +155,7 @@ object CassetteCar {
         id.startsWith(ARTIST_SONGS) -> artistSongs(repository, id.removePrefix(ARTIST_SONGS))
         id.startsWith(ARTIST) -> artistPage(repository, id.removePrefix(ARTIST))
         id.startsWith(PLAYLIST) -> id.removePrefix(PLAYLIST).let { pid ->
-            val songs = playlists().firstOrNull { it.first.id == pid }?.second.orEmpty()
+            val songs = playlistSongs(app, pid)
             if (songs.isEmpty()) emptyList()
             else {
                 repository.setChildrenMetadata(songs)
@@ -380,7 +385,7 @@ object CassetteCar {
             list.startsWith(MIX) -> list.removePrefix(MIX).let { id ->
                 (CassetteHome.mix(id) ?: CassetteHome.rowsNow(context).let { CassetteHome.mix(id) })?.songs.orEmpty()
             }
-            list.startsWith(PLAYLIST) -> playlists().firstOrNull { it.first.id == list.removePrefix(PLAYLIST) }?.second.orEmpty()
+            list.startsWith(PLAYLIST) -> playlistSongs(context.applicationContext, list.removePrefix(PLAYLIST))
             else -> emptyList()
         }
         val here = songs.filter { CassetteOnPhone.playable(it) }
@@ -391,6 +396,15 @@ object CassetteCar {
     }
 
     // ---- playlists: yours, from the cloud, each with its songs on this phone in order ----
+
+    /** A playlist's songs on this phone, in order; "Saved songs" is your own saved songs, newest first. */
+    private fun playlistSongs(app: Context, pid: String): List<Child> =
+        if (pid == CassetteSavedSongs.ID) savedSongs(app)
+        else playlists().firstOrNull { it.first.id == pid }?.second.orEmpty()
+
+    /** Saved songs: your own, newest first, the ones on this phone the car can play. */
+    private fun savedSongs(app: Context): List<Child> =
+        CassetteSavedSongs.onPhone(CassetteSaves.read(app)).filter { CassetteOnPhone.playable(it) }
 
     @Volatile private var lastPlaylists: List<CassetteSyncApi.CloudPlaylist> = emptyList()
 

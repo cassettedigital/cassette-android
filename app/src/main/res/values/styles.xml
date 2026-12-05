@@ -186,6 +186,25 @@
         <item name="shapeAppearanceOverlay">@style/Cassette.Shape.Button</item>
         <item name="elevation">0dp</item>
     </style>
+    <!-- round Save (the founder's filters, 12-05): a segment of Saved's two switches (Yours | Not yours, then Songs |
+         Records | Artists), Android's own segmented control in the kit's paper: a sunken track, the chosen one raised -->
+    <style name="Cassette.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/Cassette.Role.TileLabel</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/cs_ink</item>
+        <item name="backgroundTint">@color/cs_segment_fill</item>
+        <item name="strokeColor">@color/cs_hairline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="elevation">0dp</item>
+    </style>
     <style name="Cassette.Pill.Play">
         <item name="backgroundTint">@color/cs_fill</item>
         <item name="android:textColor">@color/cs_on_fill</item>
