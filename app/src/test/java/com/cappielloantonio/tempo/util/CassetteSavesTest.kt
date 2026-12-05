@@ -219,6 +219,11 @@ class CassetteSavesTest {
         assertEquals("Discover, Thu", line("discover", "2026-12-03T18:00:00Z", "Discover"))
         assertEquals("Discover, Nov 27", line("discover", "2026-11-27T18:00:00Z", "Discover"))
         assertNull("no label, no line", line("library", "2026-12-05T18:00:00Z", null))
+        // a narrow row shortens the name and keeps the time whole, so the two come apart
+        assertEquals("The Current" to "4:19\u00A0pm", CassetteSaves.sourceParts(
+            item("song", "x", "hear", source = CassetteSaves.Source(kind = "radio", label = "The Current", at = "2026-12-05T22:19:00Z")),
+            now, zone, Locale.US,
+        ))
 
         val heard = item("air_song", "h", "hear", title = "You Got A Way", artist = "Squash Blossoms",
             source = CassetteSaves.Source(kind = "radio", stationId = "kexp", label = "KEXP"))

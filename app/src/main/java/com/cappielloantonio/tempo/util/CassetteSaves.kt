@@ -308,11 +308,21 @@ object CassetteSaves {
     @JvmStatic
     @JvmOverloads
     fun sourceLine(item: Item, now: Long = System.currentTimeMillis(), zone: TimeZone = TimeZone.getDefault(),
-                   locale: Locale = Locale.getDefault(), is24Hour: Boolean = false): String? {
+                   locale: Locale = Locale.getDefault(), is24Hour: Boolean = false): String? =
+        sourceParts(item, now, zone, locale, is24Hour)?.let { (label, time) -> if (time == null) label else "$label, $time" }
+
+    /**
+     * The source line in its two parts, the station's name and its time, so a narrow row can shorten the name with an
+     * ellipsis and keep the time whole (the website's W3, 12-05). The time is null when there's none to say.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun sourceParts(item: Item, now: Long = System.currentTimeMillis(), zone: TimeZone = TimeZone.getDefault(),
+                    locale: Locale = Locale.getDefault(), is24Hour: Boolean = false): Pair<String, String?>? {
         if (item.isAirSong) return null
         val src = item.source ?: return null
         val label = src.label?.takeIf { it.isNotEmpty() } ?: return null
-        val at = parseIso(src.at) ?: parseIso(item.savedAt) ?: return label
+        val at = parseIso(src.at) ?: parseIso(item.savedAt) ?: return label to null
         fun format(pattern: String) = SimpleDateFormat(pattern, locale).apply { timeZone = zone }.format(Date(at))
         fun dayStart(t: Long) = Calendar.getInstance(zone, locale).apply {
             timeInMillis = t
@@ -322,10 +332,10 @@ object CassetteSaves {
         // the time holds together (no-break spaces): at a narrow width only the label gives way, never "9:56" from "pm"
         val nb = '\u00A0'
         val time = format(if (is24Hour) "H:mm" else "h:mm a").lowercase(locale).replace(' ', nb)
-        return when {
-            days == 0L -> "$label, $time"
-            days in 1..6 -> if (src.kind == "radio") "$label, ${format("EEE")}$nb$time" else "$label, ${format("EEE")}"
-            else -> "$label, ${format("MMM d").replace(' ', nb)}"
+        return label to when {
+            days == 0L -> time
+            days in 1..6 -> if (src.kind == "radio") "${format("EEE")}$nb$time" else format("EEE")
+            else -> format("MMM d").replace(' ', nb)
         }
     }
 

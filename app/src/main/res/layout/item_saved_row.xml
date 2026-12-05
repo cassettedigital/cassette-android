@@ -86,34 +86,58 @@
                 tools:text="Michael Kiwanuka" />
         </LinearLayout>
 
-        <LinearLayout
+        <!-- where it came from: the station's mark, its name and the time. At a narrow width the name shortens with
+             an ellipsis and the time stays whole (the website's W3); the time follows the name, never pushed away -->
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/saved_source_line"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:gravity="top"
-            android:orientation="horizontal">
+            xmlns:app="http://schemas.android.com/apk/res-auto">
 
             <ImageView
                 android:id="@+id/saved_mark"
                 android:layout_width="14dp"
                 android:layout_height="14dp"
-                android:layout_marginTop="2dp"
                 android:layout_marginEnd="6dp"
                 android:importantForAccessibility="no"
-                android:scaleType="centerCrop" />
+                android:scaleType="centerCrop"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-            <!-- two lines at most: at a narrow width the time goes under the station's name, never cut off -->
             <TextView
                 android:id="@+id/saved_source"
                 style="@style/TitleSmall"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:singleLine="true"
                 android:textSize="12sp"
-                tools:text="The Current, 4:19 pm" />
-        </LinearLayout>
+                app:layout_constrainedWidth="true"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/saved_source_time"
+                app:layout_constraintHorizontal_bias="0"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                app:layout_constraintStart_toEndOf="@+id/saved_mark"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_goneMarginStart="0dp"
+                tools:text="The Current," />
+
+            <TextView
+                android:id="@+id/saved_source_time"
+                style="@style/TitleSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:singleLine="true"
+                android:textSize="12sp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/saved_source"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="4:19 pm" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 
     <!-- the row's keys, by fact (the contract's table): your song Add to playlist; a song or record you don't own

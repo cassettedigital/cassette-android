@@ -79,8 +79,13 @@ object CassetteSavedRow {
         badge?.visibility = if (fresh != null && form == Form.ROW) View.VISIBLE else View.GONE
 
         // where it came from: the row's third line, the tile's mark on its cover
-        val line = CassetteSaves.sourceLine(item, is24Hour = android.text.format.DateFormat.is24HourFormat(context))
-        source?.text = line.orEmpty()
+        val parts = CassetteSaves.sourceParts(item, is24Hour = android.text.format.DateFormat.is24HourFormat(context))
+        val line = parts?.let { (label, time) -> if (time == null) label else "$label, $time" }
+        // the name may shorten; the time stays whole beside it
+        source?.text = parts?.let { (label, time) -> if (time == null) label else "$label," }.orEmpty()
+        val sourceTime: TextView? = root.findViewById(R.id.saved_source_time)
+        sourceTime?.text = parts?.second.orEmpty()
+        sourceTime?.visibility = if (parts?.second == null) View.GONE else View.VISIBLE
         sourceLine?.visibility = if (line == null) View.GONE else View.VISIBLE
         val fromRadio = item.source?.kind == "radio"
         val station = item.source?.stationId?.takeIf { fromRadio }?.let { CassetteRadio.bySlug(context, it) }
