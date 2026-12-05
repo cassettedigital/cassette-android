@@ -222,7 +222,7 @@ public class StationPageFragment extends Fragment {
         if (bind == null) return;
         boolean playing = onAir() && CassetteNowPlaying.current().isPlaying;
         // Tune in, as the website's station key says it (its RadioTuneInKey; design wave 6)
-        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.stationPlay, playing, R.string.cassette_tune_in, R.string.cassette_stop);
+        com.cappielloantonio.tempo.ui.view.CassettePillRow.showStation(bind.stationPlay, playing);
     }
 
     private void paintSave() {

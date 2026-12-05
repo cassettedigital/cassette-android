@@ -102,15 +102,16 @@ class CassetteKitTokensTest {
     /**
      * Every record head's keys are the one key part (CassetteKey, which holds its widest words) in the one row part.
      * The phones' stacked heads (album, playlist, mix, artist) stretch their row into equal parts (the founder,
-     * 2026-12-04); the left-set heads (genre, station) keep their keys at their own widths. Either way the row lays the
-     * keys, never the layout: no key carries a weight or a margin of its own.
+     * 2026-12-04), and so does the station head, now centred like the iPhone's (board #1358); the left-set genre head
+     * keeps its keys at their own widths. Either way the row lays the keys, never the layout: no key carries a weight
+     * or a margin of its own.
      */
     @Test
     fun recordRowsAreTheWebsites() {
         // the album's and the playlist's keys are in the one record head they both draw
         val stretched = mapOf(
             "view_record_head.xml" to true, "fragment_artist_page.xml" to true,
-            "fragment_genre_page.xml" to false, "fragment_station_page.xml" to false,
+            "fragment_genre_page.xml" to false, "fragment_station_page.xml" to true,
         )
         for ((page, stretch) in stretched) {
             val text = File(res, "layout/$page").readText()
@@ -151,7 +152,14 @@ class CassetteKitTokensTest {
         val station = File(java, "ui/fragment/StationPageFragment.java").readText()
         assertTrue("the station's Save holds Saved", Regex("""stationSave\.holds\(""").containsMatchIn(station))
         val row = File(java, "ui/view/CassettePillRow.kt").readText()
-        assertTrue("the play swap holds both words", "(key as? CassetteKey)?.holds(idle, active)" in row)
+        assertTrue(
+            "a record's key holds Play, Pause and Resume (board #1360)",
+            "holds(R.string.cassette_play, R.string.cassette_pause, R.string.cassette_resume)" in row,
+        )
+        assertTrue(
+            "a station's key holds Tune in and Stop, and stops with the stop glyph (board #1358)",
+            "holds(R.string.cassette_tune_in, R.string.cassette_stop)" in row && "R.drawable.cs_stop_glyph" in row,
+        )
     }
 
     /** Every Settings row is the one settings row, its two voices and its edge the kit's. */

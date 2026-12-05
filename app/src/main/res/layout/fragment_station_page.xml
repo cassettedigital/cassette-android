@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- cassette: a station's page (iPhone RadioStationVC, 535f7b63, 9e68a3bf). Its
      picture lit like a record page, the NAME, "Network · City", PLAY (STOP while
-     on) and SAVE; ON AIR: the show, the song on now, what came before ("12 min
+     on) and SAVE, centred under the picture with the keys in halves like the
+     iPhone's and a record head's (board #1358, C-phone-head-keys); ON AIR: the show, the song on now, what came before ("12 min
      ago") and what's next; then MORE LIKE *station*. Read every 30 seconds while
      the page is up. No hairlines. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -35,9 +36,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingStart="22dp"
+                    android:paddingStart="@dimen/kit_hero_side"
                     android:paddingTop="?attr/actionBarSize"
-                    android:paddingEnd="22dp"
+                    android:paddingEnd="@dimen/kit_hero_side"
                     android:paddingBottom="8dp">
 
                     <FrameLayout
@@ -76,8 +77,9 @@
                         style="@style/Cassette.Role.PageTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
+                        android:layout_marginTop="@dimen/kit_hero_cover_to_title"
                         android:breakStrategy="balanced"
+                        android:gravity="center_horizontal"
                         android:textAllCaps="true"
                         tools:text="KEXP" />
 
@@ -87,12 +89,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
+                        android:gravity="center_horizontal"
                         tools:text="SEATTLE · LIVE" />
 
                     <com.cappielloantonio.tempo.ui.view.CassettePillRow
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="18dp">
+                        android:layout_marginTop="18dp"
+                        app:pillRowStretch="true">
 
                         <com.cappielloantonio.tempo.ui.view.CassetteKey
                             android:id="@+id/station_play"

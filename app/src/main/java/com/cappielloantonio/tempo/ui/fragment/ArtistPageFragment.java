@@ -337,8 +337,8 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
 
     private void refreshPlayButtonState() {
         if (bind == null) return;
-        boolean playingThisArtist = CassetteNowPlaying.current().isPlaying && isThisArtistCurrent(librarySongs);
-        com.cappielloantonio.tempo.ui.view.CassettePillRow.showPlaying(bind.artistPagePlayButton, playingThisArtist);
+        com.cappielloantonio.tempo.ui.view.CassettePillRow.showRecord(bind.artistPagePlayButton,
+                isThisArtistCurrent(librarySongs), CassetteNowPlaying.current().isPlaying);
     }
 
     private boolean isThisArtistCurrent(List<Child> songs) {

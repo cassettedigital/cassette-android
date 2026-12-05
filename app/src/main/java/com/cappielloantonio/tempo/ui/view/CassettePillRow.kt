@@ -140,21 +140,32 @@ class CassettePillRow @JvmOverloads constructor(
 
     companion object {
         /**
-         * The head's first key while its record plays: Pause (or Stop, for a station) with the pause glyph; else
-         * Play (or Tune in) with the play glyph. One swap for every head; it was copied into four pages. The key
-         * holds both words, so it is the wider one's width in either state.
+         * A record head's first key says what pressing it does (board #1360; the kit's PlayKey, the navigator's 11-25
+         * call): Play while nothing of the record has started, Pause while it plays, Resume while the player is paused
+         * on it part way. One swap for every record head; it holds all three words, so it is the widest one's width in
+         * every state.
          */
         @JvmStatic
-        @JvmOverloads
-        fun showPlaying(
-            key: MaterialButton,
-            playing: Boolean,
-            @StringRes idle: Int = R.string.cassette_play,
-            @StringRes active: Int = R.string.cassette_pause,
-        ) {
-            (key as? CassetteKey)?.holds(idle, active)
-            key.setIconResource(if (playing) R.drawable.cs_pause_glyph else R.drawable.cs_play_glyph)
-            word(key, key.context.getString(if (playing) active else idle))
+        fun showRecord(key: MaterialButton, current: Boolean, playing: Boolean) {
+            (key as? CassetteKey)?.holds(R.string.cassette_play, R.string.cassette_pause, R.string.cassette_resume)
+            val word = when {
+                !current -> R.string.cassette_play
+                playing -> R.string.cassette_pause
+                else -> R.string.cassette_resume
+            }
+            key.setIconResource(if (current && playing) R.drawable.cs_pause_glyph else R.drawable.cs_play_glyph)
+            word(key, key.context.getString(word))
+        }
+
+        /**
+         * A station head's first key: Tune in, or Stop with the stop glyph while it plays (board #1358), as the On air
+         * card's disc and the iPhone's station key draw it. It holds both words.
+         */
+        @JvmStatic
+        fun showStation(key: MaterialButton, playing: Boolean) {
+            (key as? CassetteKey)?.holds(R.string.cassette_tune_in, R.string.cassette_stop)
+            key.setIconResource(if (playing) R.drawable.cs_stop_glyph else R.drawable.cs_play_glyph)
+            word(key, key.context.getString(if (playing) R.string.cassette_stop else R.string.cassette_tune_in))
         }
 
         /** Sets a key's word and glyph through its row, so a key that has given up its word keeps its new one. */
