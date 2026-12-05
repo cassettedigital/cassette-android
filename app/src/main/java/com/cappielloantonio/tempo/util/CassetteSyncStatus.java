@@ -33,9 +33,14 @@ public final class CassetteSyncStatus {
         public final boolean waitingForWifi;
         /** Queue parked because the phone is nearly full. */
         public final boolean lowOnSpace;
+        /**
+         * The computer gave no answer when the engine last asked it for a song (its music server down, card #168),
+         * so nothing can move until it answers again (board #1344).
+         */
+        public final boolean hubUnreachable;
 
         Snapshot(boolean active, int albumsDone, int albumsTotal, int tracksDone,
-                 int tracksTotal, boolean waitingForWifi, boolean lowOnSpace) {
+                 int tracksTotal, boolean waitingForWifi, boolean lowOnSpace, boolean hubUnreachable) {
             this.active = active;
             this.albumsDone = albumsDone;
             this.albumsTotal = albumsTotal;
@@ -43,6 +48,7 @@ public final class CassetteSyncStatus {
             this.tracksTotal = tracksTotal;
             this.waitingForWifi = waitingForWifi;
             this.lowOnSpace = lowOnSpace;
+            this.hubUnreachable = hubUnreachable;
         }
 
         /** One line for the banner and the notification: what is happening now. */
@@ -73,7 +79,7 @@ public final class CassetteSyncStatus {
         }
     }
 
-    private static final Snapshot IDLE = new Snapshot(false, 0, 0, 0, 0, false, false);
+    private static final Snapshot IDLE = new Snapshot(false, 0, 0, 0, 0, false, false, false);
 
     private static final MutableLiveData<Snapshot> LIVE = new MutableLiveData<>(IDLE);
 
@@ -83,6 +89,7 @@ public final class CassetteSyncStatus {
     private static volatile int albumsDoneThisRun = 0;
     private static volatile boolean waitingForWifi = false;
     private static volatile boolean lowOnSpace = false;
+    private static volatile boolean hubUnreachable = false;
 
     private CassetteSyncStatus() {
     }
@@ -121,6 +128,16 @@ public final class CassetteSyncStatus {
         publish();
     }
 
+    /**
+     * Engine: the computer answered a request for a song, or gave none (board #1344). No answer holds until the next
+     * answer clears it.
+     */
+    public static void noteHubAnswered(boolean answered) {
+        if (hubUnreachable == !answered) return;
+        hubUnreachable = !answered;
+        publish();
+    }
+
     /** Anything that changes download state: recompute and notify observers. */
     public static void publish() {
         int[] tracks = DownloaderManager.trackTally();
@@ -128,6 +145,6 @@ public final class CassetteSyncStatus {
         int total = albumsRemaining + albumsDoneThisRun;
         boolean active = albumsRemaining > 0;
         LIVE.postValue(new Snapshot(active, done, total, tracks[0], tracks[1],
-                waitingForWifi, lowOnSpace));
+                waitingForWifi, lowOnSpace, hubUnreachable));
     }
 }

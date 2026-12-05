@@ -290,8 +290,10 @@ public final class CassetteSyncEngine {
         DownloadDao dao = AppDatabase.getInstance().downloadDao();
         Child firstChild = null;
         int enqueued = 0;
+        int answered = 0;
         for (CassetteSyncApi.SyncTrack track : toEnqueue) {
             Child child = fetchSong(track.subsonicTrackId);
+            if (lastFetchAnswered) answered++;
             if (child == null) continue;
             if (firstChild == null) firstChild = child;
 
@@ -312,6 +314,10 @@ public final class CassetteSyncEngine {
                 dao.insert(existing);
             }
         }
+
+        // The computer page says Out of reach while the computer gives no answer, and stops saying it at the next
+        // answer (board #1344). An answer that the song isn't there is still an answer.
+        if (!toEnqueue.isEmpty()) CassetteSyncStatus.noteHubAnswered(answered > 0);
 
         if (firstChild == null && !toEnqueue.isEmpty()) {
             // Hub unreachable — nothing resolved. Leave the intent for later.
@@ -742,7 +748,11 @@ public final class CassetteSyncEngine {
         }
     }
 
+    /** Whether the last fetchSong got the music server's answer (the song, or that it isn't there). */
+    private static volatile boolean lastFetchAnswered = false;
+
     private static Child fetchSong(String id) {
+        lastFetchAnswered = false;
         try {
             Response<ApiResponse> response = App
                     .getSubsonicClientInstance(false)
@@ -750,6 +760,7 @@ public final class CassetteSyncEngine {
                     .getSong(id)
                     .execute();
             if (response.isSuccessful() && response.body() != null) {
+                lastFetchAnswered = true;
                 return response.body().getSubsonicResponse().getSong();
             }
         } catch (Exception e) {

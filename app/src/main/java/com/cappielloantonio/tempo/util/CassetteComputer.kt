@@ -98,7 +98,9 @@ object CassetteComputer {
     fun state(): String? {
         if (Preferences.getCassetteBearerToken().isNullOrEmpty() || Cassette.isNoComputer(Preferences.getServer())) return "not paired"
         val sync = CassetteSyncStatus.live().value
-        if (sync != null && sync.active) return if (sync.waitingForWifi) "out of reach" else "syncing"
+        // out of reach while the phone is off Wi-Fi, or while the computer gives no answer to the songs a sync asks it
+        // for (its music server down; board #1344)
+        if (sync != null && sync.active) return if (sync.waitingForWifi || sync.hubUnreachable) "out of reach" else "syncing"
         val s = summary ?: return null
         val now = System.currentTimeMillis()
         val recent = now - fetchedAt < TRUST_MS
