@@ -1,5 +1,6 @@
 package com.cappielloantonio.tempo.util
 
+import androidx.annotation.Keep
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -47,7 +48,11 @@ object CassetteSaves {
 
     // ------------------------------------------------------------------ the read
 
-    /** Everything saved, as one list. */
+    /**
+     * Everything saved, as one list. Gson fills this and the classes below by reflection, so each carries @Keep:
+     * without it a release build (R8) renames or drops their fields and the read comes back empty (BUG-1000's trap).
+     */
+    @Keep
     data class Read(
         val version: Int = 2,
         val total: Int = 0,
@@ -62,8 +67,10 @@ object CassetteSaves {
     }
 
     /** A pile, as the read came before the filters (only ever flattened). */
+    @Keep
     data class Pile(val id: String = "", val title: String = "", val saves: List<Item>? = null)
 
+    @Keep
     data class Source(
         val kind: String? = null,
         val stationId: String? = null,
@@ -72,14 +79,18 @@ object CassetteSaves {
         val at: String? = null,
     )
 
+    @Keep
     data class RecordRef(val slug: String? = null, val title: String? = null)
 
     /** The image ladder's reference, as every cloud answer gives it; null when there's no picture. */
+    @Keep
     data class ImageRef(val src: String? = null, val kind: String? = null)
 
+    @Keep
     data class Fresh(val slug: String? = null, val title: String? = null, val released: String? = null, val imageRef: ImageRef? = null)
 
     /** One save, as the read draws it. */
+    @Keep
     data class Item(
         val kind: String = SONG,
         val id: String = "",
