@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     app:controller_layout_id="@layout/inner_fragment_player_controller_layout"
-    app:pause_icon="@drawable/cs_pause_glyph"
+    app:pause_icon="@drawable/cs_pause_or_stop_glyph"
     app:play_icon="@drawable/cs_play_glyph"
     app:repeat_toggle_modes="all|one"
     app:show_shuffle_button="true"

@@ -168,6 +168,8 @@ public class PlayerControllerFragment extends Fragment {
         android.widget.TextView live = root.findViewById(R.id.player_live_label);
         ImageButton save = root.findViewById(R.id.player_radio_save);
         ImageButton album = root.findViewById(R.id.player_radio_album);
+        ImageButton key = root.findViewById(R.id.exo_play_pause);
+        if (key != null) paintStopKey(key, radio);
         if (stationLine == null) return; // the landscape layout carries none of this
         for (int id : new int[]{R.id.exo_progress, R.id.exo_position, R.id.exo_duration}) {
             View v = root.findViewById(id);
@@ -221,6 +223,29 @@ public class PlayerControllerFragment extends Fragment {
             });
         });
         paintRadioSave();
+    }
+
+    /** Whether the playing item is a station, for the key's words (paintStopKey). */
+    private boolean onStation;
+
+    /**
+     * A station's key stops it: the stop square while it plays (board #1374), as the iPhone's full player and both
+     * mini players draw it, and TalkBack hears Stop. Media3 owns the key's picture and words: its pause picture is a
+     * level list (cs_pause_or_stop_glyph) whose level the key keeps across media3's swaps, and its words are
+     * changed only where TalkBack reads them. Pressing it does what it did (the station page's Stop does the same).
+     */
+    private void paintStopKey(ImageButton key, boolean radio) {
+        onStation = radio;
+        key.setImageLevel(radio ? 1 : 0);
+        String pause = getString(androidx.media3.ui.R.string.exo_controls_pause_description);
+        String stop = getString(R.string.cassette_stop);
+        androidx.core.view.ViewCompat.setAccessibilityDelegate(key, new androidx.core.view.AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(@NonNull View host, @NonNull androidx.core.view.accessibility.AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                if (onStation && pause.contentEquals(host.getContentDescription())) info.setContentDescription(stop);
+            }
+        });
     }
 
     private void paintRadioSave() {

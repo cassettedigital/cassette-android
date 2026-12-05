@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: the full player's key while something plays (media3's pause_icon): the pause bars for a record, the
+     stop square on a station (board #1374), as the iPhone's full player and both mini players draw it. The key's
+     image level picks one (PlayerControllerFragment.paintStopKey); media3 keeps the level when it swaps pictures. -->
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/cs_pause_glyph" android:maxLevel="0" />
+    <item android:drawable="@drawable/cs_stop_glyph" android:maxLevel="1" />
+</level-list>

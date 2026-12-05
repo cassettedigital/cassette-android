@@ -162,6 +162,18 @@ class CassetteKitTokensTest {
         )
     }
 
+    /** The full player's key stops a station with the stop square, as every other station key does (board #1374). */
+    @Test
+    fun theFullPlayerStopsAStationWithTheStopSquare() {
+        val controller = File(res, "layout/inner_fragment_player_controller.xml").readText()
+        assertTrue("app:pause_icon=\"@drawable/cs_pause_or_stop_glyph\"" in controller)
+        val glyph = File(res, "drawable/cs_pause_or_stop_glyph.xml").readText()
+        assertTrue(Regex("""cs_pause_glyph"\s+android:maxLevel="0"""").containsMatchIn(glyph))
+        assertTrue(Regex("""cs_stop_glyph"\s+android:maxLevel="1"""").containsMatchIn(glyph))
+        val fragment = File(res, "../java/com/cappielloantonio/tempo/ui/fragment/PlayerControllerFragment.java").readText()
+        assertTrue("key.setImageLevel(radio ? 1 : 0);" in fragment)
+    }
+
     /** Every Settings row is the one settings row, its two voices and its edge the kit's. */
     @Test
     fun theSettingsRowIsTheKits() {
