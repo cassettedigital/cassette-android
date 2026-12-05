@@ -1,117 +1,32 @@
 package com.cappielloantonio.tempo.repository;
 
-import android.util.Log;
 
-import androidx.annotation.NonNull;
 
-import com.cappielloantonio.tempo.App;
 import com.cappielloantonio.tempo.database.AppDatabase;
-import com.cappielloantonio.tempo.database.dao.DownloadDao;
 import com.cappielloantonio.tempo.database.dao.FavoriteDao;
 import com.cappielloantonio.tempo.interfaces.StarCallback;
-import com.cappielloantonio.tempo.model.Download;
 import com.cappielloantonio.tempo.model.Favorite;
-import com.cappielloantonio.tempo.subsonic.base.ApiResponse;
-import com.cappielloantonio.tempo.util.CassetteLocalId;
-import com.cappielloantonio.tempo.util.CassetteSyncApi;
-import com.cappielloantonio.tempo.util.Preferences;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 public class FavoriteRepository {
     private static final String TAG = "FavoriteRepository";
-    private static final ExecutorService CLOUD_EXEC = Executors.newSingleThreadExecutor();
 
     private final FavoriteDao favoriteDao = AppDatabase.getInstance().favoriteDao();
-    private final DownloadDao downloadDao = AppDatabase.getInstance().downloadDao();
 
+    /*
+     * cassette round Save (2026-12-05): saves are the cloud's (CassetteSaves). The music server's star is retired, and
+     * so is the old cloud mirror that skipped any song not downloaded to the phone: star and unstar reach nothing and
+     * report done, so nothing waiting in the old offline queue is sent anywhere either.
+     */
     public void star(String id, String albumId, String artistId, StarCallback starCallback) {
-        // cassette: also write the track into cloud Saved (user_favorites).
-        if (id != null) mirrorCloudFavorite(id, true);
-        App.getSubsonicClientInstance(false)
-                .getMediaAnnotationClient()
-                .star(id, albumId, artistId)
-                .enqueue(new Callback<ApiResponse>() {
-                    @Override
-                    public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                        if (response.isSuccessful()) {
-                            starCallback.onSuccess();
-                        } else {
-                            starCallback.onError();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
-                        starCallback.onError();
-                    }
-                });
+        if (starCallback != null) starCallback.onSuccess();
     }
 
     public void unstar(String id, String albumId, String artistId, StarCallback starCallback) {
-        if (id != null) mirrorCloudFavorite(id, false);
-        App.getSubsonicClientInstance(false)
-                .getMediaAnnotationClient()
-                .unstar(id, albumId, artistId)
-                .enqueue(new Callback<ApiResponse>() {
-                    @Override
-                    public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                        if (response.isSuccessful()) {
-                            starCallback.onSuccess();
-                        } else {
-                            starCallback.onError();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
-                        starCallback.onError();
-                    }
-                });
-    }
-
-    /** Best-effort cloud Saved write for a track Subsonic id. */
-    private void mirrorCloudFavorite(String subsonicTrackId, boolean save) {
-        CLOUD_EXEC.execute(() -> {
-            String bearer = Preferences.getCassetteBearerToken();
-            if (bearer == null || bearer.isEmpty()) return;
-            try {
-                Download dl = downloadDao.getOne(subsonicTrackId);
-                String localId;
-                String mbid = null;
-                String title = null;
-                String artist = null;
-                String album = null;
-                if (dl != null) {
-                    localId = dl.getCassetteLocalId() != null
-                            ? dl.getCassetteLocalId()
-                            : CassetteLocalId.compute(
-                                    dl.getArtist() != null ? dl.getArtist() : "",
-                                    dl.getTitle() != null ? dl.getTitle() : "",
-                                    dl.getDuration() != null ? dl.getDuration() : 0);
-                    mbid = dl.getMbid();
-                    title = dl.getTitle();
-                    artist = dl.getArtist();
-                    album = dl.getAlbum();
-                } else {
-                    return;
-                }
-                if (save) {
-                    CassetteSyncApi.upsertFavorite(bearer, localId, mbid, title, artist, album);
-                } else {
-                    CassetteSyncApi.removeFavorite(bearer, localId);
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "cloud Saved mirror failed", e);
-            }
-        });
+        if (starCallback != null) starCallback.onSuccess();
     }
 
     public List<Favorite> getFavorites() {

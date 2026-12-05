@@ -6,6 +6,13 @@
          download, go to artist) — the same sheet a long-press gives elsewhere,
          and the iOS album-page reference. Always shown so the chrome is
          symmetric even in offline mode. -->
+    <!-- cassette round Save (2026-12-05): the bookmark in the top corner beside the ⋮, saving this
+         page's thing. Painted outline or filled by the page. -->
+    <item
+        android:id="@+id/action_album_save"
+        android:icon="@drawable/ic_cs_bookmark"
+        android:title="@string/cassette_save"
+        app:showAsAction="always" />
     <item
         android:id="@+id/action_album_options"
         android:icon="@drawable/ic_more_vert"

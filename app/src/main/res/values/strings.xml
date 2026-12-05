@@ -531,6 +531,9 @@
     </plurals>
     <string name="cassette_save">Save</string>
     <string name="cassette_saved">Saved</string>
+    <!-- round Save: a menu says what pressing does; a glyph-only key tells TalkBack it's saved -->
+    <string name="cassette_remove_from_saved">Remove from Saved</string>
+    <string name="cassette_saved_remove">Saved. Remove from Saved</string>
     <string name="cassette_stop">Stop</string>
     <string name="cassette_on_air">On air</string>
     <string name="cassette_now">Now</string>

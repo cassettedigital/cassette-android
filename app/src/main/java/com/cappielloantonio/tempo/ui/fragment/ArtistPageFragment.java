@@ -90,10 +90,35 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
         if (options != null && options.getIcon() != null) {
             options.getIcon().setTint(requireContext().getResources().getColor(R.color.titleTextColor, null));
         }
+        saveItem = menu.findItem(R.id.action_artist_save);
+        paintSaveItem();
+    }
+
+    // cassette round Save: the bookmark beside the ⋮ saves this artist
+    @Nullable private MenuItem saveItem;
+
+    @Nullable
+    private com.cappielloantonio.tempo.util.CassetteSaves.Save artistSave() {
+        ArtistID3 a = artistPageViewModel != null ? artistPageViewModel.getArtist() : null;
+        if (a == null) a = requireArguments().getParcelable(Constants.ARTIST_OBJECT);
+        if (a == null || a.getId() == null) return null;
+        return com.cappielloantonio.tempo.util.CassetteSaves.artist(a.getId(), a.getName());
+    }
+
+    private void paintSaveItem() {
+        if (saveItem == null || !isAdded()) return;
+        com.cappielloantonio.tempo.ui.view.CassetteSaveKey.paint(saveItem, requireContext(),
+                com.cappielloantonio.tempo.util.CassetteSaves.isSaved(requireContext(), artistSave()),
+                requireContext().getResources().getColor(R.color.titleTextColor, null));
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_artist_save) {
+            com.cappielloantonio.tempo.util.CassetteSaves.Save save = artistSave();
+            if (save != null) com.cappielloantonio.tempo.ui.view.CassetteSaveKey.toggle(getView(), R.id.action_artist_save, save);
+            return true;
+        }
         if (item.getItemId() == R.id.action_artist_options) {
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.ARTIST_OBJECT, artistPageViewModel.getArtist());
@@ -119,6 +144,7 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
         initAlbumsView();
         initPopularView();
 
+        com.cappielloantonio.tempo.util.CassetteSaves.saved(requireContext()).observe(getViewLifecycleOwner(), keys -> paintSaveItem());
         return view;
     }
 

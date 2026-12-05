@@ -102,6 +102,8 @@
             app:layout_constraintEnd_toStartOf="@+id/vertical_guideline"
             app:layout_constraintTop_toBottomOf="@+id/horizontal_guideline" />
 
+        <!-- cassette round Save: "save the play queue" (hidden) draws the queue, not a bookmark: the bookmark
+             means Save and nothing else -->
         <Button
             android:id="@+id/inner_button_bottom_right"
             style="@style/Widget.Material3.Button.TonalButton.Icon"
@@ -113,7 +115,7 @@
             android:insetRight="0dp"
             android:insetBottom="0dp"
             app:cornerRadius="30dp"
-            app:icon="@drawable/ic_bookmark"
+            app:icon="@drawable/ic_queue"
             app:layout_constraintStart_toEndOf="@+id/vertical_guideline"
             app:layout_constraintTop_toBottomOf="@+id/horizontal_guideline" />
 

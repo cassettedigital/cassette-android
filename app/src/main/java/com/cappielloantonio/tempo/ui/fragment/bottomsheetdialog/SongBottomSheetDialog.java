@@ -198,6 +198,24 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
             dismissBottomSheet();
         });
 
+        // cassette round Save: the song's own Save, saying what pressing does; the sheet closes, the act answers
+        // with one light tap (no toast)
+        TextView save = view.findViewById(R.id.save_text_view);
+        com.cappielloantonio.tempo.util.CassetteSaves.Save songSave = com.cappielloantonio.tempo.util.CassetteSaves.song(
+                song.getTitle() != null ? song.getTitle() : "",
+                song.getArtist() != null ? song.getArtist() : "",
+                song.getAlbum(),
+                song.getDuration() != null ? song.getDuration() : 0,
+                song.getMusicBrainzId(),
+                "menu");
+        boolean isSaved = com.cappielloantonio.tempo.util.CassetteSaves.isSaved(requireContext(), songSave);
+        save.setText(isSaved ? R.string.cassette_remove_from_saved : R.string.cassette_save);
+        save.setOnClickListener(v -> {
+            com.cappielloantonio.tempo.util.CassetteSaves.toggle(requireContext(), songSave, null);
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
+            dismissBottomSheet();
+        });
+
         TextView goToAlbum = view.findViewById(R.id.go_to_album_text_view);
         goToAlbum.setOnClickListener(v -> songBottomSheetViewModel.getAlbum().observe(getViewLifecycleOwner(), album -> {
             if (album != null) {

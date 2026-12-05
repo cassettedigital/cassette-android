@@ -34,6 +34,7 @@ import com.cappielloantonio.tempo.service.MediaService;
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.adapter.CassetteTileAdapter;
+import com.cappielloantonio.tempo.util.CassetteSaves;
 import com.cappielloantonio.tempo.util.CassetteNowPlaying;
 import com.cappielloantonio.tempo.util.CassetteRadio;
 import com.cappielloantonio.tempo.util.CassetteRadioLive;
@@ -323,6 +324,31 @@ public class StationPageFragment extends Fragment {
         }, "cassette-station-song").start();
     }
 
+    /**
+     * A song's long-press (round Save, 2026-12-05, as the iPhone's station page has it): Save or Remove from Saved,
+     * the song as the station played it with the station and the time it went out; then Copy Song and Artist.
+     */
+    private void songMenu(View anchor, CassetteRadio.Play play) {
+        CassetteSaves.Save save = station == null ? null : CassetteSaves.onAir(play.getArtist(), play.getTitle(),
+                station.getSlug(), station.getName(), play.getPlayedAt() != null ? play.getPlayedAt() : System.currentTimeMillis());
+        android.widget.PopupMenu menu = new android.widget.PopupMenu(requireContext(), anchor);
+        if (save != null) {
+            boolean saved = CassetteSaves.isSaved(requireContext(), save);
+            menu.getMenu().add(0, 1, 0, saved ? R.string.cassette_remove_from_saved : R.string.cassette_save);
+        }
+        menu.getMenu().add(0, 2, 1, R.string.cassette_copy_song);
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1 && save != null) {
+                CassetteSaves.toggle(requireContext(), save, null);
+                anchor.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK);
+            } else if (item.getItemId() == 2) {
+                copySong(play);
+            }
+            return true;
+        });
+        menu.show();
+    }
+
     private void copySong(CassetteRadio.Play play) {
         android.content.ClipboardManager clip = (android.content.ClipboardManager) requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
         String text = play.getArtist().isEmpty() ? play.getTitle() : play.getTitle() + " · " + play.getArtist();
@@ -389,7 +415,7 @@ public class StationPageFragment extends Fragment {
                     .into(h.bind.playCover);
             h.itemView.setOnClickListener(v -> openSong(p));
             h.itemView.setOnLongClickListener(v -> {
-                copySong(p);
+                songMenu(v, p);
                 return true;
             });
         }

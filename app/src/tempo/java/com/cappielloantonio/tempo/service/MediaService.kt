@@ -77,6 +77,7 @@ class MediaService : MediaLibraryService(), SessionAvailabilityListener {
 
     override fun onDestroy() {
         com.cappielloantonio.tempo.util.CassetteKeepPlaying.removeListener(keepPlayingChanged)
+        com.cappielloantonio.tempo.util.CassetteSaves.saved(this).removeObserver(savesChanged)
         releasePlayer()
         super.onDestroy()
     }
@@ -140,8 +141,16 @@ class MediaService : MediaLibraryService(), SessionAvailabilityListener {
         }
     }
 
+    // cassette round Save: the bookmark on the notification and in the car fills however a save is made
+    private val savesChanged = androidx.lifecycle.Observer<List<String>> {
+        if (this::sessionCallback.isInitialized && this::mediaLibrarySession.isInitialized) {
+            sessionCallback.refreshLayout(mediaLibrarySession)
+        }
+    }
+
     private fun initializePlayerListener() {
         com.cappielloantonio.tempo.util.CassetteKeepPlaying.addListener(keepPlayingChanged)
+        com.cappielloantonio.tempo.util.CassetteSaves.saved(this).observeForever(savesChanged)
         // cassette: a station's song, show and picture, kept current on the playing item
         val clock = android.text.format.DateFormat.getTimeFormat(this)
         player.addListener(com.cappielloantonio.tempo.util.CassetteRadioLive.Follower(player) { t -> clock.format(java.util.Date(t)) })
@@ -155,6 +164,13 @@ class MediaService : MediaLibraryService(), SessionAvailabilityListener {
             }
 
             override fun onRepeatModeChanged(repeatMode: Int) {
+                if (this@MediaService::sessionCallback.isInitialized && this@MediaService::mediaLibrarySession.isInitialized) {
+                    sessionCallback.refreshLayout(mediaLibrarySession)
+                }
+            }
+
+            // round Save: on a station the song on air changes without a new item; the bookmark follows it
+            override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) {
                 if (this@MediaService::sessionCallback.isInitialized && this@MediaService::mediaLibrarySession.isInitialized) {
                     sessionCallback.refreshLayout(mediaLibrarySession)
                 }

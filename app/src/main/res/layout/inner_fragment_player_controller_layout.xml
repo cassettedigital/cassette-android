@@ -125,7 +125,7 @@
         android:visibility="gone"
         app:drawableStartCompat="@drawable/ic_lucide_radio"
         app:drawableTint="@color/cs_ink2"
-        app:layout_constraintEnd_toStartOf="@+id/player_more_button"
+        app:layout_constraintEnd_toStartOf="@+id/player_save"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/guideline" />
 
@@ -141,7 +141,7 @@
         android:marqueeRepeatLimit="marquee_forever"
         android:singleLine="true"
         android:text="@string/label_placeholder"
-        app:layout_constraintEnd_toStartOf="@+id/player_more_button"
+        app:layout_constraintEnd_toStartOf="@+id/player_save"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/guideline" />
 
@@ -156,7 +156,7 @@
         android:ellipsize="end"
         android:singleLine="true"
         android:text="@string/label_placeholder"
-        app:layout_constraintEnd_toStartOf="@+id/player_more_button"
+        app:layout_constraintEnd_toStartOf="@+id/player_save"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/player_media_title_label" />
 
@@ -180,6 +180,24 @@
     <!-- cassette: the song's menu (Go to album, Go to artist, Add to playlist,
          Share), a glass circle in the title row as on the iPhone. Hidden for
          radio and podcasts. -->
+    <!-- cassette round Save (2026-12-05): the bookmark, left of the ⋮, on a record and on a station alike:
+         it saves the song you're hearing, or on a station the song on air. -->
+    <ImageButton
+        android:id="@+id/player_save"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginEnd="4dp"
+        android:padding="10dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/cassette_save"
+        android:scaleType="fitCenter"
+        app:layout_goneMarginEnd="20dp"
+        app:layout_constraintBottom_toBottomOf="@+id/player_media_title_label"
+        app:layout_constraintEnd_toStartOf="@+id/player_more_button"
+        app:layout_constraintTop_toTopOf="@+id/player_media_title_label"
+        app:srcCompat="@drawable/ic_cs_bookmark"
+        app:tint="@color/cs_ink" />
+
     <ImageButton
         android:id="@+id/player_more_button"
         android:layout_width="44dp"
@@ -362,23 +380,8 @@
         app:srcCompat="@drawable/ic_skip_previous"
         app:tint="@color/cs_ink" />
 
-    <!-- cassette: on a station, Save left of Stop and Go to album right of it -->
-    <ImageButton
-        android:id="@+id/player_radio_save"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/cassette_save"
-        android:scaleType="fitCenter"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintEnd_toStartOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintStart_toEndOf="@id/placeholder_view_left"
-        app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view"
-        app:srcCompat="@drawable/ic_cs_bookmark"
-        app:tint="@color/cs_ink" />
-
+    <!-- cassette: on a station, Go to album right of Stop. Round Save: the station's own Save left this
+         row for its page and its long-press, so Stop stands alone at the centre. -->
     <ImageButton
         android:id="@+id/player_radio_album"
         android:layout_width="52dp"

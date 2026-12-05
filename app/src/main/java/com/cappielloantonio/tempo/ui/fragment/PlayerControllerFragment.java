@@ -105,8 +105,7 @@ public class PlayerControllerFragment extends Fragment {
         initMediaListenable();
         initMediaLabelButton();
         initArtistLabelButton();
-        // a station's Save key follows the saved list, whoever changes it
-        com.cappielloantonio.tempo.util.CassetteRadioSaved.saved(requireContext()).observe(getViewLifecycleOwner(), slugs -> paintRadioSave());
+        initSaveKey();
 
         return view;
     }
@@ -160,13 +159,14 @@ public class PlayerControllerFragment extends Fragment {
 
     private void paintRadio(MediaMetadata meta) {
         if (bind == null) return;
+        playingMeta = meta;
+        paintSaveKey();
         android.os.Bundle extras = meta.extras;
         boolean radio = extras != null && Constants.MEDIA_TYPE_RADIO.equals(extras.getString("type"));
         View root = bind.getRoot();
         android.widget.TextView stationLine = root.findViewById(R.id.player_station_line);
         android.widget.TextView whenLine = root.findViewById(R.id.player_radio_when);
         android.widget.TextView live = root.findViewById(R.id.player_live_label);
-        ImageButton save = root.findViewById(R.id.player_radio_save);
         ImageButton album = root.findViewById(R.id.player_radio_album);
         ImageButton key = root.findViewById(R.id.exo_play_pause);
         if (key != null) paintStopKey(key, radio);
@@ -177,7 +177,6 @@ public class PlayerControllerFragment extends Fragment {
         }
         stationLine.setVisibility(radio ? View.VISIBLE : View.GONE);
         live.setVisibility(radio ? View.VISIBLE : View.GONE);
-        save.setVisibility(radio ? View.VISIBLE : View.GONE);
         album.setVisibility(radio ? View.VISIBLE : View.GONE);
         if (!radio) {
             whenLine.setVisibility(View.GONE);
@@ -214,15 +213,6 @@ public class PlayerControllerFragment extends Fragment {
         album.setEnabled(hasAlbum);
         album.setAlpha(hasAlbum ? 1f : 0.35f);
         album.setOnClickListener(v -> openRadioAlbum());
-        save.setOnClickListener(v -> {
-            if (radioSlug == null) return;
-            boolean saved = com.cappielloantonio.tempo.util.CassetteRadioSaved.isSaved(requireContext(), radioSlug);
-            android.content.Context app = requireContext().getApplicationContext();
-            com.cappielloantonio.tempo.util.CassetteRadioSaved.set(requireContext(), radioSlug, !saved, ok -> {
-                if (!ok) android.widget.Toast.makeText(app, R.string.cassette_save_failed, android.widget.Toast.LENGTH_SHORT).show();
-            });
-        });
-        paintRadioSave();
     }
 
     /** Whether the playing item is a station, for the key's words (paintStopKey). */
@@ -248,15 +238,40 @@ public class PlayerControllerFragment extends Fragment {
         });
     }
 
-    private void paintRadioSave() {
-        if (bind == null || radioSlug == null) return;
-        ImageButton save = bind.getRoot().findViewById(R.id.player_radio_save);
-        if (save == null) return;
-        boolean saved = com.cappielloantonio.tempo.util.CassetteRadioSaved.isSaved(requireContext(), radioSlug);
-        // the kit's bookmark, filled once saved, never a plus and a check (board #1358; the founder, 2026-11-19), as
-        // the station page's Save draws it
-        save.setImageResource(saved ? R.drawable.ic_cs_bookmark_filled : R.drawable.ic_cs_bookmark);
-        save.setContentDescription(getString(saved ? R.string.cassette_saved : R.string.cassette_save));
+    // ------------------------------------------------------------------
+    // cassette round Save (2026-12-05): the bookmark in the title row, left of the ⋮, on a record and a station
+    // alike. It saves the song you're hearing, or on a station the song on air; greyed while there's nothing to
+    // save (a station naming only its show). The station's own Save lives on its page and its long-press.
+
+    /** What's playing, as the player last heard it (the song's metadata, kept current for the bookmark). */
+    @Nullable private MediaMetadata playingMeta;
+
+    private void initSaveKey() {
+        ImageButton key = bind.getRoot().findViewById(R.id.player_save);
+        if (key == null) return;
+        key.setOnClickListener(v -> {
+            com.cappielloantonio.tempo.util.CassetteSaves.Save save =
+                    com.cappielloantonio.tempo.util.CassetteSaves.playing(playingMeta, "player");
+            if (save != null) com.cappielloantonio.tempo.ui.view.CassetteSaveKey.toggle(v, save);
+        });
+        // the key follows the saved list, whoever changes it (the notification, a menu, another device)
+        com.cappielloantonio.tempo.util.CassetteSaves.saved(requireContext()).observe(getViewLifecycleOwner(), keys -> paintSaveKey());
+        com.cappielloantonio.tempo.util.CassetteSaves.refresh(requireContext());
+    }
+
+    private void paintSaveKey() {
+        if (bind == null) return;
+        ImageButton key = bind.getRoot().findViewById(R.id.player_save);
+        if (key == null) return;
+        android.os.Bundle extras = playingMeta != null ? playingMeta.extras : null;
+        boolean podcast = extras != null && Constants.MEDIA_TYPE_PODCAST.equals(extras.getString("type"));
+        key.setVisibility(podcast ? View.GONE : View.VISIBLE);
+        com.cappielloantonio.tempo.util.CassetteSaves.Save save =
+                com.cappielloantonio.tempo.util.CassetteSaves.playing(playingMeta, "player");
+        key.setEnabled(save != null);
+        key.setAlpha(save != null ? 1f : 0.35f);
+        com.cappielloantonio.tempo.ui.view.CassetteSaveKey.paint(key,
+                com.cappielloantonio.tempo.util.CassetteSaves.isSaved(requireContext(), save));
     }
 
     /** The record the station is playing: our copy when we carry it, else its page on Cassette. */
@@ -478,7 +493,7 @@ public class PlayerControllerFragment extends Fragment {
                     bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.VISIBLE);
                     bind.getRoot().findViewById(R.id.player_skip_silence_toggle_button).setVisibility(View.VISIBLE);
                     bind.getRoot().findViewById(R.id.button_favorite).setVisibility(View.GONE);
-                    if (playerMoreButton != null) playerMoreButton.setVisibility(View.INVISIBLE);
+                    if (playerMoreButton != null) playerMoreButton.setVisibility(View.GONE);
                     setPlaybackParameters(mediaBrowser);
                     break;
                 case Constants.MEDIA_TYPE_RADIO:
@@ -491,7 +506,7 @@ public class PlayerControllerFragment extends Fragment {
                     bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.GONE);
                     bind.getRoot().findViewById(R.id.player_skip_silence_toggle_button).setVisibility(View.GONE);
                     bind.getRoot().findViewById(R.id.button_favorite).setVisibility(View.GONE);
-                    if (playerMoreButton != null) playerMoreButton.setVisibility(View.INVISIBLE);
+                    if (playerMoreButton != null) playerMoreButton.setVisibility(View.GONE);
                     setPlaybackParameters(mediaBrowser);
                     break;
                 case Constants.MEDIA_TYPE_MUSIC:

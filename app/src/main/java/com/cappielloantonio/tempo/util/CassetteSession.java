@@ -82,6 +82,7 @@ public final class CassetteSession {
             App.getInstance().getPreferences().edit()
                     .remove("cassette_album_genres_at").remove("cassette_library_moods_at").apply();
             CassetteRadioSaved.forget(app);
+            CassetteSaves.forget(app);
 
             SIGNED_OUT.postValue(false);
             new Handler(Looper.getMainLooper()).post(then);

@@ -71,6 +71,26 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         if (options != null && options.getIcon() != null) {
             options.getIcon().setTint(requireContext().getResources().getColor(R.color.titleTextColor, null));
         }
+        saveItem = menu.findItem(R.id.action_album_save);
+        paintSaveItem();
+    }
+
+    // cassette round Save: the bookmark beside the ⋮ saves this record, owned or not
+    @Nullable private MenuItem saveItem;
+
+    @Nullable
+    private com.cappielloantonio.tempo.util.CassetteSaves.Save recordSave() {
+        com.cappielloantonio.tempo.subsonic.models.AlbumID3 a = albumPageViewModel != null ? albumPageViewModel.getAlbum().getValue() : null;
+        if (a == null) a = requireArguments().getParcelable(Constants.ALBUM_OBJECT);
+        if (a == null || a.getId() == null) return null;
+        return com.cappielloantonio.tempo.util.CassetteSaves.record(a.getId(), a.getName(), a.getArtist());
+    }
+
+    private void paintSaveItem() {
+        if (saveItem == null || !isAdded()) return;
+        com.cappielloantonio.tempo.ui.view.CassetteSaveKey.paint(saveItem, requireContext(),
+                com.cappielloantonio.tempo.util.CassetteSaves.isSaved(requireContext(), recordSave()),
+                requireContext().getResources().getColor(R.color.titleTextColor, null));
     }
 
     @Override
@@ -88,6 +108,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         initMusicButton();
         initSongsView();
         initMoreBy();
+        com.cappielloantonio.tempo.util.CassetteSaves.saved(requireContext()).observe(getViewLifecycleOwner(), keys -> paintSaveItem());
 
         return view;
     }
@@ -116,6 +137,11 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_album_save) {
+            com.cappielloantonio.tempo.util.CassetteSaves.Save save = recordSave();
+            if (save != null) com.cappielloantonio.tempo.ui.view.CassetteSaveKey.toggle(getView(), R.id.action_album_save, save);
+            return true;
+        }
         if (item.getItemId() == R.id.action_album_options) {
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.ALBUM_OBJECT, requireArguments().getParcelable(Constants.ALBUM_OBJECT));

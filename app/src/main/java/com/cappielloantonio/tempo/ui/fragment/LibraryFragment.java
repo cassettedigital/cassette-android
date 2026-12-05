@@ -245,6 +245,7 @@ public class LibraryFragment extends Fragment implements ClickCallback {
         };
         radio = new com.cappielloantonio.tempo.ui.adapter.CassetteRadioAdapter(requireContext(), radioListener);
         com.cappielloantonio.tempo.util.CassetteRadioSaved.refresh(requireContext());
+        com.cappielloantonio.tempo.util.CassetteSaves.refresh(requireContext());
         com.cappielloantonio.tempo.util.CassetteRadioSaved.saved(requireContext()).observe(getViewLifecycleOwner(),
                 slugs -> { if (radio != null) radio.setSaved(slugs); });
         // On now's ring and the dial's waveform follow what's actually playing

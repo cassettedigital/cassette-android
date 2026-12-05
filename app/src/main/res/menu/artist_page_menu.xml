@@ -2,6 +2,13 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <!-- cassette: "..." opposite back, same sheet a long-press gives (iOS overflow). -->
+    <!-- cassette round Save (2026-12-05): the bookmark in the top corner beside the ⋮, saving this
+         page's thing. Painted outline or filled by the page. -->
+    <item
+        android:id="@+id/action_artist_save"
+        android:icon="@drawable/ic_cs_bookmark"
+        android:title="@string/cassette_save"
+        app:showAsAction="always" />
     <item
         android:id="@+id/action_artist_options"
         android:icon="@drawable/ic_more_vert"

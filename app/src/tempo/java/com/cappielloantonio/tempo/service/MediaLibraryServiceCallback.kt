@@ -16,6 +16,7 @@ import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.repository.AutomotiveRepository
 import com.cappielloantonio.tempo.util.CassetteCar
 import com.cappielloantonio.tempo.util.CassetteKeepPlaying
+import com.cappielloantonio.tempo.util.CassetteSaves
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -28,6 +29,29 @@ open class MediaLibrarySessionCallback(
 
     init {
         MediaBrowserTree.initialize(automotiveRepository)
+    }
+
+    private val appContext: Context = context.applicationContext
+
+    /**
+     * cassette round Save (2026-12-05): the bookmark first, on the notification and in the car (Android Auto draws
+     * the notification's keys), for music and a station alike. It saves the song you're hearing, or on a station the
+     * song on air; outline, then filled once saved.
+     */
+    private val saveButtons: List<CommandButton> = listOf(
+        context.getString(R.string.cassette_save) to R.drawable.ic_cs_bookmark,
+        context.getString(R.string.cassette_remove_from_saved) to R.drawable.ic_cs_bookmark_filled,
+    ).map { (label, icon) ->
+        CommandButton.Builder()
+            .setDisplayName(label)
+            .setSessionCommand(SessionCommand(CUSTOM_COMMAND_SAVE, Bundle.EMPTY))
+            .setIconResId(icon).build()
+    }
+
+    /** The bookmark for what's playing, or none when there's nothing to save (a podcast, a show with no song). */
+    private fun saveButtonFor(session: MediaSession): CommandButton? {
+        val save = CassetteSaves.playing(session.player.currentMediaItem, "notification") ?: return null
+        return saveButtons[if (CassetteSaves.isSaved(appContext, save)) 1 else 0]
     }
 
     private val customLayoutCommandButtons: List<CommandButton> = listOf(
@@ -108,6 +132,7 @@ open class MediaLibrarySessionCallback(
                 }
                 builder.add(SessionCommand(CUSTOM_COMMAND_REPEAT_NEXT, Bundle.EMPTY))
                 builder.add(SessionCommand(CUSTOM_COMMAND_KEEP_PLAYING, Bundle.EMPTY))
+                builder.add(SessionCommand(CUSTOM_COMMAND_SAVE, Bundle.EMPTY))
                 browseActions.forEach { button -> button.sessionCommand?.let { builder.add(it) } }
             }.build()
 
@@ -120,16 +145,20 @@ open class MediaLibrarySessionCallback(
     @OptIn(UnstableApi::class)
     private fun layoutFor(session: MediaSession, car: Boolean): ImmutableList<CommandButton> {
         val type = session.player.currentMediaItem?.mediaMetadata?.extras?.getString("type")
-        if (type == com.cappielloantonio.tempo.util.Constants.MEDIA_TYPE_RADIO) return ImmutableList.of()
+        // round Save: the bookmark leads, on a station too (its one key beside Stop)
+        val save = saveButtonFor(session)
+        if (type == com.cappielloantonio.tempo.util.Constants.MEDIA_TYPE_RADIO) {
+            return if (save != null) ImmutableList.of(save) else ImmutableList.of()
+        }
         val shuffle = customLayoutCommandButtons[if (session.player.shuffleModeEnabled) 1 else 0]
-        if (!car) return ImmutableList.of(shuffle)
+        if (!car) return if (save != null) ImmutableList.of(save, shuffle) else ImmutableList.of(shuffle)
         val repeat = when (session.player.repeatMode) {
             Player.REPEAT_MODE_ALL -> repeatButtons[1]
             Player.REPEAT_MODE_ONE -> repeatButtons[2]
             else -> repeatButtons[0]
         }
         val keep = keepPlayingButtons[if (CassetteKeepPlaying.isActive(session.player.repeatMode)) 1 else 0]
-        return ImmutableList.of(shuffle, repeat, keep)
+        return if (save != null) ImmutableList.of(save, shuffle, repeat, keep) else ImmutableList.of(shuffle, repeat, keep)
     }
 
     @OptIn(UnstableApi::class)
@@ -218,6 +247,14 @@ open class MediaLibrarySessionCallback(
             CassetteKeepPlaying.press(session.player)
             refreshLayout(session)
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        } else if (CUSTOM_COMMAND_SAVE == customCommand.customAction) {
+            // round Save: the same save as Now Playing's, from the notification or the car
+            val from = if (isCar(session, controller)) "car" else "notification"
+            val save = CassetteSaves.playing(session.player.currentMediaItem, from)
+                ?: return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_BAD_VALUE))
+            CassetteSaves.toggle(appContext, save, null)
+            refreshLayout(session)
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         } else if (CUSTOM_COMMAND_REPEAT_NEXT == customCommand.customAction) {
             session.player.repeatMode = when (session.player.repeatMode) {
                 Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
@@ -303,6 +340,7 @@ open class MediaLibrarySessionCallback(
             "android.media3.session.demo.SHUFFLE_OFF"
         private const val CUSTOM_COMMAND_REPEAT_NEXT = "digital.cassette.REPEAT_NEXT"
         private const val CUSTOM_COMMAND_KEEP_PLAYING = "digital.cassette.KEEP_PLAYING"
+        private const val CUSTOM_COMMAND_SAVE = "digital.cassette.SAVE"
         private const val RESULT_BROWSE_NODE = "androidx.media.utils.extras.KEY_CUSTOM_BROWSER_ACTION_RESULT_BROWSE_NODE"
     }
 }

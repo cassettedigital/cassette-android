@@ -38,6 +38,8 @@ object CassetteRadioLive {
     const val WHEN = "radio_when"
     const val ALBUM_SLUG = "radio_album_slug"
     const val ALBUM_TITLE = "radio_album_title"
+    /** Whether the title and artist are a song the station named (round Save: only a song is saved, never a show). */
+    const val ON_AIR_SONG = "radio_on_air_song"
     private const val PREFIX = "cassette-radio-"
 
     data class Song(val title: String, val artist: String)
@@ -307,7 +309,7 @@ object CassetteRadioLive {
             val picture = live?.artwork ?: stationImage
             val then = live?.let { whenLine(it, System.currentTimeMillis(), clock) }
             val line = listOfNotNull(live?.show?.takeIf { song != null }, then).joinToString(" · ").ifEmpty { null }
-            val signature = listOf(title, artist, picture, line, live?.albumSlug).joinToString("\u0001")
+            val signature = listOf(title, artist, picture, line, live?.albumSlug, song != null).joinToString("\u0001")
             if (signature == applied) return
             applied = signature
 
@@ -321,6 +323,7 @@ object CassetteRadioLive {
                 putString(WHEN, line)
                 putString(ALBUM_SLUG, live?.albumSlug)
                 putString(ALBUM_TITLE, live?.albumTitle)
+                putBoolean(ON_AIR_SONG, song != null)
             }
             val meta = item.mediaMetadata.buildUpon()
                 .setTitle(title)
