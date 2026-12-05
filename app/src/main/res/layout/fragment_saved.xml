@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- round Save (the founder's filters, 12-05): Saved as one list shown by fact, never blended. Two switches, first
      Yours | Not yours, then Songs | Records (| Artists under Not yours, when one is saved); time headers inside each
-     view; the kit's empty title when a view has nothing. -->
+     view; the kit's empty title when a view has nothing. Opened from Playlists' "Saved songs", the page is held on
+     Yours › Songs: its own title, no switches. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -19,6 +20,7 @@
         app:titleTextAppearance="@style/Cassette.Text.TitleLarge" />
 
     <TextView
+        android:id="@+id/saved_title"
         style="@style/Cassette.Role.PageTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -117,6 +119,7 @@
             android:visibility="gone">
 
             <TextView
+                android:id="@+id/saved_empty_words"
                 style="@style/Cassette.Role.Empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

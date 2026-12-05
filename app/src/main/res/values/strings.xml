@@ -557,6 +557,7 @@
     <string name="cassette_saved_earlier">Earlier</string>
     <string name="cassette_saved_preview">Preview</string>
     <string name="cassette_saved_songs_playlist">Saved songs</string>
+    <string name="cassette_saved_songs_empty">No saved songs yet</string>
     <string name="cassette_saved_new_playlist">New playlist</string>
     <string name="cassette_saved_done">Done</string>
     <string name="cassette_saved_no_playlists">No playlists yet</string>

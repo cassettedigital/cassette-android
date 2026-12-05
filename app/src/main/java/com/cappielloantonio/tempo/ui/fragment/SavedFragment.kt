@@ -31,7 +31,9 @@ import com.google.common.util.concurrent.ListenableFuture
  * saved. It opens on the last view used; the first time, Yours › Songs if there's any, else Not yours. Inside a view,
  * newest first under time headers; Yours › Songs is the saved-songs playlist, with Play and Shuffle on top. Each row
  * carries the keys its facts allow; the long-press holds Share, Remove from Saved and Go to Album, and a swipe
- * removes, with Undo. Nothing else takes a save out.
+ * removes, with Undo. Nothing else takes a save out. Opened from Playlists' "Saved songs" (the navigator's call A,
+ * 12-05), it is held: a playlist where playlists live, titled "Saved songs", with Play and Shuffle and the rows, and no
+ * switches; Saved with its switches is reached through its own doors.
  */
 @UnstableApi
 class SavedFragment : Fragment() {
@@ -41,6 +43,8 @@ class SavedFragment : Fragment() {
     private lateinit var actions: CassetteSavedActions
     private var whose: Whose? = null
     private var what: What? = null
+    /** Held on Yours › Songs: opened as the "Saved songs" playlist. */
+    private val held: Boolean get() = arguments?.getBoolean(ARG_SAVED_SONGS) == true
     /** While the switches are being set from the read, their listeners stay quiet. */
     private var painting = false
 
@@ -49,7 +53,7 @@ class SavedFragment : Fragment() {
         private const val KEY_WHOSE = "whose"
         private const val KEY_WHAT = "what"
 
-        /** Opens Saved on Yours › Songs (the pinned "Saved songs" in Playlists). */
+        /** Opens Saved held on Yours › Songs, as the "Saved songs" playlist (the pinned row in Playlists). */
         const val ARG_SAVED_SONGS = "cassette_saved_songs"
     }
 
@@ -76,11 +80,15 @@ class SavedFragment : Fragment() {
         b.savedList.layoutManager = LinearLayoutManager(requireContext())
         b.savedList.adapter = adapter
 
-        // the last view used, kept on this device; the pinned "Saved songs" opens on Yours › Songs
+        // the last view used, kept on this device; the pinned "Saved songs" is held on Yours › Songs, no switches
         val prefs = requireContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (arguments?.getBoolean(ARG_SAVED_SONGS) == true) {
+        if (held) {
             whose = Whose.YOURS
             what = What.SONGS
+            b.savedTitle.setText(R.string.cassette_saved_songs_playlist)
+            b.savedEmptyWords.setText(R.string.cassette_saved_songs_empty)
+            b.savedWhose.visibility = View.GONE
+            b.savedWhat.visibility = View.GONE
         } else {
             whose = prefs.getString(KEY_WHOSE, null)?.let { runCatching { Whose.valueOf(it) }.getOrNull() }
             what = prefs.getString(KEY_WHAT, null)?.let { runCatching { What.valueOf(it) }.getOrNull() }
@@ -128,7 +136,8 @@ class SavedFragment : Fragment() {
 
     private fun paint(read: CassetteSaves.Read) {
         val b = bind ?: return
-        val (w, t) = CassetteSaves.opening(read, whose, what)
+        // held, it stays on Yours › Songs even with none (the opening rule would step to Not yours)
+        val (w, t) = if (held) Whose.YOURS to What.SONGS else CassetteSaves.opening(read, whose, what)
         whose = w
         what = t
         painting = true
