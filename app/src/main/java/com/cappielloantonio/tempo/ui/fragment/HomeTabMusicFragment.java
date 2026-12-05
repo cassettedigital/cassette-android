@@ -168,8 +168,11 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
             syncAlbumsSeen = albumsDone;
             if (waveEnded) recheckHome(true);
             else if (recordLanded) recheckHome(false);
-            bind.homeSyncBanner.setVisibility(active ? View.VISIBLE : View.GONE);
-            if (active) {
+            // while the computer gives no answer the banner stands down (no Syncing, no spinner) and the computer
+            // card says Out of reach alone; it comes back with the next answer (board #1376)
+            boolean showBanner = active && !status.hubUnreachable;
+            bind.homeSyncBanner.setVisibility(showBanner ? View.VISIBLE : View.GONE);
+            if (showBanner) {
                 bind.homeSyncTitle.setText(status.headline());
                 bind.homeSyncDetail.setText(status.detail());
                 bind.homeSyncProgress.setProgress(status.percent());
@@ -505,7 +508,8 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
                         prefs.getBoolean("cassette_first_sync_done", false),
                         s != null && s.getRegistered() ? Integer.valueOf(s.getAlbums()) : null,
                         s != null && (s.getLastSyncAt() != null || s.getAlbums() > 0),
-                        null);
+                        null,
+                        sync != null && sync.active && sync.hubUnreachable);
                 com.cappielloantonio.tempo.util.CassetteComputerCard.Phase phase = com.cappielloantonio.tempo.util.CassetteComputerCard.phase(facts);
                 bind.homeComputerCard.setVisibility(phase == null ? View.GONE : View.VISIBLE);
                 computerCheck.removeCallbacksAndMessages(null);

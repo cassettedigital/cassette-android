@@ -9,7 +9,7 @@ package com.cappielloantonio.tempo.util
 object CassetteComputerCard {
     enum class Phase { SYNCING, GETTING_READY, OUT_OF_REACH, NO_MUSIC, NOTHING_CHOSEN, NOT_SET_UP }
 
-    data class Facts(
+    data class Facts @JvmOverloads constructor(
         /** The phone has a computer to sync from. */
         val isPaired: Boolean,
         /** The computer can't be reached. */
@@ -26,6 +26,11 @@ object CassetteComputerCard {
         val computerHasRead: Boolean,
         /** "everything" or "selective"; null until asked. */
         val scope: String?,
+        /**
+         * The computer gives no answer to the songs a sync asks it for (board #1344). While music waits on it, the
+         * card says Out of reach for Home, after the first sync too, and Home's Syncing banner stands down (#1376).
+         */
+        val noAnswer: Boolean = false,
     )
 
     /** The card's state, or null when Home has its music and no card. */
@@ -34,6 +39,7 @@ object CassetteComputerCard {
         if (!f.isPaired) return Phase.NOT_SET_UP
         // not read yet: say nothing rather than flash a card that is about to go
         val onPhone = f.onPhone ?: return null
+        if (f.noAnswer && f.arriving) return Phase.OUT_OF_REACH
         if (onPhone > 0 && (f.firstSyncDone || !f.arriving)) return null
         if (f.outOfReach) return Phase.OUT_OF_REACH
         if (f.arriving) return Phase.SYNCING

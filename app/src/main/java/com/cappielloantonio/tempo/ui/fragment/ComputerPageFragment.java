@@ -104,6 +104,9 @@ public class ComputerPageFragment extends Fragment {
         });
 
         paint();
+        // the word under the name follows the sync while the page is open (out of reach, syncing, in sync), so it
+        // never needs reopening (board #1377)
+        com.cappielloantonio.tempo.util.CassetteSyncStatus.live().observe(getViewLifecycleOwner(), snap -> paint());
         CassetteComputer.refresh(summary -> {
             if (bind != null) {
                 paint();
