@@ -259,6 +259,7 @@ class CassetteCarArt : ContentProvider() {
             "albums" to R.drawable.ic_lucide_disc,
             "artists" to R.drawable.ic_lucide_user,
             "playlists" to R.drawable.ic_lucide_list_music,
+            "bookmark" to R.drawable.ic_cs_bookmark_filled,   // round Save: "Saved songs", as CarPlay's row
         )
 
         private val webUrls = ConcurrentHashMap<String, String>()

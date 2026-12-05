@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette round Save (the navigator, 12-05): "Saved songs" pinned in Playlists wears the kit's bookmark, as on the
+     iPhone, on the same tile and ink as a playlist without a cover (ic_placeholder_playlist). It is Saved's own list,
+     and the bookmark sets it apart from the person's playlists. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="?attr/colorSurfaceVariant"
+        android:pathData="M 0 0 L 24 0 L 24 24 L 0 24 Z" />
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:scaleX="0.5"
+        android:scaleY="0.5">
+        <path
+            android:fillColor="?attr/colorOnSurfaceVariant"
+            android:pathData="M18,21L12,17L6,21V4.5A1.5,1.5 0,0 1,7.5 3h9A1.5,1.5 0,0 1,18 4.5Z"
+            android:strokeColor="?attr/colorOnSurfaceVariant"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2" />
+    </group>
+</vector>

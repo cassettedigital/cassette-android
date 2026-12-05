@@ -81,6 +81,13 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
                 R.plurals.cassette_song_count, playlist.getSongCount(), playlist.getSongCount()));
         holder.item.playlistMoreButton.setVisibility(android.view.View.GONE);
 
+        // round Save: "Saved songs" wears the kit's bookmark, as on the iPhone (Saved's own list, not one of yours)
+        if (com.cappielloantonio.tempo.util.CassetteSavedSongs.isPinned(playlist)) {
+            com.bumptech.glide.Glide.with(holder.itemView).clear(holder.item.playlistCoverImageView);
+            holder.item.playlistCoverImageView.setImageResource(R.drawable.ic_placeholder_saved_songs);
+            return;
+        }
+
         CustomGlideRequest.Builder
                 .from(holder.itemView.getContext(), playlist.getCoverArtId(), CustomGlideRequest.ResourceType.Playlist)
                 .build()

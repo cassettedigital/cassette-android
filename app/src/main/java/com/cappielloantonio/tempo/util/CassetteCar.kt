@@ -143,7 +143,8 @@ object CassetteCar {
             // round Save: "Saved songs" pinned first, your own saved songs on this phone (the founder, 12-05)
             if (savedSongs(app).isEmpty()) null
             else folder(app.getString(com.cappielloantonio.tempo.R.string.cassette_saved_songs_playlist),
-                PLAYLIST + CassetteSavedSongs.ID, MediaMetadata.MEDIA_TYPE_PLAYLIST)
+                PLAYLIST + CassetteSavedSongs.ID, MediaMetadata.MEDIA_TYPE_PLAYLIST,
+                artwork = CassetteCarArt.glyph("bookmark"))
         ) + playlists().mapNotNull { (p, here) ->
             if (here.isEmpty()) null
             else folder(p.name, PLAYLIST + p.id, MediaMetadata.MEDIA_TYPE_PLAYLIST,
