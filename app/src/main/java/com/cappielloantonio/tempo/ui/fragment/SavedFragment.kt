@@ -24,7 +24,7 @@ import com.google.common.util.concurrent.ListenableFuture
 /**
  * cassette round Save, part 2 (the founder's pick B, "by what's next"; the iPhone's SavedVC): the piles as the cloud
  * sorts and names them, newest first inside each, a pile only when it isn't empty; each row's one key; the long-press
- * holds Share, Remove from Saved and Go to the record, and a swipe removes. Nothing saved: the kit's empty state.
+ * holds Share, Remove from Saved and Go to Album, and a swipe removes. Nothing saved: the kit's empty state.
  */
 @UnstableApi
 class SavedFragment : Fragment() {
@@ -45,6 +45,8 @@ class SavedFragment : Fragment() {
         activity.setSupportActionBar(b.toolbar)
         activity.supportActionBar?.setDisplayHomeAsUpEnabled(true)
         activity.supportActionBar?.setDisplayShowHomeEnabled(true)
+        // the page's own title is in its list; the bar never shows the app's name (it did after a recreate)
+        activity.supportActionBar?.setDisplayShowTitleEnabled(false)
         b.toolbar.title = ""
         b.toolbar.setNavigationOnClickListener { activity.navController.navigateUp() }
 

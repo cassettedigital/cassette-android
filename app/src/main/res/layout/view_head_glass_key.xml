@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- round Save review 1 (P1, the navigator's call): a record or artist head's key, the bookmark or the ⋮, in the
+     glass circle the iPhone's head keys wear (Now Playing's ⋮ glass, cs_glass_circle), so it reads over any cover.
+     Its glyph, words and press come from its menu item (CassetteSaveKey.glass). The frame's padding spaces the keys
+     (12 between them, the last one's circle as far in from the edge as the back arrow's): a toolbar drops a menu
+     view's own margins. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingStart="4dp"
+    android:paddingEnd="8dp">
+
+    <ImageButton
+        android:id="@+id/head_glass_key"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/cs_glass_circle"
+        android:padding="9dp"
+        android:scaleType="fitCenter" />
+</FrameLayout>

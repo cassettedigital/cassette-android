@@ -67,7 +67,38 @@ object CassetteSaveKey {
         icon?.setTint(ink)
         item.icon = icon
         item.title = context.getString(if (saved) R.string.cassette_remove_from_saved else R.string.cassette_save)
+        // a head key in its glass circle draws the item on its own view
+        keyOf(item)?.let {
+            it.setImageDrawable(icon)
+            it.contentDescription = item.title
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(it, item.title)
+        }
     }
+
+    /** A head key's press, its menu item's own. */
+    fun interface Press {
+        fun press(item: android.view.MenuItem)
+    }
+
+    /**
+     * A record or artist head's key in its glass circle (review 1, P1): the menu item's own action view takes its
+     * glyph in [ink], its words for TalkBack and a long-press hint, and its press. The view takes the item's id, so
+     * the bookmark's answer plays on it.
+     */
+    @JvmStatic
+    fun glass(item: android.view.MenuItem?, ink: Int, press: Press) {
+        if (item == null) return
+        val key = keyOf(item) ?: return
+        key.id = item.itemId
+        key.setImageDrawable(item.icon?.mutate()?.also { it.setTint(ink) })
+        key.contentDescription = item.title
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(key, item.title)
+        key.setOnClickListener { press.press(item) }
+    }
+
+    /** A head key's own glyph view inside its glass frame, when the item draws one. */
+    private fun keyOf(item: android.view.MenuItem?): ImageView? =
+        item?.actionView?.findViewById(R.id.head_glass_key) ?: item?.actionView as? ImageView
 
     /** Saves or takes away [save] from a toolbar's bookmark ([id] in [root]) and answers on its view. */
     @JvmStatic

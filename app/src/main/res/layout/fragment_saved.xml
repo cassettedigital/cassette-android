@@ -28,7 +28,7 @@
             android:clipToPadding="false"
             android:paddingBottom="@dimen/global_padding_bottom" />
 
-        <!-- the kit's empty state (view_empty_state's title), with the drawn line under it -->
+        <!-- the kit's empty state: the title alone (the phones' empty rule; the website keeps its line) -->
         <LinearLayout
             android:id="@+id/saved_empty"
             android:layout_width="match_parent"
@@ -47,14 +47,6 @@
                 android:accessibilityHeading="true"
                 android:text="@string/cassette_saved_empty" />
 
-            <TextView
-                style="@style/Cassette.Role.Answer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:text="@string/cassette_saved_empty_line"
-                android:textSize="16sp" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>

@@ -12,10 +12,12 @@
         android:id="@+id/action_album_save"
         android:icon="@drawable/ic_cs_bookmark"
         android:title="@string/cassette_save"
+        app:actionLayout="@layout/view_head_glass_key"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_album_options"
         android:icon="@drawable/ic_more_vert"
         android:title="@string/album_page_options_button"
+        app:actionLayout="@layout/view_head_glass_key"
         app:showAsAction="always" />
 </menu>

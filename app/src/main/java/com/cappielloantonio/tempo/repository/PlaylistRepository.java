@@ -147,6 +147,55 @@ public class PlaylistRepository {
         });
     }
 
+    /**
+     * round Save: a saved song into a playlist by its Cassette ids, whether this phone holds it or not (Saved knows
+     * them from the cloud's read). [added] runs on the main thread once it's in.
+     */
+    public void addSavedSong(String playlistId, String localId, @androidx.annotation.Nullable String mbid,
+                             @androidx.annotation.Nullable Runnable added) {
+        EXEC.execute(() -> {
+            String bearer = Preferences.getCassetteBearerToken();
+            if (bearer == null || bearer.isEmpty() || localId == null) return;
+            try {
+                CassetteSyncApi.applyPlaylistOps(bearer, playlistId, savedSongOps(localId, mbid));
+                if (added != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(added);
+            } catch (Exception e) {
+                Log.w(TAG, "addSavedSong failed", e);
+            }
+        });
+    }
+
+    /** round Save: Create from Saved's chooser: the new playlist, with the saved song in it. */
+    public void createPlaylistWithSavedSong(String name, String localId, @androidx.annotation.Nullable String mbid,
+                                            @androidx.annotation.Nullable Runnable added) {
+        EXEC.execute(() -> {
+            String bearer = Preferences.getCassetteBearerToken();
+            if (bearer == null || bearer.isEmpty() || name == null || name.isEmpty() || localId == null) return;
+            try {
+                String id = UUID.randomUUID().toString();
+                CassetteSyncApi.createPlaylist(bearer, id, name);
+                CassetteSyncApi.applyPlaylistOps(bearer, id, savedSongOps(localId, mbid));
+                if (added != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(added);
+            } catch (Exception e) {
+                Log.w(TAG, "createPlaylistWithSavedSong failed", e);
+            }
+        });
+    }
+
+    private static JsonArray savedSongOps(String localId, @androidx.annotation.Nullable String mbid) {
+        JsonObject op = new JsonObject();
+        op.addProperty("op", "add");
+        op.addProperty("item_id", UUID.randomUUID().toString());
+        op.addProperty("cassette_local_id", localId);
+        if (mbid != null && !mbid.isEmpty()) op.addProperty("mbid", mbid);
+        op.addProperty("position", (double) System.currentTimeMillis());
+        op.addProperty("added_at", java.time.Instant.now().toString());
+        op.addProperty("added_by_device", "android");
+        JsonArray ops = new JsonArray();
+        ops.add(op);
+        return ops;
+    }
+
     public void createPlaylist(String playlistId, String name, ArrayList<String> songsId) {
         EXEC.execute(() -> {
             String bearer = Preferences.getCassetteBearerToken();

@@ -165,6 +165,26 @@ class CassetteSavesTest {
     }
 
     @Test
+    fun reviewOnesFixesHold() {
+        // P1: the record and artist heads' bookmark and ⋮ wear the glass circle
+        for (menu in listOf("album_page_menu.xml", "artist_page_menu.xml")) {
+            assertEquals(menu, 2, Regex("@layout/view_head_glass_key").findAll(File(res, "menu/$menu").readText()).count())
+        }
+        assertTrue(File(res, "layout/view_head_glass_key.xml").readText().contains("@drawable/cs_glass_circle"))
+        // P2: empty Saved is the title alone
+        val empty = File(res, "layout/fragment_saved.xml").readText().substringAfter("@+id/saved_empty")
+        assertEquals(1, Regex("<TextView").findAll(empty).count())
+        // P3: the app's own words
+        assertTrue(File(res, "values/strings.xml").readText().contains("<string name=\"cassette_saved_go_to_album\">Go to Album</string>"))
+        // P4: your own song that isn't on this phone is never a dead tap, and goes into a playlist by the read's id
+        val row = File(java, "ui/view/CassetteSavedRow.kt").readText()
+        assertTrue(row.contains("cassette_saved_not_on_phone"))
+        assertTrue(row.contains("dialog.savedLocalId = localId"))
+        // P5: Create settles too
+        assertTrue(File(java, "ui/dialog/PlaylistEditorDialog.java").readText().contains("createPlaylistWithSavedSong"))
+    }
+
+    @Test
     fun theBookmarkLivesWhereItWasDrawn() {
         for (orientation in listOf("layout", "layout-land")) {
             val player = File(res, "$orientation/inner_fragment_player_controller_layout.xml").readText()

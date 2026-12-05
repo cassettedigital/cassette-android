@@ -30,6 +30,14 @@ import java.util.Collections;
 import java.util.Objects;
 
 public class PlaylistEditorDialog extends DialogFragment {
+    /** round Save: from Saved's chooser, the saved song's Cassette ids and who to tell once it's in the new playlist. */
+    @androidx.annotation.Nullable
+    public String savedLocalId;
+    @androidx.annotation.Nullable
+    public String savedMbid;
+    @androidx.annotation.Nullable
+    public PlaylistChooserDialog.OnAdded onAdded;
+
     private DialogPlaylistEditorBinding bind;
     private PlaylistEditorViewModel playlistEditorViewModel;
 
@@ -92,7 +100,12 @@ public class PlaylistEditorDialog extends DialogFragment {
 
         alertDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (validateInput()) {
-                if (playlistEditorViewModel.getSongToAdd() != null) {
+                if (playlistEditorViewModel.getSongToAdd() != null && savedLocalId != null) {
+                    String name = playlistName;
+                    PlaylistChooserDialog.OnAdded told = onAdded;
+                    playlistEditorViewModel.createPlaylistWithSavedSong(name, savedLocalId, savedMbid,
+                            told == null ? null : () -> told.added(name));
+                } else if (playlistEditorViewModel.getSongToAdd() != null) {
                     playlistEditorViewModel.createPlaylist(playlistName);
                 } else if (playlistEditorViewModel.getPlaylistToEdit() != null) {
                     playlistEditorViewModel.updatePlaylist(playlistName);

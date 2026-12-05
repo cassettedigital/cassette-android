@@ -72,6 +72,10 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
             options.getIcon().setTint(requireContext().getResources().getColor(R.color.titleTextColor, null));
         }
         saveItem = menu.findItem(R.id.action_album_save);
+        // review 1 (P1): the head's keys in their glass circles, as on the iPhone
+        int ink = requireContext().getResources().getColor(R.color.titleTextColor, null);
+        com.cappielloantonio.tempo.ui.view.CassetteSaveKey.glass(options, ink, this::onOptionsItemSelected);
+        com.cappielloantonio.tempo.ui.view.CassetteSaveKey.glass(saveItem, ink, this::onOptionsItemSelected);
         paintSaveItem();
     }
 

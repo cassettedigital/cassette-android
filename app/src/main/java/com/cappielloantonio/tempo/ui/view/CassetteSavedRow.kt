@@ -221,14 +221,16 @@ class CassetteSavedActions(
         }
     }
 
-    /** The long-press: Share, Remove from Saved, Go to the record. */
+    /** The long-press: Share, Remove from Saved, Go to Album. */
     fun menu(anchor: View, item: Item) {
         val popup = PopupMenu(context, anchor)
         val share = site(item.page)
         if (share != null) popup.menu.add(0, 1, 0, R.string.cassette_saved_share)
         popup.menu.add(0, 2, 1, R.string.cassette_remove_from_saved)
-        val record = recordPage(item)
-        if (record != null) popup.menu.add(0, 3, 2, R.string.cassette_saved_go_to_record)
+        // as on the iPhone: when the record has a page, or the song is your own (your copy of its album)
+        if (recordPage(item) != null || (item.kind == CassetteSaves.SONG && item.owned)) {
+            popup.menu.add(0, 3, 2, R.string.cassette_saved_go_to_album)
+        }
         popup.setOnMenuItemClickListener { m ->
             when (m.itemId) {
                 1 -> context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
@@ -254,40 +256,74 @@ class CassetteSavedActions(
             val bar = Snackbar.make(host.requireView(), words, 6000)
                 .setAction(R.string.cassette_saved_undo) { CassetteSaves.undo(app, restore) }
                 .setActionTextColor(ContextCompat.getColor(app, R.color.cs_accent))
-            val main = host.activity as? MainActivity
-            val sheet = main?.bind?.playerBottomSheet
-            val nav = main?.bind?.bottomNavigation
-            when {
-                sheet != null && sheet.visibility == View.VISIBLE -> bar.setAnchorView(sheet)
-                nav != null && nav.visibility == View.VISIBLE -> bar.setAnchorView(nav)
-            }
+            anchor(bar)
             bar.show()
         }
     }
 
+    /** Your own song or record plays from this phone; one that isn't here yet says so (review 1, P4: never a dead tap). */
     private fun play(item: Item) {
         work.execute {
             val songs: List<Child> = ownedSongs(item)
             fragment.activity?.runOnUiThread {
                 val future = browser() ?: return@runOnUiThread
-                if (songs.isNotEmpty()) MediaManager.startQueue(future, songs, 0) else open(item.page)
+                when {
+                    songs.isNotEmpty() -> MediaManager.startQueue(future, songs, 0)
+                    item.page != null -> open(item.page)
+                    else -> say(context.getString(R.string.cassette_saved_not_on_phone))
+                }
             }
         }
     }
 
+    /** A line at the foot of the page, where the toast sits, with no Undo. */
+    private fun say(words: String) {
+        val host = fragment
+        if (!host.isAdded || host.view == null) return
+        val bar = Snackbar.make(host.requireView(), words, Snackbar.LENGTH_LONG)
+        anchor(bar)
+        bar.show()
+    }
+
+    private fun anchor(bar: Snackbar) {
+        val main = fragment.activity as? MainActivity
+        val sheet = main?.bind?.playerBottomSheet
+        val nav = main?.bind?.bottomNavigation
+        when {
+            sheet != null && sheet.visibility == View.VISIBLE -> bar.setAnchorView(sheet)
+            nav != null && nav.visibility == View.VISIBLE -> bar.setAnchorView(nav)
+        }
+    }
+
+    /**
+     * Add to playlist: by the song's Cassette ids from the read, so it goes in whether this phone holds the song or
+     * not; the phone's own copy only when the read gives no id. The row settles once the song is in, Create included.
+     */
     private fun addToPlaylist(item: Item) {
+        val localId = item.localId
+        if (localId != null) {
+            choose(item, Child(localId), localId, item.mbid)
+            return
+        }
         work.execute {
             val song = ownedSongs(item).firstOrNull()
             fragment.activity?.runOnUiThread {
-                if (song == null || !fragment.isAdded) return@runOnUiThread
-                val dialog = PlaylistChooserDialog()
-                dialog.arguments = android.os.Bundle().apply { putParcelable(Constants.TRACK_OBJECT, Child(song.id)) }
-                dialog.onAdded = PlaylistChooserDialog.OnAdded { playlist ->
-                    settle(item, "playlist", context.getString(R.string.cassette_saved_added_to, playlist.name.orEmpty()))
-                }
-                dialog.show(activity.supportFragmentManager, null)
+                if (song != null) choose(item, Child(song.id), null, null)
+                else say(context.getString(R.string.cassette_saved_not_on_phone))
             }
         }
+    }
+
+    private fun choose(item: Item, song: Child, localId: String?, mbid: String?) {
+        if (!fragment.isAdded) return
+        val dialog = PlaylistChooserDialog()
+        dialog.arguments = android.os.Bundle().apply { putParcelable(Constants.TRACK_OBJECT, song) }
+        dialog.savedLocalId = localId
+        dialog.savedMbid = mbid
+        dialog.onAdded = PlaylistChooserDialog.OnAdded { name ->
+            settle(item, "playlist", context.getString(R.string.cassette_saved_added_to, name.orEmpty()))
+        }
+        dialog.show(activity.supportFragmentManager, null)
     }
 
     private fun lookFor(item: Item) {
@@ -312,7 +348,8 @@ class CassetteSavedActions(
                     activity.navController.navigate(R.id.albumPageFragment, android.os.Bundle().apply {
                         putParcelable(Constants.ALBUM_OBJECT, own)
                     })
-                } else open(recordPage(item))
+                } else if (recordPage(item) != null) open(recordPage(item))
+                else say(context.getString(R.string.cassette_saved_not_on_phone))
             }
         }
     }

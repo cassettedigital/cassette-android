@@ -8,10 +8,12 @@
         android:id="@+id/action_artist_save"
         android:icon="@drawable/ic_cs_bookmark"
         android:title="@string/cassette_save"
+        app:actionLayout="@layout/view_head_glass_key"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_artist_options"
         android:icon="@drawable/ic_more_vert"
         android:title="@string/artist_page_options_button"
+        app:actionLayout="@layout/view_head_glass_key"
         app:showAsAction="always" />
 </menu>

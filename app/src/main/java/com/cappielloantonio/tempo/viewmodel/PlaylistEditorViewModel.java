@@ -48,6 +48,11 @@ public class PlaylistEditorViewModel extends AndroidViewModel {
         playlistRepository.createPlaylist(null, name, new ArrayList(Collections.singletonList(toAdd.getId())));
     }
 
+    /** round Save: Create from Saved's chooser, with the saved song in the new playlist. */
+    public void createPlaylistWithSavedSong(String name, String localId, String mbid, Runnable added) {
+        playlistRepository.createPlaylistWithSavedSong(name, localId, mbid, added);
+    }
+
     public void updatePlaylist(String name) {
         String newName = name != null && !name.equals(toEdit.getName()) ? name : null;
         List<String> kept = new ArrayList<>();

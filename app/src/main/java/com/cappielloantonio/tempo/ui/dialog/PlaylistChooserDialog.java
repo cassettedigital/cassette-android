@@ -28,11 +28,17 @@ public class PlaylistChooserDialog extends DialogFragment implements ClickCallba
 
     /** round Save: told which playlist the song went into, once it's in (Saved settles the song, with Undo). */
     public interface OnAdded {
-        void added(Playlist playlist);
+        void added(String playlistName);
     }
 
     @androidx.annotation.Nullable
     public OnAdded onAdded;
+
+    /** round Save: the saved song's Cassette ids, so it goes in whether this phone holds it or not. */
+    @androidx.annotation.Nullable
+    public String savedLocalId;
+    @androidx.annotation.Nullable
+    public String savedMbid;
 
     @NonNull
     @Override
@@ -76,6 +82,10 @@ public class PlaylistChooserDialog extends DialogFragment implements ClickCallba
 
             PlaylistEditorDialog dialog = new PlaylistEditorDialog(null);
             dialog.setArguments(bundle);
+            // round Save: Create settles the row too, once the new playlist holds the song
+            dialog.savedLocalId = savedLocalId;
+            dialog.savedMbid = savedMbid;
+            dialog.onAdded = onAdded;
             dialog.show(requireActivity().getSupportFragmentManager(), null);
 
             Objects.requireNonNull(getDialog()).dismiss();
@@ -107,7 +117,12 @@ public class PlaylistChooserDialog extends DialogFragment implements ClickCallba
     public void onPlaylistClick(Bundle bundle) {
         Playlist playlist = bundle.getParcelable(Constants.PLAYLIST_OBJECT);
         OnAdded told = onAdded;
-        playlistChooserViewModel.addSongToPlaylist(playlist.getId(), told == null ? null : () -> told.added(playlist));
+        Runnable added = told == null ? null : () -> told.added(playlist.getName());
+        if (savedLocalId != null) {
+            playlistChooserViewModel.addSavedSong(playlist.getId(), savedLocalId, savedMbid, added);
+        } else {
+            playlistChooserViewModel.addSongToPlaylist(playlist.getId(), added);
+        }
         dismiss();
     }
 }
