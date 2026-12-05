@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- round Save: one save as a tile (Home's Saved shelf), the same ids as item_saved_row: the cover with the
+     station's mark at its foot, then the title and the artist. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="172dp"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="8dp"
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/saved_cover_frame"
+        android:layout_width="172dp"
+        android:layout_height="172dp">
+
+        <ImageView
+            android:id="@+id/saved_cover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/cs_sunken"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <ImageView
+            android:id="@+id/saved_placeholder"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/cs_ink2" />
+
+        <ImageView
+            android:id="@+id/saved_mark"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="10dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/saved_title"
+        style="@style/LabelMedium"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:paddingTop="8dp"
+        android:singleLine="true"
+        tools:text="Just Another Moment" />
+
+    <TextView
+        android:id="@+id/saved_artist"
+        style="@style/Cassette.Role.Answer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textSize="15sp"
+        tools:text="Michael Kiwanuka" />
+</LinearLayout>

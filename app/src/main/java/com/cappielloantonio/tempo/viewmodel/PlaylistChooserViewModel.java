@@ -34,7 +34,12 @@ public class PlaylistChooserViewModel extends AndroidViewModel {
     }
 
     public void addSongToPlaylist(String playlistId) {
-        playlistRepository.addSongToPlaylist(playlistId, new ArrayList(Collections.singletonList(toAdd.getId())));
+        addSongToPlaylist(playlistId, null);
+    }
+
+    /** round Save: [added] runs once the song is in (Saved settles it). */
+    public void addSongToPlaylist(String playlistId, Runnable added) {
+        playlistRepository.addSongToPlaylist(playlistId, new ArrayList(Collections.singletonList(toAdd.getId())), added);
     }
 
     public void setSongToAdd(Child song) {

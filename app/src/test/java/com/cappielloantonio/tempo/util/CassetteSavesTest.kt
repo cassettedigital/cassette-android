@@ -1,81 +1,167 @@
 package com.cappielloantonio.tempo.util
 
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.Locale
+import java.util.TimeZone
 
 /**
- * Round Save (2026-12-05): one act saves whatever is in front of you. A song on the air is keyed the way the website
- * keys it, a library song by the id every device computes alike, the write is the contract's shape, and the cloud's
- * answer lays over the phone's copy kind by kind. The bookmark lives where it was drawn and means Save only.
+ * Round Save (2026-12-05): one act saves whatever is in front of you, on the cloud's contract
+ * (round-save/api-contract.md). The bookmark finds its thing the contract's way, the write is each kind's body, the
+ * read is drawn as the cloud sorts it, a settled row comes back in its own place, and the words are the contract's.
  */
 class CassetteSavesTest {
     private val res = File("src/main/res")
     private val java = File("src/main/java/com/cappielloantonio/tempo")
 
-    @Test
-    fun aSongOnTheAirIsKeyedAsTheWebsiteKeysIt() {
-        // lib/radio/air-songs.ts: JSON.stringify([artist.trim(), title.trim()])
-        assertEquals("""["Michael Kiwanuka","Just Another Moment"]""", CassetteSaves.airSongId(" Michael Kiwanuka ", "Just Another Moment"))
-        assertEquals("""["AC/DC","Rock \"n\" Roll & <More>"]""", CassetteSaves.airSongId("AC/DC", "Rock \"n\" Roll & <More>"))
-        assertEquals("""["Björk","Jóga"]""", CassetteSaves.airSongId("Björk", "Jóga"))
-    }
+    private fun item(kind: String, id: String, pile: String, savedAt: String = "2026-12-05T12:00:00Z", title: String? = "T",
+                     artist: String? = "A", trackId: Long? = null, localId: String? = null, mbid: String? = null,
+                     slug: String? = null, source: CassetteSaves.Source? = null) =
+        CassetteSaves.Item(kind = kind, id = id, pile = pile, savedAt = savedAt, title = title, artist = artist,
+            trackId = trackId, localId = localId, mbid = mbid, slug = slug, source = source)
 
     @Test
     fun aStationNamingNoSongHasNothingToSave() {
         assertNull(CassetteSaves.onAir("", "Morning Show", "kexp", "KEXP"))
         assertNull(CassetteSaves.onAir("Host", null, "kexp", "KEXP"))
-        val save = CassetteSaves.onAir("Sylvan Esso", "Sledge", "the-current", "The Current")!!
+        val save = CassetteSaves.onAir(" Sylvan Esso ", "Sledge", "the-current", "The Current")!!
         assertEquals(CassetteSaves.AIR_SONG, save.kind)
         assertEquals("station", save.source)
         assertEquals("the-current", save.stationId)
+        assertEquals("Sylvan Esso", save.artist)
     }
 
     @Test
     fun aLibrarySongIsTheOwnedStoresId() {
         val save = CassetteSaves.song("Sledge", "Sylvan Esso", "OW", 244, "", "player")
-        assertEquals(CassetteLocalId.compute("Sylvan Esso", "Sledge", 244), save.id)
-        assertEquals("song:" + save.id, save.key)
+        assertEquals(CassetteLocalId.compute("Sylvan Esso", "Sledge", 244), save.localId)
+        assertEquals("local:" + save.localId, save.key)
         assertNull("a blank MusicBrainz id isn't sent", save.mbid)
     }
 
     @Test
-    fun theWriteIsTheContractsShape() {
-        val body = CassetteSaves.contractBody(CassetteSaves.onAir("Sylvan Esso", "Sledge", "the-current", "The Current", 0L)!!)
-        assertEquals(setOf("kind", "id", "source"), body.keySet())
-        assertEquals("air_song", body.get("kind").asString)
-        assertEquals("""["Sylvan Esso","Sledge"]""", body.get("id").asString)
-        val source = body.getAsJsonObject("source")
-        assertEquals("station", source.get("kind").asString)
-        assertEquals("the-current", source.get("stationId").asString)
-        assertEquals("The Current", source.get("label").asString)
-        assertEquals("1970-01-01T00:00:00Z", source.get("at").asString)
+    fun aBookmarkFindsItsThingTheContractsWay() {
+        val song = CassetteSaves.song("Sledge", "Sylvan Esso", "OW", 244, "mb-1", "player")
+        // its library id first: the same names under another id are another song
+        assertTrue(CassetteSaves.matches(song, item("song", "1", "playlist", localId = song.localId)))
+        assertFalse(CassetteSaves.matches(song, item("song", "2", "playlist", title = "Sledge", artist = "Sylvan Esso", localId = "other")))
+        // then its MusicBrainz id, then artist and title, lowercased and trimmed
+        assertTrue(CassetteSaves.matches(song, item("song", "3", "hear", mbid = "mb-1")))
+        assertTrue(CassetteSaves.matches(song, item("song", "4", "hear", title = " sledge", artist = "SYLVAN ESSO")))
+        // the song on air lights the same bookmark as the library's copy and the catalog's
+        val onAir = CassetteSaves.onAir("Sylvan Esso", "Sledge", "kexp", "KEXP")!!
+        assertTrue(CassetteSaves.matches(onAir, item("air_song", "5", "hear", title = "Sledge", artist = "Sylvan Esso")))
+        assertTrue(CassetteSaves.matches(onAir, item("song", "6", "hear", title = "Sledge", artist = "Sylvan Esso", trackId = 9L)))
+        // a record and an artist by their names when the phone knows no page; never across kinds
+        assertTrue(CassetteSaves.matches(CassetteSaves.record("Ow", "Sylvan Esso"), item("record", "7", "get", title = "ow", artist = "sylvan esso")))
+        assertFalse(CassetteSaves.matches(CassetteSaves.record("Ow", "Sylvan Esso"), item("song", "8", "hear", title = "Ow", artist = "Sylvan Esso")))
+        assertTrue(CassetteSaves.matches(CassetteSaves.artist("Clinic"), item("artist", "9", "artists", title = "Clinic", artist = null)))
     }
 
     @Test
-    fun theCloudsAnswerLaysOverThePhonesKindByKind() {
-        val merged = CassetteSaves.merging(
-            setOf("song", "air_song"),
-            listOf("song:a", "air_song:x", "song:c"),
-            listOf("record:r", "song:b", "song:a", "artist:t", "song:p"),
-            setOf("song:p", "song:q"),
-        )
-        // records and artists stay as the phone has them; a song the cloud doesn't hold goes; a write in flight
-        // keeps the phone's state
-        assertEquals(listOf("record:r", "song:a", "artist:t", "song:p", "air_song:x", "song:c"), merged)
+    fun theWriteIsTheContractsBodyForEachKind() {
+        val song = CassetteSaves.contractBody(CassetteSaves.song("Sledge", "Sylvan Esso", "Ow", 244, null, "player").copy(at = 0L))
+        assertEquals(setOf("kind", "source", "localId", "mbid", "title", "artist", "album"), song.keySet())
+        assertTrue(song.get("mbid").isJsonNull)
+        assertEquals("library", song.getAsJsonObject("source").get("kind").asString)
+        assertEquals("1970-01-01T00:00:00Z", song.getAsJsonObject("source").get("at").asString)
+
+        val air = CassetteSaves.contractBody(CassetteSaves.onAir("Squash Blossoms", "You Got A Way", "kexp", "KEXP", 0L)!!)
+        assertEquals(setOf("kind", "source", "artist", "title"), air.keySet())
+        assertEquals("radio", air.getAsJsonObject("source").get("kind").asString)
+        assertEquals("kexp", air.getAsJsonObject("source").get("stationId").asString)
+        assertFalse("the server fills in the label", air.getAsJsonObject("source").has("label"))
+
+        val record = CassetteSaves.contractBody(CassetteSaves.record("Ow", "Sylvan Esso"))
+        assertEquals("Ow", record.get("title").asString)
+        assertEquals("record", record.getAsJsonObject("source").get("kind").asString)
+        assertEquals("Clinic", CassetteSaves.contractBody(CassetteSaves.artist("Clinic")).get("name").asString)
     }
 
     @Test
-    fun theWriteGoesToTheCloudNeverTheServersStar() {
+    fun theReadIsDrawnAsTheCloudSortsItAndASettledRowComesBackInItsPlace() {
+        val json = """{"version":2,"total":3,"piles":[
+            {"id":"playlist","title":"Waiting for a playlist","saves":[
+              {"kind":"song","id":"new","owned":true,"pile":"playlist","next":"add_to_playlist","savedAt":"2026-12-05T12:00:00Z","imageRef":null,"record":null,"fresh":null,"trackId":null},
+              {"kind":"song","id":"old","owned":true,"pile":"playlist","next":"add_to_playlist","savedAt":"2026-12-01T12:00:00Z",
+               "imageRef":{"src":"https://pictures.example/c/{rung}.jpg","kind":"cover"}}]},
+            {"id":"artists","title":"Artists to look into","saves":[
+              {"kind":"artist","id":"clinic","pile":"artists","next":"open","savedAt":"2026-12-03T12:00:00Z","title":"Clinic"}]}]}"""
+        val read = Gson().fromJson(json, CassetteSaves.Read::class.java)
+        assertEquals(listOf("new", "old", "clinic"), read.saves.map { it.id })
+        assertNull("a field the answer leaves out is empty, not a crash", read.saves.last().imageRef)
+        assertNull("a null picture is no picture", read.saves[0].imageUrl(96))
+        assertEquals("https://pictures.example/c/" + CassetteImageLadder.ladderSize(96) + ".jpg", read.saves[1].imageUrl(96))
+
+        // settling takes the row out; a pile left empty goes; Undo's save goes back by its own savedAt
+        val old = read.saves[1]
+        val settled = CassetteSaves.dropping(read, "old")
+        assertEquals(listOf("new", "clinic"), settled.saves.map { it.id })
+        val undone = CassetteSaves.inserting(settled, old)
+        assertEquals("back in its own place, not on top", listOf("new", "old", "clinic"), undone.saves.map { it.id })
+        assertEquals(3, undone.total)
+        val noArtists = CassetteSaves.dropping(read, "clinic")
+        assertEquals(listOf("playlist"), noArtists.piles!!.map { it.id })
+
+        // a pile that wasn't there takes its place in the contract's order, with its words
+        val record = item("record", "ride", "get", savedAt = "2026-12-04T12:00:00Z")
+        val withRecord = CassetteSaves.inserting(read, record)
+        assertEquals(listOf("playlist", "get", "artists"), withRecord.piles!!.map { it.id })
+        assertEquals("Records to get", withRecord.piles!![1].title)
+        // Home's shelf: the newest across every pile
+        assertEquals(listOf("new", "ride", "clinic"), CassetteSaves.newest(withRecord, 3).map { it.id })
+    }
+
+    @Test
+    fun aSaveDrawsTheContractsWords() {
+        val zone = TimeZone.getTimeZone("America/Chicago")
+        val now = CassetteSaves.parseIso("2026-12-05T23:00:00Z")!! // Sat 5:00 pm
+        // the words are what's checked; the time's own spaces don't break
+        fun line(kind: String, at: String, label: String?) = CassetteSaves.sourceLine(
+            item("song", "x", "hear", source = CassetteSaves.Source(kind = kind, label = label, at = at)), now, zone, Locale.US,
+        )?.replace('\u00A0', ' ')
+        assertEquals("The Current, 4:19\u00A0pm", CassetteSaves.sourceLine(
+            item("song", "x", "hear", source = CassetteSaves.Source(kind = "radio", label = "The Current", at = "2026-12-05T22:19:00Z")),
+            now, zone, Locale.US,
+        ))
+        assertEquals("The Current, 4:19 pm", line("radio", "2026-12-05T22:19:00Z", "The Current"))
+        assertEquals("The Current, Fri 9:56 pm", line("radio", "2026-12-05T03:56:00.000Z", "The Current"))
+        assertEquals("Discover, Thu", line("discover", "2026-12-03T18:00:00Z", "Discover"))
+        assertEquals("Discover, Nov 27", line("discover", "2026-11-27T18:00:00Z", "Discover"))
+        assertNull("no label, no line", line("library", "2026-12-05T18:00:00Z", null))
+
+        val heard = item("air_song", "h", "hear", title = "You Got A Way", artist = "Squash Blossoms",
+            source = CassetteSaves.Source(kind = "radio", stationId = "kexp", label = "KEXP"))
+        assertEquals("Squash Blossoms · heard on KEXP", CassetteSaves.artistLine(heard))
+        assertNull("its station is in its artist line instead", CassetteSaves.sourceLine(heard, now, zone, Locale.US))
+        assertEquals("Beck · Record", CassetteSaves.artistLine(item("record", "r", "get", artist = "Beck")))
+        assertNull(CassetteSaves.artistLine(item("artist", "c", "artists", artist = null)))
+    }
+
+    @Test
+    fun theWriteGoesToTheCloudsOneRouteNeverTheServersStar() {
         val saves = File(java, "util/CassetteSaves.kt").readText()
-        assertTrue(saves.contains("const val SAVES_ROUTE_IS_LIVE = false"))
-        assertTrue(saves.contains("\"/api/saves\" to contractBody(save)"))
+        assertTrue(saves.contains("\"/api/saves?v=2\""))
+        assertFalse("no store-by-store routes before the contract", saves.contains("/api/sync/favorites"))
         val favorites = File(java, "repository/FavoriteRepository.java").readText()
         assertFalse("no Subsonic star", favorites.contains("getMediaAnnotationClient"))
         assertFalse("no cloud mirror that skips songs not downloaded", favorites.contains("mirrorCloudFavorite"))
+    }
+
+    @Test
+    fun savedOpensFromHomesShelfAndThePlayersBookmark() {
+        assertTrue(File(res, "navigation/nav_graph.xml").readText().contains("@+id/savedFragment"))
+        val home = File(res, "layout/fragment_home_tab_music.xml").readText()
+        assertTrue("the shelf comes before the cloud's rows", home.indexOf("home_saved_sector") in 0 until home.indexOf("home_cloud_rows"))
+        val player = File(java, "ui/fragment/PlayerControllerFragment.java").readText()
+        assertTrue(player.contains("key.setOnLongClickListener"))
+        assertFalse("dimmed, never disabled, so the long-press still opens Saved", player.contains("key.setEnabled(save != null)"))
     }
 
     @Test

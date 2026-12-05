@@ -9,7 +9,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import com.google.gson.GsonBuilder
-import com.google.gson.JsonArray
+import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import okhttp3.MediaType.Companion.toMediaType
@@ -18,6 +18,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Collections
 import java.util.Date
 import java.util.Locale
@@ -28,8 +29,9 @@ import java.util.concurrent.TimeUnit
 /**
  * cassette round Save (the founder, 2026-12-05; the iPhone's CassetteSaves): one act, the bookmark, saves whatever
  * is in front of you: the song you're hearing (on a station, the song on air), a record, an artist, owned or not.
- * It never asks which list. Saves are the cloud's; the phone keeps a copy of what's saved, newest first, so a key
- * answers at once and the notification and the car know too. A save never stars the music server.
+ * It never asks which list. Saves are the cloud's (round-save/api-contract.md): one read, GET /api/saves?v=2, already
+ * sorted into Saved's piles, and one write, POST / DELETE /api/saves. The phone keeps the last read, so a key answers
+ * at once and the notification and the car know too. A save never stars the music server.
  */
 object CassetteSaves {
     private const val TAG = "CassetteSaves"
@@ -38,65 +40,119 @@ object CassetteSaves {
     const val RECORD = "record"
     const val ARTIST = "artist"
 
-    /** A song heard on a station that we can't name yet: the song as the station gave it (the website's air_song). */
+    /** A song heard on a station that we can't name yet: the song as the station gave it. */
     const val AIR_SONG = "air_song"
 
-    /**
-     * The cloud's one write for a save is POST / DELETE /api/saves {kind, id, source}, and its one read GET
-     * /api/saves (round-save/api-contract.md). Until that route is live this is false and each kind goes to the
-     * store that keeps it today. Turning it on is the whole switch.
-     */
-    const val SAVES_ROUTE_IS_LIVE = false
+    /** The piles, in the contract's order, and their words for a pile the phone draws before the next read. */
+    @JvmField val PILE_ORDER = listOf("playlist", "hear", "get", "play", "artists")
+    private val PILE_TITLES = mapOf(
+        "playlist" to "Waiting for a playlist", "hear" to "Songs to hear again", "get" to "Records to get",
+        "play" to "Records to play", "artists" to "Artists to look into",
+    )
 
-    /** One thing a person saves, in the shape of the cloud's one write. */
+    // ------------------------------------------------------------------ the read
+
+    /** Everything saved, already sorted into Saved's piles by the cloud. */
+    data class Read(val version: Int = 2, val total: Int = 0, val piles: List<Pile>? = null) {
+        /** Every save, pile by pile, newest first inside each. */
+        val saves: List<Item> get() = piles.orEmpty().flatMap { it.saves.orEmpty() }
+        val isEmpty: Boolean get() = saves.isEmpty()
+    }
+
+    /** One of Saved's piles: its words come from the cloud and are drawn as given. */
+    data class Pile(val id: String = "", val title: String = "", val saves: List<Item>? = null)
+
+    data class Source(
+        val kind: String? = null,
+        val stationId: String? = null,
+        val mark: String? = null,
+        val label: String? = null,
+        val at: String? = null,
+    )
+
+    data class RecordRef(val slug: String? = null, val title: String? = null)
+
+    /** The image ladder's reference, as every cloud answer gives it; null when there's no picture. */
+    data class ImageRef(val src: String? = null, val kind: String? = null)
+
+    data class Fresh(val slug: String? = null, val title: String? = null, val released: String? = null, val imageRef: ImageRef? = null)
+
+    /** One save, as the read draws it. */
+    data class Item(
+        val kind: String = SONG,
+        val id: String = "",
+        val owned: Boolean = false,
+        val pile: String = "",
+        /** The row's one key: add_to_playlist, buy, look_for_it, open, or null for none. */
+        val next: String? = null,
+        val savedAt: String = "",
+        val source: Source? = null,
+        val title: String? = null,
+        val artist: String? = null,
+        val imageRef: ImageRef? = null,
+        val trackId: Long? = null,
+        val localId: String? = null,
+        val mbid: String? = null,
+        val record: RecordRef? = null,
+        val slug: String? = null,
+        val fresh: Fresh? = null,
+        val page: String? = null,
+    ) {
+        val isAirSong: Boolean get() = kind == AIR_SONG
+
+        /** The picture's address on the image ladder, for a frame [px] across; null when there is none. */
+        fun imageUrl(px: Int): String? {
+            val src = imageRef?.src ?: return null
+            return CassetteImageLadder.rungUrl(src, CassetteImageLadder.ladderSize(px)) ?: src
+        }
+    }
+
+    // ------------------------------------------------------------------ what a save is
+
+    /** One thing in front of you that the bookmark saves: enough to write its kind's body and find it in the read. */
     data class Save(
         val kind: String,
-        val id: String,
         /** Where it was saved: station, player, record, artist, menu, notification. */
         val source: String,
         /** The station's slug and own name, when the song was on a station. */
         val stationId: String? = null,
         val label: String? = null,
         val at: Long = System.currentTimeMillis(),
-        /** What today's owned-song store keeps beside the id; /api/saves needs none of it. */
         val title: String? = null,
         val artist: String? = null,
         val album: String? = null,
         val mbid: String? = null,
+        val localId: String? = null,
+        val trackId: Long? = null,
+        val slug: String? = null,
     ) {
-        /** The save's identity on the phone: the same thing saved twice is one save. */
-        val key: String get() = "$kind:$id"
+        /** Its identity on the phone while a write is in flight. */
+        val key: String
+            get() = when (kind) {
+                SONG, AIR_SONG -> when {
+                    trackId != null -> "track:$trackId"
+                    localId != null -> "local:$localId"
+                    else -> "song:${norm(artist)}|${norm(title)}"
+                }
+                RECORD -> slug?.let { "record:$it" } ?: "record:${norm(artist)}|${norm(title)}"
+                else -> slug?.let { "artist:$it" } ?: "artist:${norm(artist)}"
+            }
     }
 
-    private const val FILE = "saves.json"
-    private val io = Executors.newSingleThreadExecutor()
-    private val client by lazy { OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build() }
-    private val live = MutableLiveData<List<String>>()
-    /** Keys with a write in flight: a refresh that lands meanwhile keeps their state on the phone. */
-    private val pending: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
-    @Volatile private var lastRefresh = 0L
-    private val gson = GsonBuilder().disableHtmlEscaping().create()
-
-    // ------------------------------------------------------------------ what a save is
-
-    /**
-     * A song on the air, as the website keys it (lib/radio/air-songs.ts airSongId): the JSON of [artist, title],
-     * trimmed, exactly as JavaScript writes it, so a save here and one on the station's page are the same save.
-     */
     @JvmStatic
-    fun airSongId(artist: String, title: String): String = gson.toJson(listOf(artist.trim(), title.trim()))
+    fun norm(s: String?): String = s.orEmpty().trim().lowercase(Locale.ROOT)
 
-    /** A song from the library, by the id every device computes alike (the owned-song store's). */
+    /** A song from the library, by the id every device computes alike, with its names kept as a snapshot. */
     @JvmStatic
     fun song(title: String, artist: String, album: String?, durationSeconds: Int, mbid: String?, source: String): Save =
         Save(
             kind = SONG,
-            id = CassetteLocalId.compute(artist, title, durationSeconds),
             source = source,
+            localId = CassetteLocalId.compute(artist, title, durationSeconds),
+            mbid = mbid?.takeIf { it.isNotBlank() },
             title = title,
             artist = artist,
             album = album,
-            mbid = mbid?.takeIf { it.isNotBlank() },
         )
 
     /** The song on a station: what the station names, never a guess. Null when it names no song. */
@@ -106,17 +162,16 @@ object CassetteSaves {
         val a = artist?.trim().orEmpty()
         val t = title?.trim().orEmpty()
         if (a.isEmpty() || t.isEmpty()) return null
-        return Save(AIR_SONG, airSongId(a, t), "station", stationId, stationName, at, title = t, artist = a)
+        return Save(AIR_SONG, "station", stationId, stationName, at, title = t, artist = a)
     }
 
-    /** A record from the library. Until /api/saves names records, the phone keeps it by the library's own id. */
+    /** A record from the library, by its names (the library doesn't know the record's page). */
     @JvmStatic
-    fun record(albumId: String, title: String?, artist: String?): Save =
-        Save(RECORD, albumId, "record", title = title, artist = artist)
+    fun record(title: String?, artist: String?): Save = Save(RECORD, "record", title = title, artist = artist)
 
-    /** An artist from the library, by the library's own id until /api/saves names artists. */
+    /** An artist from the library, by name. */
     @JvmStatic
-    fun artist(artistId: String, name: String?): Save = Save(ARTIST, artistId, "artist", artist = name)
+    fun artist(name: String?): Save = Save(ARTIST, "artist", artist = name)
 
     /**
      * What's playing, as a save: the song you're hearing, or on a station the song on air as the station names it
@@ -146,55 +201,239 @@ object CassetteSaves {
         }
     }
 
-    /** The body of the cloud's one write (round-save/api-contract.md). */
+    /**
+     * Whether [item] in the read is [save] (the contract's matching). A song matches the first of these it has: its
+     * catalog id, its library id, its MusicBrainz id, then artist and title; so the song on air, the same song in the
+     * library and the catalog's copy light one bookmark. A record or an artist matches its page, else its names.
+     */
+    @JvmStatic
+    fun matches(save: Save, item: Item): Boolean = when (save.kind) {
+        SONG, AIR_SONG -> when {
+            item.kind != SONG && item.kind != AIR_SONG -> false
+            save.trackId != null && item.trackId != null -> save.trackId == item.trackId
+            save.localId != null && item.localId != null -> save.localId == item.localId
+            save.mbid != null && item.mbid != null -> save.mbid == item.mbid
+            else -> norm(save.title).isNotEmpty() && norm(save.title) == norm(item.title) && norm(save.artist) == norm(item.artist)
+        }
+        RECORD -> when {
+            item.kind != RECORD -> false
+            save.slug != null && item.slug != null -> save.slug == item.slug
+            else -> norm(save.title).isNotEmpty() && norm(save.title) == norm(item.title) && norm(save.artist) == norm(item.artist)
+        }
+        else -> when {
+            item.kind != ARTIST -> false
+            save.slug != null && item.slug != null -> save.slug == item.slug
+            else -> norm(save.artist).isNotEmpty() && norm(save.artist) == norm(item.title)
+        }
+    }
+
+    /** The contract's source kinds: a station's song is the radio's, a page's is its own, the rest are the library's. */
+    @JvmStatic
+    fun contractSource(source: String): String = when (source) {
+        "station" -> "radio"
+        "record" -> "record"
+        "artist" -> "artist"
+        else -> "library"
+    }
+
+    /** The body of the cloud's one write for [save]'s kind (round-save/api-contract.md). */
     @JvmStatic
     fun contractBody(save: Save): JsonObject = JsonObject().apply {
         addProperty("kind", save.kind)
-        addProperty("id", save.id)
         add("source", JsonObject().apply {
-            addProperty("kind", save.source)
+            addProperty("kind", contractSource(save.source))
             addProperty("at", iso(save.at))
             save.stationId?.let { addProperty("stationId", it) }
-            save.label?.let { addProperty("label", it) }
         })
+        when (save.kind) {
+            SONG -> if (save.trackId != null) addProperty("id", save.trackId.toString()) else {
+                if (save.localId != null) addProperty("localId", save.localId) else add("localId", JsonNull.INSTANCE)
+                if (save.mbid != null) addProperty("mbid", save.mbid) else add("mbid", JsonNull.INSTANCE)
+                addProperty("title", save.title)
+                addProperty("artist", save.artist)
+                addProperty("album", save.album)
+            }
+            AIR_SONG -> {
+                addProperty("artist", save.artist)
+                addProperty("title", save.title)
+            }
+            RECORD -> if (save.slug != null) addProperty("slug", save.slug) else {
+                addProperty("title", save.title)
+                addProperty("artist", save.artist)
+            }
+            else -> if (save.slug != null) addProperty("id", save.slug) else addProperty("name", save.artist)
+        }
     }
 
-    // ------------------------------------------------------------------ the phone's copy
+    // ------------------------------------------------------------------ the words a save draws
 
-    /** The saved keys, newest first, as they change. */
+    /**
+     * The line under the title: a song's artist; "Artist · Record" for a record; "Artist · heard on KEXP" for a
+     * radio song we can't name yet. An artist's new record is drawn apart (NEW).
+     */
     @JvmStatic
-    fun saved(context: Context): LiveData<List<String>> {
-        if (live.value == null) live.value = read(context.applicationContext)
+    fun artistLine(item: Item): String? = when (item.kind) {
+        RECORD -> listOfNotNull(item.artist, "Record").joinToString(" · ")
+        AIR_SONG -> listOfNotNull(item.artist, item.source?.label?.let { "heard on $it" }).joinToString(" · ")
+        ARTIST -> null
+        else -> item.artist
+    }
+
+    /** An ISO time from the cloud ("2026-12-05T22:19:40Z", with or without its milliseconds), or null. */
+    @JvmStatic
+    fun parseIso(s: String?): Long? {
+        if (s == null || s.length < 19) return null
+        return runCatching {
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+                .parse(s.substring(0, 19))?.time
+        }.getOrNull()
+    }
+
+    @JvmStatic
+    fun iso(at: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(at))
+
+    /**
+     * Where it came from, in the person's own clock (the contract's words): "The Current, 4:19 pm" today; "The
+     * Current, Fri 9:56 pm" or "Discover, Thu" within six days (the time only for the radio); "Discover, Nov 27"
+     * before that. No label, no line. A radio song we can't name says its station in its artist line instead.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun sourceLine(item: Item, now: Long = System.currentTimeMillis(), zone: TimeZone = TimeZone.getDefault(),
+                   locale: Locale = Locale.getDefault(), is24Hour: Boolean = false): String? {
+        if (item.isAirSong) return null
+        val src = item.source ?: return null
+        val label = src.label?.takeIf { it.isNotEmpty() } ?: return null
+        val at = parseIso(src.at) ?: parseIso(item.savedAt) ?: return label
+        fun format(pattern: String) = SimpleDateFormat(pattern, locale).apply { timeZone = zone }.format(Date(at))
+        fun dayStart(t: Long) = Calendar.getInstance(zone, locale).apply {
+            timeInMillis = t
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val days = Math.round((dayStart(now) - dayStart(at)) / 86_400_000.0)
+        // the time holds together (no-break spaces): at a narrow width only the label gives way, never "9:56" from "pm"
+        val nb = '\u00A0'
+        val time = format(if (is24Hour) "H:mm" else "h:mm a").lowercase(locale).replace(' ', nb)
+        return when {
+            days == 0L -> "$label, $time"
+            days in 1..6 -> if (src.kind == "radio") "$label, ${format("EEE")}$nb$time" else "$label, ${format("EEE")}"
+            else -> "$label, ${format("MMM d").replace(' ', nb)}"
+        }
+    }
+
+    // ------------------------------------------------------------------ the read on the phone
+
+    /** [read] with [item] in its pile, newest first; a pile that wasn't there takes its place in the contract's order. */
+    @JvmStatic
+    fun inserting(read: Read, item: Item): Read {
+        val piles = read.piles.orEmpty().map { p -> p.copy(saves = p.saves.orEmpty().filter { it.id != item.id }) }.toMutableList()
+        val at = piles.indexOfFirst { it.id == item.pile }
+        if (at >= 0) {
+            piles[at] = piles[at].copy(saves = (piles[at].saves.orEmpty() + item).sortedByDescending { it.savedAt })
+        } else {
+            piles.add(Pile(item.pile, PILE_TITLES[item.pile] ?: item.pile, listOf(item)))
+            piles.sortBy { PILE_ORDER.indexOf(it.id).let { i -> if (i < 0) 9 else i } }
+        }
+        val kept = piles.filter { it.saves.orEmpty().isNotEmpty() }
+        return Read(2, kept.sumOf { it.saves.orEmpty().size }, kept)
+    }
+
+    /** Home's shelf: the newest [count] saves across every pile. */
+    @JvmStatic
+    fun newest(read: Read, count: Int): List<Item> = read.saves.sortedByDescending { it.savedAt }.take(count)
+
+    /** [read] without the save [id]; a pile left empty goes. */
+    @JvmStatic
+    fun dropping(read: Read, id: String): Read {
+        val kept = read.piles.orEmpty().map { p -> p.copy(saves = p.saves.orEmpty().filter { it.id != id }) }
+            .filter { it.saves.orEmpty().isNotEmpty() }
+        return Read(2, kept.sumOf { it.saves.orEmpty().size }, kept)
+    }
+
+    private const val FILE = "saves-v2.json"
+    private const val OLD_FILE = "saves.json"
+    private val io = Executors.newSingleThreadExecutor()
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    private val client by lazy { OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build() }
+    private val gson = GsonBuilder().disableHtmlEscaping().create()
+    private val live = MutableLiveData<Read>()
+    @Volatile private var current: Read? = null
+    /** Things with a write in flight, and what the phone says they are meanwhile. */
+    private val pending: MutableMap<String, Boolean> = Collections.synchronizedMap(mutableMapOf())
+    @Volatile private var lastRefresh = 0L
+
+    /** The last read, as it changes (and whenever a write starts or ends, so every key repaints). */
+    @JvmStatic
+    fun saved(context: Context): LiveData<Read> {
+        read(context)
         return live
     }
 
+    /** The last read, kept on the phone so Saved and every bookmark draw at once, offline too. */
     @JvmStatic
-    fun isSaved(context: Context, save: Save?): Boolean =
-        save != null && saved(context).value.orEmpty().contains(save.key)
+    fun read(context: Context): Read {
+        current?.let { return it }
+        val app = context.applicationContext
+        runCatching { File(app.filesDir, OLD_FILE).delete() } // round Save part 1's keys, from before the contract
+        val kept = runCatching {
+            File(app.filesDir, FILE).takeIf { it.exists() }?.readText()?.let { gson.fromJson(it, Read::class.java) }
+        }.getOrNull() ?: Read()
+        current = kept
+        publish(kept)
+        return kept
+    }
+
+    /** The save in the read that is [save], if it's saved. */
+    @JvmStatic
+    fun item(context: Context, save: Save?): Item? = save?.let { s -> read(context).saves.firstOrNull { matches(s, it) } }
+
+    @JvmStatic
+    fun isSaved(context: Context, save: Save?): Boolean {
+        if (save == null) return false
+        pending[save.key]?.let { return it }
+        return item(context, save) != null
+    }
 
     fun interface Done {
         fun done(ok: Boolean)
     }
 
-    /** Save or take away at once on the phone; undone if the cloud says no. [done] runs on the main thread. */
+    /** What Undo posts back: the cloud's restore body, or null when it gave none. Runs on the main thread. */
+    fun interface Settled {
+        fun settled(restore: JsonObject?)
+    }
+
+    /** Save or take away; every key showing it changes at once, the cloud follows. [done] runs on the main thread. */
     @JvmStatic
     fun set(context: Context, save: Save, on: Boolean, done: Done?) {
         val app = context.applicationContext
+        if (isSaved(app, save) == on) return
         val key = save.key
-        val before = saved(app).value.orEmpty()
-        if (before.contains(key) == on) return
-        write(app, applying(key, on, before))
+        val existing = item(app, save)
+        pending[key] = on
+        publish(read(app))
         val bearer = Preferences.getCassetteBearerToken()
-        pending.add(key)
         io.execute {
-            val ok = bearer != null && send(save, on, bearer)
-            if (!ok) {
-                // signed out, offline, or the cloud said no: back to how it was
-                val now = live.value.orEmpty()
-                if (now.contains(key) == on) write(app, applying(key, before.contains(key), now))
+            var ok = false
+            if (bearer != null) {
+                try {
+                    if (on) {
+                        post(bearer, contractBody(save))?.let { write(app, inserting(current ?: Read(), it)); ok = true }
+                    } else if (existing != null) {
+                        delete(bearer, existing.kind, existing.id, "removed")
+                        write(app, dropping(current ?: Read(), existing.id))
+                        ok = true
+                    }
+                } catch (e: Exception) {
+                    // signed out, offline, or the cloud said no: the read still says how it was
+                    Log.w(TAG, "save failed", e)
+                }
             }
             pending.remove(key)
-            Handler(Looper.getMainLooper()).post { done?.done(ok) }
+            publish(current ?: Read())
+            fetch(app, bearer)
+            main.post { done?.done(ok) }
         }
     }
 
@@ -206,7 +445,43 @@ object CassetteSaves {
         return next
     }
 
-    /** What the cloud holds, at most every 30 seconds unless [force]: the kinds it answers for replace the phone's. */
+    /**
+     * Takes a save out from Saved itself: "removed" (Remove from Saved, a swipe), "playlist" (it was added to one) or
+     * "bought". It leaves the page at once; [settled] gets what Undo posts back.
+     */
+    @JvmStatic
+    fun settle(context: Context, item: Item, reason: String, settled: Settled?) {
+        val app = context.applicationContext
+        write(app, dropping(read(app), item.id))
+        val bearer = Preferences.getCassetteBearerToken()
+        io.execute {
+            val restore = if (bearer == null) null else try {
+                delete(bearer, item.kind, item.id, reason)
+            } catch (e: Exception) {
+                Log.w(TAG, "settle failed", e)
+                null
+            }
+            fetch(app, bearer)
+            main.post { settled?.settled(restore) }
+        }
+    }
+
+    /** Undo: puts a settled save back where it was (its own savedAt, so its own place in its pile). */
+    @JvmStatic
+    fun undo(context: Context, restore: JsonObject) {
+        val app = context.applicationContext
+        val bearer = Preferences.getCassetteBearerToken() ?: return
+        io.execute {
+            try {
+                post(bearer, restore)?.let { write(app, inserting(current ?: Read(), it)) }
+            } catch (e: Exception) {
+                Log.w(TAG, "undo failed", e)
+            }
+            fetch(app, bearer)
+        }
+    }
+
+    /** The cloud's read, at most every 30 seconds unless [force]. */
     @JvmStatic
     @JvmOverloads
     fun refresh(context: Context, force: Boolean = false) {
@@ -215,14 +490,7 @@ object CassetteSaves {
         val now = System.currentTimeMillis()
         if (!force && now - lastRefresh < 30_000) return
         lastRefresh = now
-        io.execute {
-            try {
-                val remote = readCloud(bearer) ?: return@execute
-                write(app, merging(remote.first, remote.second, live.value ?: read(app), pending.toSet()))
-            } catch (e: Exception) {
-                Log.w(TAG, "saves read failed", e)
-            }
-        }
+        io.execute { fetch(app, bearer) }
     }
 
     /** Sign-out: these are the account's. */
@@ -230,110 +498,75 @@ object CassetteSaves {
     fun forget(context: Context) {
         runCatching { File(context.applicationContext.filesDir, FILE).delete() }
         lastRefresh = 0L
-        live.postValue(emptyList())
+        pending.clear()
+        current = Read()
+        live.postValue(Read())
     }
 
-    /**
-     * The cloud's answer laid over the phone's: for each kind the cloud spoke for, its keys (the phone's order
-     * first, then the rest); for the others, the phone's; a key with a write in flight keeps the phone's state.
-     */
-    @JvmStatic
-    fun merging(kinds: Set<String>, remote: List<String>, local: List<String>, pending: Set<String>): List<String> {
-        val theirs = remote.toSet()
-        val kept = local.filter { it.substringBefore(':') !in kinds || it in theirs || it in pending }
-        val have = kept.toSet()
-        return kept + remote.filter { it !in have && it !in pending }
+    private fun publish(read: Read) {
+        if (Looper.myLooper() == Looper.getMainLooper()) live.value = read else live.postValue(read)
     }
 
-    private fun applying(key: String, on: Boolean, list: List<String>): List<String> =
-        if (on) listOf(key) + list.filter { it != key } else list.filter { it != key }
-
-    private fun read(context: Context): List<String> = try {
-        val f = File(context.filesDir, FILE)
-        if (!f.exists()) emptyList() else JsonParser.parseString(f.readText()).asJsonArray.map { it.asString }
-    } catch (e: Exception) {
-        emptyList()
-    }
-
-    private fun write(context: Context, keys: List<String>) {
-        val arr = JsonArray()
-        keys.forEach { arr.add(it) }
-        runCatching { File(context.filesDir, FILE).writeText(arr.toString()) }
-        if (Looper.myLooper() == Looper.getMainLooper()) live.value = keys else live.postValue(keys)
+    private fun write(context: Context, read: Read) {
+        current = read
+        runCatching { File(context.filesDir, FILE).writeText(gson.toJson(read)) }
+        publish(read)
     }
 
     // ------------------------------------------------------------------ the cloud
 
     private val JSON = "application/json; charset=utf-8".toMediaType()
 
-    /** The one write. Never the music server's star: saves are the cloud's. */
-    private fun send(save: Save, on: Boolean, bearer: String): Boolean {
-        val method = if (on) "POST" else "DELETE"
-        val (path, body) = if (SAVES_ROUTE_IS_LIVE) {
-            "/api/saves" to contractBody(save)
-        } else when (save.kind) {
-            // a song from the library: the owned-song store, by the id every device computes alike
-            SONG -> "/api/sync/favorites" to JsonObject().apply {
-                addProperty("cassette_local_id", save.id)
-                addProperty("event_at", iso(System.currentTimeMillis()))
-                if (on) {
-                    addProperty("source_device", "android")
-                    save.mbid?.let { addProperty("mbid", it) }
-                    save.title?.let { addProperty("track_title", it) }
-                    save.artist?.let { addProperty("artist_name", it) }
-                    save.album?.let { addProperty("album_name", it) }
-                }
-            }
-            AIR_SONG -> "/api/follows" to JsonObject().apply {
-                addProperty("type", "air_song")
-                addProperty("id", save.id)
-                addProperty("source", "android")
-            }
-            // No store takes these from a phone before /api/saves: the shop's wishlist isn't a save (schema.ts:3434),
-            // and the follow edge wants the artist's web page, which the library doesn't know. The phone keeps them
-            // until the route is live.
-            else -> return true
-        }
-        return try {
-            val req = Request.Builder().url(Cassette.BASE_URL + path)
-                .header("Authorization", "Bearer $bearer")
-                .method(method, body.toString().toRequestBody(JSON)).build()
-            client.newCall(req).execute().use { r ->
-                if (r.code == 401) CassetteSession.cloudRefusedToken()
-                r.isSuccessful
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "save failed", e)
-            false
-        }
-    }
-
-    /**
-     * What the cloud holds today, as save keys and the kinds it answered for: the library's saved songs and the
-     * station songs saved before they could be named. Records and artists aren't answered for until /api/saves.
-     */
-    private fun readCloud(bearer: String): Pair<Set<String>, List<String>>? {
-        fun get(path: String): JsonObject? {
-            val req = Request.Builder().url(Cassette.BASE_URL + path).header("Authorization", "Bearer $bearer").build()
+    /** Runs on [io]: the cloud's read replaces the phone's. */
+    private fun fetch(app: Context, bearer: String?) {
+        if (bearer == null) return
+        try {
+            val req = Request.Builder().url(Cassette.BASE_URL + "/api/saves?v=2")
+                .header("Authorization", "Bearer $bearer").build()
             client.newCall(req).execute().use { r ->
                 if (r.code == 401) CassetteSession.cloudRefusedToken()
                 val text = r.body?.string()
-                return if (r.isSuccessful && text != null) JsonParser.parseString(text).asJsonObject else null
+                if (r.isSuccessful && text != null) {
+                    val fresh = gson.fromJson(text, Read::class.java) ?: return
+                    lastRefresh = System.currentTimeMillis()
+                    write(app, fresh)
+                }
             }
+        } catch (e: Exception) {
+            Log.w(TAG, "saves read failed", e)
         }
-        val favorites = get("/api/sync/favorites") ?: return null
-        val kinds = mutableSetOf(SONG)
-        val keys = favorites.getAsJsonArray("favorites")?.mapNotNull {
-            it.asJsonObject.get("cassette_local_id")?.asString?.let { id -> "$SONG:$id" }
-        }.orEmpty().toMutableList()
-        val air = get("/api/radio/saved-songs")
-        if (air?.get("signedIn")?.asBoolean == true) {
-            kinds.add(AIR_SONG)
-            air.getAsJsonArray("saved")?.forEach { keys.add("$AIR_SONG:${it.asString}") }
-        }
-        return kinds to keys
     }
 
-    private fun iso(at: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
-        .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(at))
+    /** POST /api/saves: the save as the read draws it, or null when the cloud can't keep it (404, 503). */
+    private fun post(bearer: String, body: JsonObject): Item? {
+        val req = Request.Builder().url(Cassette.BASE_URL + "/api/saves")
+            .header("Authorization", "Bearer $bearer")
+            .post(body.toString().toRequestBody(JSON)).build()
+        client.newCall(req).execute().use { r ->
+            if (r.code == 401) CassetteSession.cloudRefusedToken()
+            val text = r.body?.string()
+            if (!r.isSuccessful || text == null) return null
+            val save = JsonParser.parseString(text).asJsonObject.get("save")?.takeIf { it.isJsonObject } ?: return null
+            return gson.fromJson(save, Item::class.java)
+        }
+    }
+
+    /** DELETE /api/saves: the body that puts it back (Undo), or null when nothing was saved. */
+    private fun delete(bearer: String, kind: String, id: String, reason: String): JsonObject? {
+        val body = JsonObject().apply {
+            addProperty("kind", kind)
+            addProperty("id", id)
+            addProperty("reason", reason)
+        }
+        val req = Request.Builder().url(Cassette.BASE_URL + "/api/saves")
+            .header("Authorization", "Bearer $bearer")
+            .method("DELETE", body.toString().toRequestBody(JSON)).build()
+        client.newCall(req).execute().use { r ->
+            if (r.code == 401) CassetteSession.cloudRefusedToken()
+            val text = r.body?.string()
+            if (!r.isSuccessful || text == null) throw java.io.IOException("DELETE /api/saves answered ${r.code}")
+            val removed = JsonParser.parseString(text).asJsonObject.get("removed")?.takeIf { it.isJsonObject } ?: return null
+            return removed.asJsonObject.get("restore")?.takeIf { it.isJsonObject }?.asJsonObject
+        }
+    }
 }

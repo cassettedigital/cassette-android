@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- round Save: a saved row's round key (Add to playlist, Look for it), the hairline ring the iPhone draws -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <stroke android:width="1dp" android:color="@color/cs_hairline" />
+</shape>

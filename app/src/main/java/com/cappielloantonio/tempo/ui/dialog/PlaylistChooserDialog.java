@@ -26,6 +26,14 @@ public class PlaylistChooserDialog extends DialogFragment implements ClickCallba
 
     private PlaylistDialogHorizontalAdapter playlistDialogHorizontalAdapter;
 
+    /** round Save: told which playlist the song went into, once it's in (Saved settles the song, with Undo). */
+    public interface OnAdded {
+        void added(Playlist playlist);
+    }
+
+    @androidx.annotation.Nullable
+    public OnAdded onAdded;
+
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -98,7 +106,8 @@ public class PlaylistChooserDialog extends DialogFragment implements ClickCallba
     @Override
     public void onPlaylistClick(Bundle bundle) {
         Playlist playlist = bundle.getParcelable(Constants.PLAYLIST_OBJECT);
-        playlistChooserViewModel.addSongToPlaylist(playlist.getId());
+        OnAdded told = onAdded;
+        playlistChooserViewModel.addSongToPlaylist(playlist.getId(), told == null ? null : () -> told.added(playlist));
         dismiss();
     }
 }

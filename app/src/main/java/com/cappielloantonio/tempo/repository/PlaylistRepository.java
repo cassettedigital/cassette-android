@@ -98,6 +98,11 @@ public class PlaylistRepository {
     }
 
     public void addSongToPlaylist(String playlistId, ArrayList<String> songsId) {
+        addSongToPlaylist(playlistId, songsId, null);
+    }
+
+    /** round Save: [added] runs on the main thread once the songs are in the playlist (Saved settles the song). */
+    public void addSongToPlaylist(String playlistId, ArrayList<String> songsId, @androidx.annotation.Nullable Runnable added) {
         EXEC.execute(() -> {
             String bearer = Preferences.getCassetteBearerToken();
             if (bearer == null || bearer.isEmpty() || songsId == null || songsId.isEmpty()) return;
@@ -134,6 +139,7 @@ public class PlaylistRepository {
                 }
                 if (ops.size() > 0) {
                     CassetteSyncApi.applyPlaylistOps(bearer, playlistId, ops);
+                    if (added != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(added);
                 }
             } catch (Exception e) {
                 Log.w(TAG, "addSongToPlaylist failed", e);

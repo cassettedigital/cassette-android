@@ -83,7 +83,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         com.cappielloantonio.tempo.subsonic.models.AlbumID3 a = albumPageViewModel != null ? albumPageViewModel.getAlbum().getValue() : null;
         if (a == null) a = requireArguments().getParcelable(Constants.ALBUM_OBJECT);
         if (a == null || a.getId() == null) return null;
-        return com.cappielloantonio.tempo.util.CassetteSaves.record(a.getId(), a.getName(), a.getArtist());
+        return com.cappielloantonio.tempo.util.CassetteSaves.record(a.getName(), a.getArtist());
     }
 
     private void paintSaveItem() {

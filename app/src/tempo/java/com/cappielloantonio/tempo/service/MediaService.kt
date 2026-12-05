@@ -142,7 +142,7 @@ class MediaService : MediaLibraryService(), SessionAvailabilityListener {
     }
 
     // cassette round Save: the bookmark on the notification and in the car fills however a save is made
-    private val savesChanged = androidx.lifecycle.Observer<List<String>> {
+    private val savesChanged = androidx.lifecycle.Observer<com.cappielloantonio.tempo.util.CassetteSaves.Read> {
         if (this::sessionCallback.isInitialized && this::mediaLibrarySession.isInitialized) {
             sessionCallback.refreshLayout(mediaLibrarySession)
         }

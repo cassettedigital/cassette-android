@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- round Save: one save as a row (the Saved page). The same ids as item_saved_tile, so one binder
+     (CassetteSavedRow) draws both: the cover, the title, the artist line (NEW for an artist's new record),
+     where it came from (the station's mark and the line), and the row's one key at its end. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp">
+
+    <FrameLayout
+        android:id="@+id/saved_cover_frame"
+        android:layout_width="@dimen/track_row_art"
+        android:layout_height="@dimen/track_row_art">
+
+        <ImageView
+            android:id="@+id/saved_cover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/cs_sunken"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <ImageView
+            android:id="@+id/saved_placeholder"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/cs_ink2"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/saved_title"
+            style="@style/LabelMedium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            tools:text="Just Another Moment" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/saved_new"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/cs_saved_new_badge"
+                android:fontFamily="@font/barlow_condensed_semibold"
+                android:paddingStart="5dp"
+                android:paddingEnd="5dp"
+                android:text="@string/cassette_saved_new"
+                android:textColor="@color/cs_on_fill"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/saved_artist"
+                style="@style/Cassette.Role.Answer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="15sp"
+                tools:text="Michael Kiwanuka" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/saved_source_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="top"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/saved_mark"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginTop="2dp"
+                android:layout_marginEnd="6dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+
+            <!-- two lines at most: at a narrow width the time goes under the station's name, never cut off -->
+            <TextView
+                android:id="@+id/saved_source"
+                style="@style/TitleSmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textSize="12sp"
+                tools:text="The Current, 4:19 pm" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/saved_key_host"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <com.cappielloantonio.tempo.ui.view.CassetteKey
+            android:id="@+id/saved_key_buy"
+            style="@style/Cassette.Pill.Shuffle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/cassette_saved_buy"
+            android:visibility="gone"
+            app:icon="@null"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+
+        <ImageButton
+            android:id="@+id/saved_key_round"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/cs_saved_key_ring"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone"
+            app:tint="@color/cs_ink"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+
+        <ImageView
+            android:id="@+id/saved_key_open"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_lucide_chevron_right"
+            android:visibility="gone"
+            app:tint="@color/cs_ink2"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+    </FrameLayout>
+</LinearLayout>

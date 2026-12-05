@@ -102,7 +102,7 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
         ArtistID3 a = artistPageViewModel != null ? artistPageViewModel.getArtist() : null;
         if (a == null) a = requireArguments().getParcelable(Constants.ARTIST_OBJECT);
         if (a == null || a.getId() == null) return null;
-        return com.cappielloantonio.tempo.util.CassetteSaves.artist(a.getId(), a.getName());
+        return com.cappielloantonio.tempo.util.CassetteSaves.artist(a.getName());
     }
 
     private void paintSaveItem() {

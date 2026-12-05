@@ -254,9 +254,26 @@ public class PlayerControllerFragment extends Fragment {
                     com.cappielloantonio.tempo.util.CassetteSaves.playing(playingMeta, "player");
             if (save != null) com.cappielloantonio.tempo.ui.view.CassetteSaveKey.toggle(v, save);
         });
+        // round Save, part 2: long-pressing the bookmark opens Saved (TalkBack: its own action)
+        key.setOnLongClickListener(v -> {
+            openSaved();
+            return true;
+        });
+        androidx.core.view.ViewCompat.replaceAccessibilityAction(key,
+                androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                getString(R.string.cassette_saved_open), (view, args) -> {
+                    openSaved();
+                    return true;
+                });
         // the key follows the saved list, whoever changes it (the notification, a menu, another device)
         com.cappielloantonio.tempo.util.CassetteSaves.saved(requireContext()).observe(getViewLifecycleOwner(), keys -> paintSaveKey());
         com.cappielloantonio.tempo.util.CassetteSaves.refresh(requireContext());
+    }
+
+    /** Saved, from the player: the player steps down to its peek and Saved opens. */
+    private void openSaved() {
+        activity.setBottomSheetInPeek(true);
+        activity.navController.navigate(R.id.savedFragment);
     }
 
     private void paintSaveKey() {
@@ -268,7 +285,8 @@ public class PlayerControllerFragment extends Fragment {
         key.setVisibility(podcast ? View.GONE : View.VISIBLE);
         com.cappielloantonio.tempo.util.CassetteSaves.Save save =
                 com.cappielloantonio.tempo.util.CassetteSaves.playing(playingMeta, "player");
-        key.setEnabled(save != null);
+        // dimmed, not disabled, when nothing playing can be saved: a press does nothing then, and the long-press
+        // still opens Saved (a disabled key gets no touches at all)
         key.setAlpha(save != null ? 1f : 0.35f);
         com.cappielloantonio.tempo.ui.view.CassetteSaveKey.paint(key,
                 com.cappielloantonio.tempo.util.CassetteSaves.isSaved(requireContext(), save));

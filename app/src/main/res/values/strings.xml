@@ -534,6 +534,20 @@
     <!-- round Save: a menu says what pressing does; a glyph-only key tells TalkBack it's saved -->
     <string name="cassette_remove_from_saved">Remove from Saved</string>
     <string name="cassette_saved_remove">Saved. Remove from Saved</string>
+    <!-- round Save, part 2: the Saved page and Home's Saved shelf -->
+    <string name="cassette_saved_new">NEW</string>
+    <string name="cassette_saved_buy">Buy</string>
+    <string name="cassette_saved_add_to_playlist">Add to playlist</string>
+    <string name="cassette_saved_look_for_it">Look for it</string>
+    <string name="cassette_saved_share">Share</string>
+    <string name="cassette_saved_go_to_record">Go to the record</string>
+    <string name="cassette_saved_left">%1$s left Saved</string>
+    <string name="cassette_saved_removed">Removed from Saved</string>
+    <string name="cassette_saved_added_to">Added to %1$s</string>
+    <string name="cassette_saved_undo">Undo</string>
+    <string name="cassette_saved_empty">Nothing saved yet</string>
+    <string name="cassette_saved_empty_line">Tap the bookmark on a song, a record or an artist, and it waits here.</string>
+    <string name="cassette_saved_open">Open Saved</string>
     <string name="cassette_stop">Stop</string>
     <string name="cassette_on_air">On air</string>
     <string name="cassette_now">Now</string>
