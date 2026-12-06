@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- cassette: one record on this phone (iPhone BiggestRow): its cover, its name,
-     "artist · n songs", and what it weighs. Tap opens it; long-press removes it. -->
+<!-- cassette: RecordRow (round 7a, the rows): a record as one row on the song row's sizes (the kit's TrackRow): its
+     cover, its name, one line (the artist and its songs), and a figure at the end (what it weighs on this phone).
+     This phone's BIGGEST list draws it; the iPhone's twin is RecordRow. Tap opens the record; long-press offers
+     to take it off this phone. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,16 +10,16 @@
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
+    android:minHeight="@dimen/kit_track_row_height"
     android:orientation="horizontal"
-    android:paddingStart="20dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="20dp"
-    android:paddingBottom="8dp">
+    android:paddingStart="@dimen/kit_track_row_side"
+    android:paddingEnd="@dimen/kit_track_row_side">
 
     <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/phone_album_cover"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:id="@+id/record_row_cover"
+        android:layout_width="@dimen/kit_track_row_art"
+        android:layout_height="@dimen/kit_track_row_art"
+        android:layout_marginStart="@dimen/kit_track_row_lead"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
         app:shapeAppearanceOverlay="@style/CassetteArtworkRow"
@@ -27,37 +29,35 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="@dimen/kit_track_row_art_gap"
         android:layout_weight="1"
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/phone_album_name"
-            style="@style/Cassette.Role.TileLabel"
+            android:id="@+id/record_row_name"
+            style="@style/Cassette.Role.RowTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
-            android:textSize="17sp"
+            android:singleLine="true"
             tools:text="Dookie" />
 
         <TextView
-            android:id="@+id/phone_album_line"
-            style="@style/LabelCardSubtitle"
+            android:id="@+id/record_row_line"
+            style="@style/Cassette.Role.Metadata"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:singleLine="true"
             tools:text="Green Day · 14 songs" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/phone_album_size"
-        style="@style/CassetteMono"
+        android:id="@+id/record_row_figure"
+        style="@style/Cassette.Role.Metadata"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/cs_ink2"
-        android:textSize="@dimen/kit_type_caption"
+        android:layout_marginStart="@dimen/kit_track_row_art_gap"
+        android:maxLines="1"
         tools:text="412 MB" />
 </LinearLayout>

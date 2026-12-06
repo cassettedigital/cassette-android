@@ -23,7 +23,7 @@ import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.database.AppDatabase;
 import com.cappielloantonio.tempo.databinding.FragmentThisPhoneBinding;
 import com.cappielloantonio.tempo.databinding.ItemKeptOffTileBinding;
-import com.cappielloantonio.tempo.databinding.ItemPhoneAlbumBinding;
+import com.cappielloantonio.tempo.databinding.ItemRecordRowBinding;
 import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.model.Download;
 import com.cappielloantonio.tempo.service.CassetteSyncEngine;
@@ -325,18 +325,19 @@ public class ThisPhoneFragment extends Fragment {
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(ItemPhoneAlbumBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+            return new Holder(ItemRecordRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
         }
 
         @Override
         public void onBindViewHolder(@NonNull Holder h, int position) {
             PhoneAlbum a = items.get(position);
-            h.bind.phoneAlbumName.setText(a.name);
+            // the RecordRow part (round 7a): the cover, the name, "artist · n songs", and what it weighs here
+            h.bind.recordRowName.setText(a.name);
             String songs = getResources().getQuantityString(R.plurals.cassette_song_count, a.songs, a.songs);
-            h.bind.phoneAlbumLine.setText(a.artist == null || a.artist.isEmpty() ? songs : a.artist + " · " + songs);
-            h.bind.phoneAlbumSize.setText(Formatter.formatShortFileSize(h.itemView.getContext(), a.bytes));
+            h.bind.recordRowLine.setText(a.artist == null || a.artist.isEmpty() ? songs : a.artist + " · " + songs);
+            h.bind.recordRowFigure.setText(Formatter.formatShortFileSize(h.itemView.getContext(), a.bytes));
             CustomGlideRequest.Builder.from(h.itemView.getContext(), a.cover, CustomGlideRequest.ResourceType.Album)
-                    .build().into(h.bind.phoneAlbumCover);
+                    .build().into(h.bind.recordRowCover);
             h.itemView.setOnClickListener(v -> {
                 AlbumID3 album = new AlbumID3();
                 album.setId(a.id);
@@ -359,9 +360,9 @@ public class ThisPhoneFragment extends Fragment {
         }
 
         final class Holder extends RecyclerView.ViewHolder {
-            final ItemPhoneAlbumBinding bind;
+            final ItemRecordRowBinding bind;
 
-            Holder(ItemPhoneAlbumBinding bind) {
+            Holder(ItemRecordRowBinding bind) {
                 super(bind.getRoot());
                 this.bind = bind;
             }
