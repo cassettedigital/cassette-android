@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: LetterHead (round 7a, the rows): the letter over a run of a Library list (Artists, and Albums once
+     they're filed by letter), the heading's group level (the kit's sectionLabel). One drawing with GroupLabel
+     (Cassette.GroupLabel); the iPhone's twin is LetterHeadView. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/letter_head"
+    style="@style/Cassette.GroupLabel"
+    android:accessibilityHeading="true" />

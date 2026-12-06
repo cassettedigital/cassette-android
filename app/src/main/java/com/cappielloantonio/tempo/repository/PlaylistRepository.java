@@ -451,6 +451,12 @@ public class PlaylistRepository {
         return p;
     }
 
+    /** A cloud playlist's cover as the Library's rows load it: the person's pick, else the cloud's preset (round 7a's chooser rows). */
+    @androidx.annotation.Nullable
+    public static String coverOf(CassetteSyncApi.CloudPlaylist cp) {
+        return normalizeCoverUrl(cp.coverImageUrl != null ? cp.coverImageUrl : cp.derivedCoverUrl);
+    }
+
     /** Match sync-shapes playlistCoverUrlForSync: absolute URL + preset PNG twin. */
     private static String normalizeCoverUrl(String url) {
         if (url == null || url.isEmpty()) return null;

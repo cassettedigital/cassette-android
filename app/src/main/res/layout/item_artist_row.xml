@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- cassette: one artist in Library > Artists (iPhone GenericTableCell for an artist):
-     a 48dp round photo, the name, and how many of their records are on this phone.
-     Tap opens the artist; long-press has Play, Shuffle, Play next, Add to queue. -->
+<!-- cassette: ArtistRow (round 7a, the rows), the website's ArtistRows as one row: the song row's sizes (the kit's
+     TrackRow) with the face as a circle where a cover sits, the name, one line. An artist is always a circle and
+     never a letter (D46): their best-known cover stands in for a face, then the kit's empty picture. Library >
+     Artists draws it; the iPhone's twin is ArtistRowCell. Tap opens the artist; long-press holds their menu. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,15 +10,16 @@
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="@dimen/kit_track_row_height"
     android:orientation="horizontal"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingStart="@dimen/kit_track_row_side"
+    android:paddingEnd="@dimen/kit_track_row_side">
 
     <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/artist_row_photo"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:id="@+id/artist_row_face"
+        android:layout_width="@dimen/kit_track_row_art"
+        android:layout_height="@dimen/kit_track_row_art"
+        android:layout_marginStart="@dimen/kit_track_row_lead"
         android:background="@color/cs_elevated"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
@@ -28,26 +30,26 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="@dimen/kit_track_row_art_gap"
         android:layout_weight="1"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/artist_row_name"
-            style="@style/Cassette.Role.TileLabel"
+            style="@style/Cassette.Role.RowTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
-            android:textSize="17sp"
+            android:singleLine="true"
             tools:text="Adrianne Lenker" />
 
         <TextView
-            android:id="@+id/artist_row_count"
-            style="@style/LabelCardSubtitle"
+            android:id="@+id/artist_row_line"
+            style="@style/Cassette.Role.Metadata"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:maxLines="1"
+            android:ellipsize="end"
+            android:singleLine="true"
             tools:text="3 albums" />
     </LinearLayout>
 </LinearLayout>

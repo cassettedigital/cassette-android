@@ -21,6 +21,7 @@ import androidx.media3.session.MediaBrowser
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.databinding.ItemPlaylistRowBinding
 import com.cappielloantonio.tempo.glide.CustomGlideRequest
 import com.cappielloantonio.tempo.model.Download
 import com.cappielloantonio.tempo.service.MediaManager
@@ -356,17 +357,20 @@ class CassetteSavedActions(
         val itemIds: Array<String?> = lists.map { pl -> pl.items.firstOrNull { it.cassetteLocalId == localId }?.id }.toTypedArray()
         val checked = BooleanArray(lists.size) { itemIds[it] != null }
         val builder = MaterialAlertDialogBuilder(context).setTitle(R.string.cassette_saved_add_to_playlist)
-        var dialog: androidx.appcompat.app.AlertDialog? = null
-        fun undoTick(which: Int, on: Boolean) {
-            checked[which] = on
-            dialog?.listView?.setItemChecked(which, on)
-            say(context.getString(R.string.cassette_remove_offline))
-        }
         if (lists.isEmpty()) {
             builder.setMessage(R.string.cassette_saved_no_playlists)
         } else {
-            builder.setMultiChoiceItems(lists.map { it.name }.toTypedArray(), checked) { _, which, on ->
+            // one playlist a row, on the playlist row part with Android's own tick (round 7a, the rows)
+            val rows = PlaylistTicks(lists, checked)
+            fun undoTick(which: Int, on: Boolean) {
                 checked[which] = on
+                rows.notifyItemChanged(which)
+                say(context.getString(R.string.cassette_remove_offline))
+            }
+            rows.onTick = { which ->
+                val on = !checked[which]
+                checked[which] = on
+                rows.notifyItemChanged(which)
                 if (on) {
                     val itemId = UUID.randomUUID().toString()
                     itemIds[which] = itemId
@@ -374,17 +378,63 @@ class CassetteSavedActions(
                         if (!ok) { itemIds[which] = null; undoTick(which, false) }
                     }
                 } else {
-                    val itemId = itemIds[which] ?: return@setMultiChoiceItems
-                    itemIds[which] = null
-                    repo.removePlaylistItem(lists[which].id, itemId) { ok ->
-                        if (!ok) { itemIds[which] = itemId; undoTick(which, true) }
+                    itemIds[which]?.let { itemId ->
+                        itemIds[which] = null
+                        repo.removePlaylistItem(lists[which].id, itemId) { ok ->
+                            if (!ok) { itemIds[which] = itemId; undoTick(which, true) }
+                        }
                     }
                 }
             }
+            builder.setView(RecyclerView(context).apply {
+                layoutManager = androidx.recyclerview.widget.LinearLayoutManager(context)
+                adapter = rows
+            })
         }
         builder.setNeutralButton(R.string.cassette_saved_new_playlist) { _, _ -> newPlaylist(localId, mbid) }
         builder.setPositiveButton(R.string.cassette_saved_done, null)
-        dialog = builder.show()
+        builder.show()
+    }
+
+    /** The chooser's rows: each playlist on the playlist row part, ticked when the song is in it; a tap toggles it. */
+    private class PlaylistTicks(
+        private val lists: List<CassetteSyncApi.CloudPlaylist>,
+        private val checked: BooleanArray,
+    ) : RecyclerView.Adapter<PlaylistTicks.Holder>() {
+        var onTick: (Int) -> Unit = {}
+
+        class Holder(val bind: ItemPlaylistRowBinding) : RecyclerView.ViewHolder(bind.root)
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val holder = Holder(ItemPlaylistRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+            holder.bind.playlistRowTick.visibility = View.VISIBLE
+            holder.itemView.setOnClickListener {
+                val at = holder.bindingAdapterPosition
+                if (at != RecyclerView.NO_POSITION) onTick(at)
+            }
+            // TalkBack hears a box to tick, as the system's own list said it
+            ViewCompat.setAccessibilityDelegate(holder.itemView, object : androidx.core.view.AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    val at = holder.bindingAdapterPosition
+                    info.isCheckable = true
+                    info.isChecked = at != RecyclerView.NO_POSITION && checked[at]
+                }
+            })
+            return holder
+        }
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val list = lists[position]
+            val n = list.items.size
+            holder.bind.playlistRowName.text = list.name
+            holder.bind.playlistRowLine.text = holder.itemView.resources.getQuantityString(R.plurals.cassette_song_count, n, n)
+            holder.bind.playlistRowTick.isChecked = checked[position]
+            CustomGlideRequest.Builder.from(holder.itemView.context, PlaylistRepository.coverOf(list), CustomGlideRequest.ResourceType.Playlist)
+                .build().into(holder.bind.playlistRowCover)
+        }
+
+        override fun getItemCount(): Int = lists.size
     }
 
     /** New playlist, from the chooser: the playlist made with the saved song in it (the song stays in Saved). */

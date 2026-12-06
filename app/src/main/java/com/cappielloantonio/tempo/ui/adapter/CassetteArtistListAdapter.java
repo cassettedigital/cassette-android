@@ -10,7 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
-import com.cappielloantonio.tempo.databinding.ItemLibraryArtistRowBinding;
+import com.cappielloantonio.tempo.databinding.ItemArtistRowBinding;
+import com.cappielloantonio.tempo.databinding.ItemLetterHeadBinding;
 import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.subsonic.models.ArtistID3;
@@ -25,7 +26,8 @@ import java.util.Map;
 /**
  * cassette: Library > Artists as a list, the iPhone's way (ArtistsVC): filed under letters
  * (the album grid's own headings and # to Z index), one row per artist with a round photo,
- * the name and how many of their records are on this phone. Replaces Tempo's photo grid
+ * the name and how many of their records are on this phone. The letters are the LetterHead part and the rows the
+ * ArtistRow part (round 7a, the rows). Replaces Tempo's photo grid
  * (founder, 2026-11-09: "it is nice to be consistent").
  */
 public class CassetteArtistListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -77,10 +79,10 @@ public class CassetteArtistListAdapter extends RecyclerView.Adapter<RecyclerView
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (viewType == LETTER) {
-            TextView letter = (TextView) LayoutInflater.from(parent.getContext()).inflate(R.layout.item_library_letter, parent, false);
+            TextView letter = ItemLetterHeadBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false).getRoot();
             return new RecyclerView.ViewHolder(letter) { };
         }
-        return new ArtistHolder(ItemLibraryArtistRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        return new ArtistHolder(ItemArtistRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
     }
 
     @Override
@@ -91,13 +93,13 @@ public class CassetteArtistListAdapter extends RecyclerView.Adapter<RecyclerView
             return;
         }
         ArtistID3 artist = (ArtistID3) row;
-        ItemLibraryArtistRowBinding b = ((ArtistHolder) holder).bind;
+        ItemArtistRowBinding b = ((ArtistHolder) holder).bind;
         b.artistRowName.setText(artist.getName());
         int n = artist.getAlbumCount();
-        b.artistRowCount.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
-        if (n > 0) b.artistRowCount.setText(holder.itemView.getResources().getQuantityString(R.plurals.cassette_album_count, n, n));
+        b.artistRowLine.setVisibility(n > 0 ? View.VISIBLE : View.GONE);
+        if (n > 0) b.artistRowLine.setText(holder.itemView.getResources().getQuantityString(R.plurals.cassette_album_count, n, n));
         CustomGlideRequest.Builder.from(holder.itemView.getContext(), artist.getCoverArtId(), CustomGlideRequest.ResourceType.Artist)
-                .build().into(b.artistRowPhoto);
+                .build().into(b.artistRowFace);
         holder.itemView.setOnClickListener(v -> {
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.ARTIST_OBJECT, artist);
@@ -117,9 +119,9 @@ public class CassetteArtistListAdapter extends RecyclerView.Adapter<RecyclerView
     }
 
     static class ArtistHolder extends RecyclerView.ViewHolder {
-        final ItemLibraryArtistRowBinding bind;
+        final ItemArtistRowBinding bind;
 
-        ArtistHolder(ItemLibraryArtistRowBinding bind) {
+        ArtistHolder(ItemArtistRowBinding bind) {
             super(bind.getRoot());
             this.bind = bind;
         }

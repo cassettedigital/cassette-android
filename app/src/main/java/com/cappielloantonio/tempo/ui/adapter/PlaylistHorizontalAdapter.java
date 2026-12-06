@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
-import com.cappielloantonio.tempo.databinding.ItemHorizontalPlaylistBinding;
+import com.cappielloantonio.tempo.databinding.ItemPlaylistRowBinding;
 import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.subsonic.models.Playlist;
@@ -67,7 +67,7 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemHorizontalPlaylistBinding view = ItemHorizontalPlaylistBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        ItemPlaylistRowBinding view = ItemPlaylistRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         return new ViewHolder(view);
     }
 
@@ -75,23 +75,22 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
     public void onBindViewHolder(ViewHolder holder, int position) {
         Playlist playlist = playlists.get(position);
 
-        holder.item.playlistTitleTextView.setText(playlist.getName());
-        // cassette: "9 songs" (cloud playlists carry no length, so no "0:00")
-        holder.item.playlistSubtitleTextView.setText(holder.itemView.getResources().getQuantityString(
+        // cassette: the one playlist row part (round 7a): the name, then "9 songs" (cloud playlists carry no length, so no "0:00")
+        holder.item.playlistRowName.setText(playlist.getName());
+        holder.item.playlistRowLine.setText(holder.itemView.getResources().getQuantityString(
                 R.plurals.cassette_song_count, playlist.getSongCount(), playlist.getSongCount()));
-        holder.item.playlistMoreButton.setVisibility(android.view.View.GONE);
 
         // round Save: "Saved songs" wears the kit's bookmark, as on the iPhone (Saved's own list, not one of yours)
         if (com.cappielloantonio.tempo.util.CassetteSavedSongs.isPinned(playlist)) {
-            com.bumptech.glide.Glide.with(holder.itemView).clear(holder.item.playlistCoverImageView);
-            holder.item.playlistCoverImageView.setImageResource(R.drawable.ic_placeholder_saved_songs);
+            com.bumptech.glide.Glide.with(holder.itemView).clear(holder.item.playlistRowCover);
+            holder.item.playlistRowCover.setImageResource(R.drawable.ic_placeholder_saved_songs);
             return;
         }
 
         CustomGlideRequest.Builder
                 .from(holder.itemView.getContext(), playlist.getCoverArtId(), CustomGlideRequest.ResourceType.Playlist)
                 .build()
-                .into(holder.item.playlistCoverImageView);
+                .into(holder.item.playlistRowCover);
     }
 
     @Override
@@ -115,17 +114,15 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        ItemHorizontalPlaylistBinding item;
+        ItemPlaylistRowBinding item;
 
-        ViewHolder(ItemHorizontalPlaylistBinding item) {
+        ViewHolder(ItemPlaylistRowBinding item) {
             super(item.getRoot());
 
             this.item = item;
 
             itemView.setOnClickListener(v -> onClick());
             itemView.setOnLongClickListener(v -> onLongClick());
-
-            item.playlistMoreButton.setOnClickListener(v -> onLongClick());
         }
 
         public void onClick() {

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: PlaylistRow (round 7a, the rows): a playlist as one row on the song row's sizes (the kit's TrackRow):
+     its cover at the kit's row corner, its name, one line ("9 songs"). Library > Playlists (your own, the pinned
+     Saved songs with its bookmark tile, and the made-for-you mixes), a shelf's mix on its page, and both choosers
+     that add a song to a playlist, where the row carries Android's own tick for a playlist the song is in. The
+     iPhone's twin is PlaylistRowCell. No ⋮ (D20): a playlist's menu is its long-press. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/kit_track_row_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/kit_track_row_side"
+    android:paddingEnd="@dimen/kit_track_row_side">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/playlist_row_cover"
+        android:layout_width="@dimen/kit_track_row_art"
+        android:layout_height="@dimen/kit_track_row_art"
+        android:layout_marginStart="@dimen/kit_track_row_lead"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/CassetteArtworkRow"
+        app:strokeColor="@color/cs_tile_ring"
+        app:strokeWidth="1dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/kit_track_row_art_gap"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/playlist_row_name"
+            style="@style/Cassette.Role.RowTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            tools:text="Late Night Drive" />
+
+        <TextView
+            android:id="@+id/playlist_row_line"
+            style="@style/Cassette.Role.Metadata"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            tools:text="9 songs" />
+    </LinearLayout>
+
+    <!-- a chooser's tick: the song is in this playlist; the row's tap ticks it, so the box itself takes no tap -->
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/playlist_row_tick"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/kit_track_row_art_gap"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:visibility="gone"
+        tools:checked="true"
+        tools:visibility="visible" />
+</LinearLayout>

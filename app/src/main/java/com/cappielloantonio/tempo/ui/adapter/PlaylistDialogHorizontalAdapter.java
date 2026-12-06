@@ -8,15 +8,19 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
-import com.cappielloantonio.tempo.databinding.ItemHorizontalPlaylistDialogBinding;
+import com.cappielloantonio.tempo.databinding.ItemPlaylistRowBinding;
+import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.subsonic.models.Playlist;
 import com.cappielloantonio.tempo.util.Constants;
-import com.cappielloantonio.tempo.util.MusicUtil;
 
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Add to a playlist, from a song's sheet: one playlist a row. cassette: on the one playlist row part (round 7a), its
+ * cover, its name and "9 songs" (the cloud's playlists carry no length, so no "0:00"). A tap adds the song there.
+ */
 public class PlaylistDialogHorizontalAdapter extends RecyclerView.Adapter<PlaylistDialogHorizontalAdapter.ViewHolder> {
     private final ClickCallback click;
 
@@ -30,7 +34,7 @@ public class PlaylistDialogHorizontalAdapter extends RecyclerView.Adapter<Playli
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemHorizontalPlaylistDialogBinding view = ItemHorizontalPlaylistDialogBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        ItemPlaylistRowBinding view = ItemPlaylistRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         return new ViewHolder(view);
     }
 
@@ -38,8 +42,13 @@ public class PlaylistDialogHorizontalAdapter extends RecyclerView.Adapter<Playli
     public void onBindViewHolder(ViewHolder holder, int position) {
         Playlist playlist = playlists.get(position);
 
-        holder.item.playlistDialogTitleTextView.setText(playlist.getName());
-        holder.item.playlistDialogCountTextView.setText(holder.itemView.getContext().getString(R.string.playlist_counted_tracks, playlist.getSongCount(), MusicUtil.getReadableDurationString(playlist.getDuration(), false)));
+        holder.item.playlistRowName.setText(playlist.getName());
+        holder.item.playlistRowLine.setText(holder.itemView.getResources().getQuantityString(
+                R.plurals.cassette_song_count, playlist.getSongCount(), playlist.getSongCount()));
+        CustomGlideRequest.Builder
+                .from(holder.itemView.getContext(), playlist.getCoverArtId(), CustomGlideRequest.ResourceType.Playlist)
+                .build()
+                .into(holder.item.playlistRowCover);
     }
 
     @Override
@@ -57,9 +66,9 @@ public class PlaylistDialogHorizontalAdapter extends RecyclerView.Adapter<Playli
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        ItemHorizontalPlaylistDialogBinding item;
+        ItemPlaylistRowBinding item;
 
-        ViewHolder(ItemHorizontalPlaylistDialogBinding item) {
+        ViewHolder(ItemPlaylistRowBinding item) {
             super(item.getRoot());
 
             this.item = item;

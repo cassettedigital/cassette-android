@@ -84,7 +84,10 @@ public class CassetteLetteredAlbumAdapter extends RecyclerView.Adapter<RecyclerV
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (viewType == LETTER) {
-            TextView letter = (TextView) LayoutInflater.from(parent.getContext()).inflate(R.layout.item_library_letter, parent, false);
+            // the LetterHead part (round 7a); the grid keeps the page's edge itself, so the letter starts at the tiles' edge
+            TextView letter = com.cappielloantonio.tempo.databinding.ItemLetterHeadBinding
+                    .inflate(LayoutInflater.from(parent.getContext()), parent, false).getRoot();
+            letter.setPaddingRelative(0, letter.getPaddingTop(), letter.getPaddingEnd(), letter.getPaddingBottom());
             return new RecyclerView.ViewHolder(letter) { };
         }
         return new AlbumHolder(ItemLibraryCatalogueAlbumBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));

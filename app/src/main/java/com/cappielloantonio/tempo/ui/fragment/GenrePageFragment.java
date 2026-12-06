@@ -141,17 +141,14 @@ public class GenrePageFragment extends Fragment implements ClickCallback {
         bind.genrePageMix.getRoot().setVisibility(mix != null ? View.VISIBLE : View.GONE);
         if (mix == null) return;
         int n = mix.getSongs().size();
-        bind.genrePageMix.playlistTitleTextView.setText(mix.getTitle());
-        bind.genrePageMix.playlistSubtitleTextView.setText(getResources().getQuantityString(R.plurals.cassette_song_count, n, n));
-        bind.genrePageMix.playlistMoreButton.setVisibility(View.GONE);
+        bind.genrePageMix.playlistRowName.setText(mix.getTitle());
+        bind.genrePageMix.playlistRowLine.setText(getResources().getQuantityString(R.plurals.cassette_song_count, n, n));
         boolean drawn = mix.getCoverUrl() != null;
         com.cappielloantonio.tempo.glide.CustomGlideRequest.Builder.from(requireContext(),
                 drawn ? mix.getCoverUrl() : (n > 0 ? mix.getSongs().get(0).getCoverArtId() : null),
                 drawn ? com.cappielloantonio.tempo.glide.CustomGlideRequest.ResourceType.Playlist
                         : com.cappielloantonio.tempo.glide.CustomGlideRequest.ResourceType.Album)
-                .build().into(bind.genrePageMix.playlistCoverImageView);
-        int side = Math.round(20 * getResources().getDisplayMetrics().density);
-        bind.genrePageMix.getRoot().setPadding(side, bind.genrePageMix.getRoot().getPaddingTop(), side, bind.genrePageMix.getRoot().getPaddingBottom());
+                .build().into(bind.genrePageMix.playlistRowCover);
         bind.genrePageMix.getRoot().setOnClickListener(v -> {
             Bundle bundle = new Bundle();
             bundle.putString(MixPageFragment.ARG_MIX_ID, mix.getId());
