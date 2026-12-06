@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: TrackRow (round 7a, the rows), the kit's TrackRow and the website's SongList row: every song in a
+     list draws on it (an album's, a playlist's, a mix's, an artist's MOST PLAYED, Search's, Up Next's and the
+     playlist editor's). The iPhone's twin is TrackRowCell. Bound by CassetteTrackRow, never by a host.
+
+     The kit's sizes, kept to what the iPhone's cell used them for: the row is `height` tall with `side` at each
+     end; a cover is `art` square, `lead` in from the side (the old cell's lead slot) with `artGap` after it; a
+     record's own tracklist puts the track number in a `number` box at the side instead, the title `lead` past it.
+     The length ends the row; the song playing shows the waveform in the length's place. No ⋮ (D20): a row's menu
+     is its long-press. A disc's label (GroupLabel) sits over the disc's first song. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/track_row_group"
+        layout="@layout/item_group_label"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <LinearLayout
+        android:id="@+id/track_row_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/kit_track_row_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/kit_track_row_side"
+        android:paddingEnd="@dimen/kit_track_row_side">
+
+        <TextView
+            android:id="@+id/track_row_number"
+            style="@style/Cassette.Role.Metadata"
+            android:layout_width="@dimen/kit_track_row_number"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textColor="@color/cs_ink3"
+            android:visibility="gone"
+            tools:text="12"
+            tools:visibility="visible" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/track_row_art"
+            android:layout_width="@dimen/kit_track_row_art"
+            android:layout_height="@dimen/kit_track_row_art"
+            android:layout_marginStart="@dimen/kit_track_row_lead"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/CassetteArtworkRow"
+            app:strokeColor="@color/cs_tile_ring"
+            app:strokeWidth="1dp" />
+
+        <LinearLayout
+            android:id="@+id/track_row_words"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/kit_track_row_art_gap"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/track_row_title"
+                style="@style/Cassette.Role.RowTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                tools:text="Tonight, Tonight" />
+
+            <TextView
+                android:id="@+id/track_row_line"
+                style="@style/Cassette.Role.Metadata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                tools:text="The Smashing Pumpkins" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/track_row_end"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/kit_track_row_art_gap">
+
+            <TextView
+                android:id="@+id/track_row_length"
+                style="@style/Cassette.Role.Metadata"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical|end"
+                android:maxLines="1"
+                tools:text="4:14" />
+
+            <ImageView
+                android:id="@+id/track_row_playing"
+                android:layout_width="@dimen/kit_waveform_box"
+                android:layout_height="@dimen/kit_waveform_box"
+                android:layout_gravity="center_vertical|end"
+                android:contentDescription="@string/now_playing_indicator_description"
+                android:src="@drawable/cs_now_playing_bars"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- a list that reorders (Up Next, the playlist editor): Android's own drag mark; the drag is the row's long-press -->
+        <ImageView
+            android:id="@+id/track_row_handle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/kit_track_row_art_gap"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_drag_handle"
+            android:visibility="gone"
+            app:tint="@color/cs_ink3" />
+    </LinearLayout>
+</LinearLayout>

@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.databinding.ItemHorizontalHomeSectorBinding;
-import com.cappielloantonio.tempo.databinding.ItemHorizontalPlaylistDialogTrackBinding;
 import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.model.HomeSector;
 import com.cappielloantonio.tempo.subsonic.models.Child;

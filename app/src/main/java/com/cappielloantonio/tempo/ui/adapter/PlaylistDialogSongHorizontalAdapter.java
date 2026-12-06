@@ -6,14 +6,17 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.cappielloantonio.tempo.databinding.ItemHorizontalPlaylistDialogTrackBinding;
-import com.cappielloantonio.tempo.glide.CustomGlideRequest;
+import com.cappielloantonio.tempo.databinding.ItemTrackRowBinding;
 import com.cappielloantonio.tempo.subsonic.models.Child;
-import com.cappielloantonio.tempo.util.MusicUtil;
+import com.cappielloantonio.tempo.ui.view.CassetteTrackRow;
 
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * The playlist editor's songs. cassette: on the one song row part (round 7a), with Android's drag mark: the editor
+ * reorders them by a long-press and takes one out by a swipe (PlaylistEditorDialog's ItemTouchHelper).
+ */
 public class PlaylistDialogSongHorizontalAdapter extends RecyclerView.Adapter<PlaylistDialogSongHorizontalAdapter.ViewHolder> {
     private List<Child> songs;
 
@@ -24,22 +27,20 @@ public class PlaylistDialogSongHorizontalAdapter extends RecyclerView.Adapter<Pl
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemHorizontalPlaylistDialogTrackBinding view = ItemHorizontalPlaylistDialogTrackBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        ItemTrackRowBinding view = ItemTrackRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         return new ViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Child song = songs.get(position);
-
-        holder.item.playlistDialogSongTitleTextView.setText(song.getTitle());
-        holder.item.playlistDialogAlbumArtistTextView.setText(song.getArtist());
-        holder.item.playlistDialogSongDurationTextView.setText(MusicUtil.getReadableDurationString(song.getDuration(), false));
-
-        CustomGlideRequest.Builder
-                .from(holder.itemView.getContext(), song.getCoverArtId(), CustomGlideRequest.ResourceType.Song)
-                .build()
-                .into(holder.item.playlistDialogSongCoverImageView);
+        CassetteTrackRow.Row row = new CassetteTrackRow.Row();
+        row.title = song.getTitle();
+        row.line = song.getArtist();
+        row.coverArtId = song.getCoverArtId();
+        row.durationSeconds = song.getDuration();
+        row.reorders = true;
+        CassetteTrackRow.bind(holder.item, row);
     }
 
     @Override
@@ -61,9 +62,9 @@ public class PlaylistDialogSongHorizontalAdapter extends RecyclerView.Adapter<Pl
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        ItemHorizontalPlaylistDialogTrackBinding item;
+        ItemTrackRowBinding item;
 
-        ViewHolder(ItemHorizontalPlaylistDialogTrackBinding item) {
+        ViewHolder(ItemTrackRowBinding item) {
             super(item.getRoot());
 
             this.item = item;

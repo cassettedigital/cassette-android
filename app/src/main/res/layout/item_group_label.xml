@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: GroupLabel (round 7a, the rows): a group's label under a page's heading, the heading's group level
+     (the kit's sectionLabel). An album's DISC 2 wears it, over the disc's first song. One drawing with LetterHead
+     (Cassette.GroupLabel); the iPhone's twin is GroupLabelView. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/group_label"
+    style="@style/Cassette.GroupLabel"
+    android:accessibilityHeading="true" />

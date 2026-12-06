@@ -8,22 +8,21 @@ import android.widget.Filter;
 import android.widget.Filterable;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.media3.common.util.UnstableApi;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
-import com.cappielloantonio.tempo.databinding.ItemHorizontalTrackBinding;
-import com.cappielloantonio.tempo.glide.CustomGlideRequest;
+import com.cappielloantonio.tempo.databinding.ItemTrackRowBinding;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
+import com.cappielloantonio.tempo.ui.view.CassetteTrackRow;
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.subsonic.models.DiscTitle;
+import com.cappielloantonio.tempo.util.CassetteOnPhone;
+import com.cappielloantonio.tempo.util.CassetteRows;
 import com.cappielloantonio.tempo.util.CassetteTrackSubtitle;
 import com.cappielloantonio.tempo.util.Constants;
-import com.cappielloantonio.tempo.util.DownloadUtil;
 import com.cappielloantonio.tempo.util.MusicUtil;
-import com.cappielloantonio.tempo.util.Preferences;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -135,129 +134,61 @@ public class SongHorizontalAdapter extends RecyclerView.Adapter<SongHorizontalAd
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemHorizontalTrackBinding view = ItemHorizontalTrackBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        ItemTrackRowBinding view = ItemTrackRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         return new ViewHolder(view);
     }
 
+    /** cassette: every song list draws on the one song row part (round 7a); this says what the row shows. */
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Child song = songs.get(position);
+        CassetteTrackRow.Row row = new CassetteTrackRow.Row();
+        row.lead = CassetteRows.lead(showCoverArt, rankMode);
+        row.title = song.getTitle();
 
-        holder.item.searchResultSongTitleTextView.setText(song.getTitle());
-
-        // cassette: album/artist context — hide a redundant primary, keep "feat. X".
-        // showAlbum lists (legacy) still prefer the album name as the secondary line.
-        String subtitlePrimary;
+        // cassette: album/artist context: hide a redundant primary, keep "feat. X".
+        // showAlbum lists (Search, MOST PLAYED) put the album name under the title.
         if (this.showAlbum) {
-            subtitlePrimary = song.getAlbum();
+            row.line = song.getAlbum();
         } else if (this.contextArtist != null && !this.contextArtist.trim().isEmpty()) {
-            subtitlePrimary = CassetteTrackSubtitle.contextual(song.getArtist(), this.contextArtist);
+            row.line = CassetteTrackSubtitle.contextual(song.getArtist(), this.contextArtist);
         } else {
-            subtitlePrimary = song.getArtist();
+            row.line = song.getArtist();
         }
 
-        if (subtitlePrimary == null || subtitlePrimary.trim().isEmpty()) {
-            holder.item.searchResultSongSubtitleTextView.setVisibility(View.GONE);
-        } else {
-            holder.item.searchResultSongSubtitleTextView.setVisibility(View.VISIBLE);
-            holder.item.searchResultSongSubtitleTextView.setText(subtitlePrimary);
-        }
+        row.number = rankMode ? String.valueOf(position + 1)
+                : MusicUtil.getReadableTrackNumber(holder.itemView.getContext(), song.getTrack());
+        row.coverArtId = song.getCoverArtId();
+        row.durationSeconds = song.getDuration();
+        row.tint = tint;
+        // a record's page is one tight line a song (the iPhone's 52 rows); rows with a cover keep the kit's 76
+        row.compact = !showCoverArt;
+        row.playing = nowPlayingId != null && nowPlayingId.equals(song.getId());
+        row.moving = row.playing && nowPlayingIsPlaying;
+        row.playable = CassetteOnPhone.playable(song);
+        row.group = discLabel(holder, position);
 
-        holder.item.trackNumberTextView.setText(MusicUtil.getReadableTrackNumber(holder.itemView.getContext(), song.getTrack()));
-        if (tint != 0) holder.item.trackNumberTextView.setTextColor(tint);
+        CassetteTrackRow.bind(holder.item, row);
+    }
 
-        // cassette: a record page's rows are one tight line (iPhone 52pt rows);
-        // rows with art (lists, search) keep their height.
-        int pad = holder.itemView.getResources().getDimensionPixelSize(
-                showCoverArt ? R.dimen.track_row_pad : R.dimen.track_row_pad_compact);
-        holder.itemView.setPadding(holder.itemView.getPaddingLeft(), pad, holder.itemView.getPaddingRight(), pad);
-
-        // cassette: duration in the trailing slot; overflow is long-press.
-        if (!rankMode && song.getDuration() != null && song.getDuration() > 0) {
-            holder.item.searchResultSongDurationTextView.setVisibility(View.VISIBLE);
-            holder.item.searchResultSongDurationTextView.setText(
-                    MusicUtil.getReadableDurationString(song.getDuration(), false));
-        } else {
-            holder.item.searchResultSongDurationTextView.setVisibility(View.GONE);
-            holder.item.searchResultSongDurationTextView.setText("");
-        }
-
-        if (showCoverArt) CustomGlideRequest.Builder
-                .from(holder.itemView.getContext(), song.getCoverArtId(), CustomGlideRequest.ResourceType.Song)
-                .build()
-                .into(holder.item.songCoverImageView);
-
-        holder.item.trackNumberTextView.setVisibility(showCoverArt && !rankMode ? View.INVISIBLE : View.VISIBLE);
-        holder.item.songCoverImageView.setVisibility(showCoverArt ? View.VISIBLE : View.INVISIBLE);
-        if (rankMode) holder.item.trackNumberTextView.setText(String.valueOf(position + 1));
-        android.util.DisplayMetrics dm = holder.itemView.getResources().getDisplayMetrics();
-        ViewGroup.MarginLayoutParams coverMargins = (ViewGroup.MarginLayoutParams) holder.item.songCoverImageView.getLayoutParams();
-        int coverStart = Math.round((rankMode ? 20 + 26 + 8 : 16) * dm.density);
-        if (coverMargins.getMarginStart() != coverStart) {
-            coverMargins.setMarginStart(coverStart);
-            holder.item.songCoverImageView.setLayoutParams(coverMargins);
-        }
-
-        // cassette: the title is anchored to the end of the cover slot. On an
-        // album page the cover is hidden and only the track number leads, so
-        // collapse that slot to the number's width — otherwise the empty 48dp
-        // art column holds every title needlessly far to the right. Rows that
-        // show real art (search, lists) keep the full slot.
-        ViewGroup.LayoutParams leadParams = holder.item.songCoverImageView.getLayoutParams();
-        int leadWidth = rankMode ? Math.round(44 * dm.density) : holder.itemView.getResources().getDimensionPixelSize(
-                showCoverArt ? R.dimen.track_row_art : R.dimen.track_row_number);
-        if (leadParams.width != leadWidth || (rankMode && leadParams.height != leadWidth)) {
-            leadParams.width = leadWidth;
-            if (rankMode) leadParams.height = leadWidth;
-            holder.item.songCoverImageView.setLayoutParams(leadParams);
-        }
-
-        // cassette: mark the row that is actually sounding — accent title plus
-        // the animated bars standing in for the track number, so the list
-        // answers "where am I" without opening the player. The animation is
-        // explicitly stopped on every other row: a recycled ImageView keeps its
-        // AnimationDrawable running otherwise, and stray rows twitch.
-        bindNowPlaying(holder, song);
-
-        // cassette: a disc heading is only information when there is more than
-        // one disc. Upstream showed it above the first track of every album, so
-        // single-disc records read "Disc 1" for no reason, and records with no
-        // disc numbers at all got the divider with an empty label — two stray
-        // rules above the tracklist. The heading now appears only at a real
-        // disc change on a genuinely multi-disc album, and the else branch
-        // clears it: without one, recycled rows carried the divider down the
-        // list.
-        boolean discBreak = !showCoverArt && hasMultipleDiscs() && (
-                position == 0 ||
-                        (songs.get(position - 1) != null &&
-                                songs.get(position - 1).getDiscNumber() != null &&
-                                songs.get(position).getDiscNumber() != null &&
-                                songs.get(position - 1).getDiscNumber() < songs.get(position).getDiscNumber()
-                        )
-        );
-
-        if (discBreak) {
-            holder.item.differentDiskDividerSector.setVisibility(View.VISIBLE);
-
-            if (songs.get(position).getDiscNumber() != null && !Objects.requireNonNull(songs.get(position).getDiscNumber()).toString().isBlank()) {
-                holder.item.discTitleTextView.setText(holder.itemView.getContext().getString(R.string.disc_titleless, songs.get(position).getDiscNumber().toString()));
+    /**
+     * cassette: an album's disc label (GroupLabel), over the first song of each disc of a record that really spans
+     * discs ("DISC 2", or "DISC 2 · its title"); null on every other row, so a recycled row never carries one down.
+     */
+    private String discLabel(ViewHolder holder, int position) {
+        List<Integer> discs = new ArrayList<>();
+        for (Child s : songs) discs.add(s != null ? s.getDiscNumber() : null);
+        if (!CassetteRows.opensDisc(discs, position, !showCoverArt)) return null;
+        Integer disc = songs.get(position).getDiscNumber();
+        if (disc == null) return null;
+        String label = holder.itemView.getContext().getString(R.string.disc_titleless, disc.toString());
+        if (album != null && album.getDiscTitles() != null) {
+            Optional<DiscTitle> discTitle = album.getDiscTitles().stream().filter(title -> Objects.equals(title.getDisc(), disc)).findFirst();
+            if (discTitle.isPresent() && discTitle.get().getTitle() != null && !discTitle.get().getTitle().isEmpty()) {
+                label = holder.itemView.getContext().getString(R.string.disc_titlefull, disc.toString(), discTitle.get().getTitle());
             }
-
-            if (album != null && album.getDiscTitles() != null) {
-                Optional<DiscTitle> discTitle = album.getDiscTitles().stream().filter(title -> Objects.equals(title.getDisc(), songs.get(position).getDiscNumber())).findFirst();
-
-                if (discTitle.isPresent() && discTitle.get().getDisc() != null && discTitle.get().getTitle() != null && !discTitle.get().getTitle().isEmpty()) {
-                    holder.item.discTitleTextView.setText(holder.itemView.getContext().getString(R.string.disc_titlefull, discTitle.get().getDisc().toString() , discTitle.get().getTitle()));
-                }
-            }
-        } else {
-            holder.item.differentDiskDividerSector.setVisibility(View.GONE);
         }
-
-        // cassette: no star ratings. Founder directive - Cassette has no
-        // rating concept, so the five-star + heart indicator is always hidden
-        // (iOS removed it from rows and menus entirely).
-        holder.item.ratingIndicatorImageView.setVisibility(View.GONE);
+        return label;
     }
 
     @Override
@@ -282,54 +213,6 @@ public class SongHorizontalAdapter extends RecyclerView.Adapter<SongHorizontalAd
         notifyDataSetChanged();
     }
 
-    private void bindNowPlaying(ViewHolder holder, Child song) {
-        boolean isCurrent = nowPlayingId != null && nowPlayingId.equals(song.getId());
-        android.graphics.drawable.Drawable indicator = holder.item.nowPlayingIndicator.getDrawable();
-
-        if (isCurrent) {
-            holder.item.searchResultSongTitleTextView.setTextColor(
-                    androidx.core.content.ContextCompat.getColor(
-                            holder.itemView.getContext(), R.color.titleTextColor));
-            com.cappielloantonio.tempo.util.CoverTint playing = com.cappielloantonio.tempo.util.CoverTint.nowPlaying().getValue();
-            holder.item.nowPlayingIndicator.setColorFilter(tint != 0 ? tint
-                    : (playing != null ? playing : com.cappielloantonio.tempo.util.CoverTint.NEUTRAL).text(holder.itemView.getContext()));
-            if (!showCoverArt) {
-                holder.item.trackNumberTextView.setVisibility(View.INVISIBLE);
-                holder.item.nowPlayingIndicator.setVisibility(View.VISIBLE);
-            }
-            if (indicator instanceof android.graphics.drawable.AnimationDrawable) {
-                android.graphics.drawable.AnimationDrawable bars = (android.graphics.drawable.AnimationDrawable) indicator;
-                if (nowPlayingIsPlaying) bars.start(); else bars.stop();
-            }
-        } else {
-            holder.item.searchResultSongTitleTextView.setTextColor(
-                    androidx.core.content.ContextCompat.getColor(
-                            holder.itemView.getContext(), R.color.titleTextColor));
-            holder.item.nowPlayingIndicator.setVisibility(View.GONE);
-            if (indicator instanceof android.graphics.drawable.AnimationDrawable) {
-                ((android.graphics.drawable.AnimationDrawable) indicator).stop();
-            }
-        }
-    }
-
-    /**
-     * cassette: true only when the tracklist really spans more than one disc.
-     * Tracks with no disc number are treated as one disc, which is the common
-     * case for a rip that never carried DISCNUMBER at all.
-     */
-    private boolean hasMultipleDiscs() {
-        Integer seen = null;
-        for (Child song : songs) {
-            if (song == null || song.getDiscNumber() == null) continue;
-            if (seen == null) {
-                seen = song.getDiscNumber();
-            } else if (!seen.equals(song.getDiscNumber())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     @Override
     public int getItemViewType(int position) {
         return position;
@@ -350,16 +233,16 @@ public class SongHorizontalAdapter extends RecyclerView.Adapter<SongHorizontalAd
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        ItemHorizontalTrackBinding item;
+        ItemTrackRowBinding item;
 
-        ViewHolder(ItemHorizontalTrackBinding item) {
+        ViewHolder(ItemTrackRowBinding item) {
             super(item.getRoot());
 
             this.item = item;
 
-            itemView.setOnClickListener(v -> onClick());
-            // Overflow via long-press (web parity: duration owns the trailing slot).
-            itemView.setOnLongClickListener(v -> onLongClick());
+            // the row's body takes the tap and the long-press (the song's menu), so its ripple is the row's, never the disc label's
+            item.trackRowBody.setOnClickListener(v -> onClick());
+            item.trackRowBody.setOnLongClickListener(v -> onLongClick());
         }
 
         public void onClick() {

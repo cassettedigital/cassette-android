@@ -17,8 +17,8 @@
 
     <FrameLayout
         android:id="@+id/saved_cover_frame"
-        android:layout_width="@dimen/track_row_art"
-        android:layout_height="@dimen/track_row_art">
+        android:layout_width="@dimen/kit_track_row_art"
+        android:layout_height="@dimen/kit_track_row_art">
 
         <ImageView
             android:id="@+id/saved_cover"

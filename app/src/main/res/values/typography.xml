@@ -307,6 +307,56 @@
         <item name="android:textColor">@color/cs_ink2</item>
         <item name="android:gravity">center</item>
     </style>
+    <!-- cassette: the rows' two voices (round 7a, the rows): a row's name in the display face's semibold file at
+         the kit's rowTitle, its one line in the typewriter face at the kit's metadata (also the figures a row
+         ends on: a song's length, a record's size). Every row part wears these two and nothing else. -->
+    <style name="Cassette.Role.RowTitle" parent="">
+        <item name="fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:textSize">@dimen/kit_type_row_title</item>
+        <item name="android:letterSpacing">@dimen/kit_type_row_title_tracking</item>
+        <item name="android:textColor">@color/cs_ink</item>
+    </style>
+    <style name="Cassette.Role.Metadata" parent="">
+        <item name="fontFamily">@font/dm_mono_medium</item>
+        <item name="android:fontFamily">@font/dm_mono_medium</item>
+        <item name="android:textSize">@dimen/kit_type_metadata</item>
+        <item name="android:letterSpacing">@dimen/kit_type_metadata_tracking</item>
+        <item name="android:textColor">@color/cs_ink2</item>
+    </style>
+    <!-- cassette: the phones' section label (the kit's sectionLabel, their nearest to the website's groupLabel):
+         the display face's bold capitals at 13, tracked, in the secondary ink. -->
+    <style name="Cassette.Role.SectionLabel" parent="">
+        <item name="fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:textSize">@dimen/kit_type_section_label</item>
+        <item name="android:letterSpacing">@dimen/kit_type_section_label_tracking</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/cs_ink2</item>
+    </style>
+    <!-- cassette: the heading's group level, one drawing for two parts (round 7a): LetterHead, a Library list's
+         letter, and GroupLabel, an album's DISC 2. The section label at the row's side inset, with the heading's
+         own room over and under it. -->
+    <style name="Cassette.GroupLabel" parent="Cassette.Role.SectionLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/kit_track_row_side</item>
+        <item name="android:paddingEnd">@dimen/kit_track_row_side</item>
+        <item name="android:paddingTop">@dimen/kit_heading_top</item>
+        <item name="android:paddingBottom">@dimen/kit_heading_bottom</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <!-- cassette: a genre tile's name, at the kit's tileLabel (display bold, 20) in capitals. Cassette.Role.TileLabel
+         above still types 18sp semibold for the record tiles and sheet rows (round 7d moves it); the genre tile
+         reads the kit's role directly. -->
+    <style name="Cassette.GenreTile.Name" parent="">
+        <item name="fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:textSize">@dimen/kit_type_tile_label</item>
+        <item name="android:letterSpacing">@dimen/kit_type_tile_label_tracking</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
     <!-- cassette: a record's name in the bar once its header has scrolled away -->
     <style name="Cassette.Text.BarTitle" parent="CassetteDisplay">
         <item name="android:textSize">18sp</item>

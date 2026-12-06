@@ -11,8 +11,8 @@ import androidx.media3.session.MediaBrowser;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
-import com.cappielloantonio.tempo.databinding.ItemPlayerQueueSongBinding;
-import com.cappielloantonio.tempo.glide.CustomGlideRequest;
+import com.cappielloantonio.tempo.databinding.ItemTrackRowBinding;
+import com.cappielloantonio.tempo.ui.view.CassetteTrackRow;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.interfaces.MediaIndexCallback;
 import com.cappielloantonio.tempo.service.MediaManager;
@@ -40,33 +40,33 @@ public class PlayerSongQueueAdapter extends RecyclerView.Adapter<PlayerSongQueue
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemPlayerQueueSongBinding view = ItemPlayerQueueSongBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        ItemTrackRowBinding view = ItemTrackRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         return new ViewHolder(view);
     }
 
+    /**
+     * cassette: Up Next's rows are the one song row part (round 7a): the cover, the title, the artist alone (no
+     * length and quality clutter on the screen with the least room), the length, and Android's drag mark, since the
+     * queue reorders by a long-press and drops a song by a swipe.
+     */
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Child song = songs.get(position);
-
-        holder.item.queueSongTitleTextView.setText(song.getTitle());
-
-        // cassette: just the artist. The queue row used to read
-        // "Artist · 3:41 · FLAC 1411" — the same duration/quality clutter the
-        // album rows already dropped, on the screen with the least room for it.
-        holder.item.queueSongSubtitleTextView.setText(song.getArtist());
-
-        CustomGlideRequest.Builder
-                .from(holder.itemView.getContext(), song.getCoverArtId(), CustomGlideRequest.ResourceType.Song)
-                .build()
-                .into(holder.item.queueSongCoverImageView);
+        CassetteTrackRow.Row row = new CassetteTrackRow.Row();
+        row.title = song.getTitle();
+        row.line = song.getArtist();
+        row.coverArtId = song.getCoverArtId();
+        row.durationSeconds = song.getDuration();
+        row.reorders = true;
+        CassetteTrackRow.bind(holder.item, row);
 
         MediaManager.getCurrentIndex(mediaBrowserListenableFuture, new MediaIndexCallback() {
             @Override
             public void onRecovery(int index) {
                 // cassette: one list in play order with no history above it (iPhone
                 // 518ef8b4). Played rows fold away (kept in the list so indexes stay
-                // the player's); the song playing keeps ink, its bars take the
-                // record's colour.
+                // the player's); the song playing shows the waveform in its length's place,
+                // in the record's colour.
                 boolean played = position < index;
                 ViewGroup.LayoutParams lp = holder.itemView.getLayoutParams();
                 int height = played ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -76,26 +76,12 @@ public class PlayerSongQueueAdapter extends RecyclerView.Adapter<PlayerSongQueue
                 }
                 holder.itemView.setVisibility(played ? View.GONE : View.VISIBLE);
 
-                boolean isCurrent = position == index;
-                holder.item.queueSongTitleTextView.setAlpha(1f);
-                holder.item.queueSongSubtitleTextView.setAlpha(1f);
-                holder.item.queueSongTitleTextView.setTextColor(androidx.core.content.ContextCompat.getColor(
-                        holder.itemView.getContext(), R.color.titleTextColor));
-
-                holder.item.queueNowPlayingIndicator.setVisibility(isCurrent ? View.VISIBLE : View.GONE);
-                com.cappielloantonio.tempo.util.CoverTint tint = com.cappielloantonio.tempo.util.CoverTint.nowPlaying().getValue();
-                holder.item.queueNowPlayingIndicator.setColorFilter(
-                        (tint != null ? tint : com.cappielloantonio.tempo.util.CoverTint.NEUTRAL).text(holder.itemView.getContext()));
-                android.graphics.drawable.Drawable bars = holder.item.queueNowPlayingIndicator.getDrawable();
-                if (bars instanceof android.graphics.drawable.AnimationDrawable) {
-                    if (isCurrent) ((android.graphics.drawable.AnimationDrawable) bars).start();
-                    else ((android.graphics.drawable.AnimationDrawable) bars).stop();
-                }
+                row.playing = position == index;
+                // the bars run on the song playing, as they did (the queue is redrawn on each song, not on a pause)
+                row.moving = row.playing;
+                CassetteTrackRow.bind(holder.item, row);
             }
         });
-
-        // cassette: no star ratings (founder directive) - always hidden.
-        holder.item.ratingIndicatorImageView.setVisibility(View.GONE);
     }
 
     public List<Child> getItems() {
@@ -129,14 +115,14 @@ public class PlayerSongQueueAdapter extends RecyclerView.Adapter<PlayerSongQueue
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        ItemPlayerQueueSongBinding item;
+        ItemTrackRowBinding item;
 
-        ViewHolder(ItemPlayerQueueSongBinding item) {
+        ViewHolder(ItemTrackRowBinding item) {
             super(item.getRoot());
 
             this.item = item;
 
-            itemView.setOnClickListener(v -> onClick());
+            item.trackRowBody.setOnClickListener(v -> onClick());
         }
 
         public void onClick() {
