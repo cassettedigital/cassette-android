@@ -93,6 +93,9 @@ public class CassetteGenreTileAdapter extends RecyclerView.Adapter<CassetteGenre
             super(bind.getRoot());
             this.bind = bind;
             fill.setCornerRadius(bind.getRoot().getResources().getDimension(R.dimen.kit_radius_genre_tile));
+            // the kit tile's ring (round 7a): a hairline of ink at the kit's tile-ring strength, as every picture wears
+            fill.setStroke(Math.max(1, Math.round(bind.getRoot().getResources().getDisplayMetrics().density)),
+                    androidx.core.content.ContextCompat.getColorStateList(bind.getRoot().getContext(), R.color.cs_tile_ring));
             bind.getRoot().setBackground(fill);
         }
 

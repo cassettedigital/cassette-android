@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- cassette: one genre tile (iPhone GenreTileView, the soft tiles of 11-02):
-     104dp tall, filled with one record's hue at the shared pale tone, that
-     record tipped 14 degrees into the top-right corner, the genre's name in
-     caps and the bare album count at the bottom left. The whole tile opens
-     the genre. Used by Library > Genres and Search's GENRES grid. -->
+<!-- cassette: GenreTile (round 7a, the rows; iPhone GenreTileCell, the soft tiles of 11-02): one part for Library >
+     Genres and Search's GENRES grid. Filled with one record's hue at the shared pale tone on the kit's genre-tile
+     corner, ringed like every kit tile (CassetteGenreTileAdapter), that record tipped 14 degrees into the top-right
+     corner, the genre's name in the kit's tileLabel and the bare album count at the bottom left. The whole tile
+     opens the genre. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/genre_tile"
     android:layout_width="match_parent"
-    android:layout_height="104dp"
+    android:layout_height="@dimen/genre_tile_height"
     android:clipToOutline="true"
     android:foreground="?attr/selectableItemBackground">
 
@@ -25,10 +25,10 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/genre_tile_cover"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginEnd="-8dp"
+        android:layout_width="@dimen/genre_tile_record"
+        android:layout_height="@dimen/genre_tile_record"
+        android:layout_marginTop="@dimen/kit_space_sm"
+        android:translationX="@dimen/kit_space_sm"
         android:importantForAccessibility="no"
         android:rotation="14"
         android:scaleType="centerCrop"
@@ -42,17 +42,13 @@
         android:id="@+id/genre_tile_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginBottom="4dp"
+        style="@style/Cassette.GenreTile.Name"
+        android:layout_marginStart="@dimen/kit_space_md"
+        android:layout_marginBottom="@dimen/kit_space_xs"
         android:breakStrategy="simple"
-        android:elevation="10dp"
         android:ellipsize="end"
         android:hyphenationFrequency="none"
-        android:fontFamily="@font/barlow_condensed"
         android:maxLines="2"
-        android:textAllCaps="true"
-        android:textFontWeight="800"
-        android:textSize="20sp"
         app:layout_constraintBottom_toTopOf="@id/genre_tile_count"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintWidth_percent="0.7"
@@ -63,9 +59,8 @@
         style="@style/CassetteMono"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginBottom="12dp"
-        android:elevation="10dp"
+        android:layout_marginStart="@dimen/kit_space_md"
+        android:layout_marginBottom="@dimen/kit_space_md"
         android:textSize="@dimen/kit_type_caption"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
