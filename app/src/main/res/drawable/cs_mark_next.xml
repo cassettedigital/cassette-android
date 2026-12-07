@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette round 7b: the kit's next (Glyph.tsx Transported, the desk's PlayerTransport): two filled triangles,
+     its path from the 24 grid in a square cut to the mark's own bounds, so the mark fills the box its key gives
+     it. In the ink the player's glyphs drew in; a tinted key tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="20.03"
+    android:viewportHeight="20.03">
+    <group
+        android:translateX="-1.5"
+        android:translateY="-1.985">
+        <path
+            android:fillColor="@color/titleTextColor"
+            android:pathData="M1.5,7.2c0,-0.9 1,-1.4 1.7,-0.9l7.3,4.8c0.7,0.4 0.7,1.4 0,1.8l-7.3,4.8c-0.7,0.5 -1.7,0 -1.7,-0.9zM12,7.2c0,-0.9 1,-1.4 1.7,-0.9L21,11.1c0.7,0.4 0.7,1.4 0,1.8l-7.3,4.8c-0.7,0.5 -1.7,0 -1.7,-0.9z" />
+    </group>
+</vector>

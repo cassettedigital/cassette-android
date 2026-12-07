@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette round 7b: the play glyph (cs_play_glyph's drawing),
+     its path from the 24 grid in a square cut to the mark's own bounds, so the mark fills the box its key gives
+     it. In the ink the player's glyphs drew in; a tinted key tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="16.16"
+    android:viewportHeight="16.16">
+    <group
+        android:translateX="-5.565"
+        android:translateY="-3.62">
+        <path
+            android:fillColor="@color/titleTextColor"
+            android:pathData="M7.2,4.6C7.2,3.8 8.06,3.32 8.74,3.74L19.62,10.74C20.24,11.14 20.24,12.06 19.62,12.46L8.74,19.46C8.06,19.88 7.2,19.4 7.2,18.6Z" />
+    </group>
+</vector>

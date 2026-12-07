@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- cassette: the cream disc carries our own play and pause marks; Media3's are
-     circled, which drew a dark disc inside the cream one. -->
+     circled, which drew a dark disc inside the cream one. Round 7b: Previous and Next are the kit's own transport
+     marks (filling the side key's 28) and the seek keys our circular arrows (filling the skip key's 17); Media3 draws
+     its own defaults over a layout's pictures unless it is given these. -->
 <androidx.media3.ui.PlayerControlView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/now_playing_media_controller_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     app:controller_layout_id="@layout/inner_fragment_player_controller_layout"
+    app:fastforward_icon="@drawable/cs_mark_seek_on"
+    app:next_icon="@drawable/cs_mark_next"
     app:pause_icon="@drawable/cs_pause_or_stop_glyph"
     app:play_icon="@drawable/cs_play_glyph"
+    app:previous_icon="@drawable/cs_mark_previous"
+    app:rewind_icon="@drawable/cs_mark_seek_back"
     app:repeat_toggle_modes="all|one"
     app:show_shuffle_button="true"
     app:show_rewind_button="false"

@@ -256,6 +256,28 @@ class CassetteNowPlayingTest {
         assertEquals(20f, CassetteKitTokens.Component.TrackRow.gutter)
     }
 
+    /**
+     * Previous and Next draw the kit's own transport marks and the seek keys their circular arrows, each cut to its own
+     * bounds so it fills its key's glyph box; Media3 is given them, so it never swaps its small defaults back.
+     */
+    @Test
+    fun theTransportMarksFillTheirKeys() {
+        val controller = File(res, "layout/inner_fragment_player_controller.xml").readText()
+        for ((attr, mark) in listOf("previous_icon" to "cs_mark_previous", "next_icon" to "cs_mark_next",
+            "rewind_icon" to "cs_mark_seek_back", "fastforward_icon" to "cs_mark_seek_on")) {
+            assertTrue(attr, "app:$attr=\"@drawable/$mark\"" in controller)
+        }
+        // the kit's next, as Glyph.tsx draws it for the desk's PlayerTransport
+        assertTrue(File(res, "drawable/cs_mark_next.xml").readText().contains("M1.5,7.2c0,-0.9 1,-1.4 1.7,-0.9l7.3,4.8"))
+        // each mark's square is its own widest side, not the 24 grid: it fills the box it is drawn in
+        val side = mapOf("cs_mark_next" to 20.03f, "cs_mark_previous" to 20.03f, "cs_mark_seek_back" to 20f,
+            "cs_mark_seek_on" to 20f, "cs_mark_play" to 16.16f, "cs_mark_pause" to 15f, "cs_mark_stop" to 13f)
+        for ((mark, s) in side) {
+            val v = Regex("""android:viewportWidth="([0-9.]+)"""").find(File(res, "drawable/$mark.xml").readText())!!
+            assertEquals(mark, s, v.groupValues[1].toFloat(), 0.01f)
+        }
+    }
+
     /** The chip reads the kit's chip step and the section label, and Search's chips are it. */
     @Test
     fun theChipReadsTheKit() {

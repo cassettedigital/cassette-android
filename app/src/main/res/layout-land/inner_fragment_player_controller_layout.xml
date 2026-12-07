@@ -330,7 +330,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/cassette_back_15"
-                android:src="@drawable/ic_replay"
+                android:src="@drawable/cs_mark_seek_back"
                 app:transportKeyJob="skip" />
 
             <com.cappielloantonio.tempo.ui.view.CassetteTransportKey
@@ -338,7 +338,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/cassette_previous"
-                android:src="@drawable/ic_skip_previous" />
+                android:src="@drawable/cs_mark_previous" />
         </FrameLayout>
 
         <!-- the one play key at the player's job (78), which Media3 drives as exo_play_pause -->
@@ -359,14 +359,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/cassette_next"
-                android:src="@drawable/ic_skip_next" />
+                android:src="@drawable/cs_mark_next" />
 
             <com.cappielloantonio.tempo.ui.view.CassetteTransportKey
                 android:id="@+id/exo_ffwd"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/cassette_forward_15"
-                android:src="@drawable/ic_forward"
+                android:src="@drawable/cs_mark_seek_on"
                 app:transportKeyJob="skip" />
 
             <!-- cassette: on a station, Go to album right of Stop. Round Save: the station's own Save left this
