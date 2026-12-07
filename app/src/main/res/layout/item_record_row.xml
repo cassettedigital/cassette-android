@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- cassette: RecordRow (round 7a, the rows): a record as one row on the song row's sizes (the kit's TrackRow): its
-     cover, its name, one line (the artist and its songs), and a figure at the end (what it weighs on this phone).
-     This phone's BIGGEST list draws it; the iPhone's twin is RecordRow. Tap opens the record; long-press offers
-     to take it off this phone. -->
+     cover, its name, one line (the artist), and on This phone's BIGGEST list a figure at the end (what it weighs
+     here). This phone and a list of records (the album list page) draw it; the iPhone's twin is RecordRow. Tap opens
+     the record; long-press holds its menu. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -49,7 +49,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:singleLine="true"
-            tools:text="Green Day · 14 songs" />
+            tools:text="Green Day" />
     </LinearLayout>
 
     <TextView

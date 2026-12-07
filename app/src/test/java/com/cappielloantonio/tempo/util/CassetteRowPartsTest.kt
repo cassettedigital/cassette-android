@@ -69,7 +69,6 @@ class CassetteRowPartsTest {
         }
         val song = layout("item_track_row")
         assertTrue("android:layout_width=\"@dimen/kit_track_row_number\"" in song)
-        assertTrue("android:layout_width=\"@dimen/kit_waveform_box\"" in song)
         assertTrue("@layout/item_group_label" in song)
         // an artist is always a circle, never a letter (D46); a record's or a playlist's cover takes the kit's row corner
         assertTrue("ShapeAppearance.Material3.Corner.Full" in layout("item_artist_row"))
@@ -77,6 +76,33 @@ class CassetteRowPartsTest {
             assertTrue(part, "@style/CassetteArtworkRow" in layout(part))
         }
         assertTrue("MaterialCheckBox" in layout("item_playlist_row"))
+    }
+
+    /**
+     * The playing song's waveform goes where the website's TrackRow puts it: in the number's box on a row with a number,
+     * else over the cover on the sunken paper's scrim (55%). Both at the kit's Waveform box; nothing takes the length's
+     * place, which ends the row on its own.
+     */
+    @Test
+    fun theWaveformTakesTheNumbersPlaceOrSitsOverTheCover() {
+        val song = layout("item_track_row")
+        fun block(id: String): String {
+            val open = Regex("""<FrameLayout\s+android:id="@\+id/$id"(.*?)</FrameLayout>""", RegexOption.DOT_MATCHES_ALL)
+            return open.find(song)?.groupValues?.get(1) ?: error("no $id")
+        }
+        val number = block("track_row_number_box")
+        assertTrue("@+id/track_row_number\"" in number && "@+id/track_row_number_playing\"" in number)
+        val art = block("track_row_art_box")
+        assertTrue("@+id/track_row_art\"" in art && "@+id/track_row_art_scrim\"" in art && "@+id/track_row_art_playing\"" in art)
+        for (wave in listOf(number, art)) {
+            assertTrue(Regex("""android:layout_width="@dimen/kit_waveform_box"\s+android:layout_height="@dimen/kit_waveform_box"""").containsMatchIn(wave))
+        }
+        // the length is the row's last word, with no waveform beside it
+        val tail = song.substringAfter("@+id/track_row_words")
+        assertFalse("cs_now_playing_bars" in tail)
+        val scrim = File(res, "color/cs_row_art_scrim.xml").readText()
+        assertTrue("@color/kit_surface_sunken" in scrim && "android:alpha=\"0.55\"" in scrim)
+        assertTrue("@dimen/kit_radius_artwork_row" in File(res, "drawable/cs_row_art_scrim.xml").readText())
     }
 
     /** No part types a size: everything reads the kit (a 1dp ring and a layout weight's 0dp aside). */
@@ -108,6 +134,11 @@ class CassetteRowPartsTest {
         assertEquals("@dimen/kit_type_tile_label", tile["android:textSize"])
         assertEquals("@font/barlow_condensed_bold", tile["android:fontFamily"])
         assertEquals(CassetteKitTokens.Roles.tileLabel.size, dimen("kit_type_tile_label"))
+        // the kit's tileLabel has no capitals: a genre's name keeps its own case, as on the website and the iPhone
+        assertFalse(CassetteKitTokens.Roles.tileLabel.upper)
+        assertFalse("android:textAllCaps" in tile)
+        // the name stops short of the tilted record, never running under it
+        assertTrue("app:layout_constraintEnd_toStartOf=\"@id/genre_tile_cover\"" in layout("item_genre_tile"))
     }
 
     /** LetterHead and GroupLabel are one drawing: the heading's group level at the row's side, the heading's room. */
@@ -134,6 +165,7 @@ class CassetteRowPartsTest {
         val old = listOf(
             "item_horizontal_track", "item_player_queue_song", "item_library_artist_row", "item_horizontal_playlist",
             "item_horizontal_playlist_dialog", "item_horizontal_playlist_dialog_track", "item_phone_album", "item_library_letter",
+            "item_horizontal_album",
         )
         val sources = (File(res, "layout").listFiles()!!.toList() + java.walkTopDown().filter { it.isFile }.toList())
             .filter { it.extension in setOf("xml", "java", "kt") }
@@ -148,18 +180,31 @@ class CassetteRowPartsTest {
         }
     }
 
+    /** A record row's one line is the artist alone (the spec, the iPhone's BIGGEST rows), never "· n songs". */
+    @Test
+    fun aRecordRowsLineIsTheArtist() {
+        val phone = File(java, "ui/fragment/ThisPhoneFragment.java").readText()
+        assertTrue("recordRowLine.setText(artist ? a.artist : \"\")" in phone)
+        assertFalse("cassette_song_count" in phone.substringAfter("class AlbumsAdapter").substringBefore("class KeptOffAdapter"))
+        val list = File(java, "ui/adapter/AlbumHorizontalAdapter.java").readText()
+        assertTrue("ItemRecordRowBinding" in list && "recordRowFigure.setVisibility(android.view.View.GONE)" in list)
+    }
+
     @Test
     fun whatLeadsAndEndsASongRow() {
         assertEquals(CassetteRows.Lead.ART, CassetteRows.lead(showArt = true, ranked = false))
         assertEquals(CassetteRows.Lead.NUMBER, CassetteRows.lead(showArt = false, ranked = false))
         assertEquals(CassetteRows.Lead.RANK, CassetteRows.lead(showArt = true, ranked = true))
-        // the waveform takes the length's place on the song playing, ranked or not
-        assertEquals(CassetteRows.End.WAVEFORM, CassetteRows.end(playing = true, durationSeconds = 241, ranked = false))
-        assertEquals(CassetteRows.End.WAVEFORM, CassetteRows.end(playing = true, durationSeconds = 241, ranked = true))
-        assertEquals(CassetteRows.End.LENGTH, CassetteRows.end(playing = false, durationSeconds = 241, ranked = false))
-        assertEquals(CassetteRows.End.NONE, CassetteRows.end(playing = false, durationSeconds = 241, ranked = true))
-        assertEquals(CassetteRows.End.NONE, CassetteRows.end(playing = false, durationSeconds = 0, ranked = false))
-        assertEquals(CassetteRows.End.NONE, CassetteRows.end(playing = false, durationSeconds = null, ranked = false))
+        // the length stays where it is while the song plays; MOST PLAYED shows none
+        assertEquals(CassetteRows.End.LENGTH, CassetteRows.end(durationSeconds = 241, ranked = false))
+        assertEquals(CassetteRows.End.NONE, CassetteRows.end(durationSeconds = 241, ranked = true))
+        assertEquals(CassetteRows.End.NONE, CassetteRows.end(durationSeconds = 0, ranked = false))
+        assertEquals(CassetteRows.End.NONE, CassetteRows.end(durationSeconds = null, ranked = false))
+        // the waveform: the number's place on a row with a number (a tracklist, a rank), over the cover otherwise
+        assertEquals(CassetteRows.Wave.NUMBER, CassetteRows.wave(CassetteRows.Lead.NUMBER, playing = true))
+        assertEquals(CassetteRows.Wave.NUMBER, CassetteRows.wave(CassetteRows.Lead.RANK, playing = true))
+        assertEquals(CassetteRows.Wave.ART, CassetteRows.wave(CassetteRows.Lead.ART, playing = true))
+        for (lead in CassetteRows.Lead.values()) assertEquals(CassetteRows.Wave.NONE, CassetteRows.wave(lead, playing = false))
     }
 
     @Test

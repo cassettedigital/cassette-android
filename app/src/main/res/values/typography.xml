@@ -347,15 +347,14 @@
         <item name="android:ellipsize">end</item>
         <item name="android:singleLine">true</item>
     </style>
-    <!-- cassette: a genre tile's name, at the kit's tileLabel (display bold, 20) in capitals. Cassette.Role.TileLabel
-         above still types 18sp semibold for the record tiles and sheet rows (round 7d moves it); the genre tile
-         reads the kit's role directly. -->
+    <!-- cassette: a genre tile's name, at the kit's tileLabel (display bold, 20) in the genre's own case, as the website
+         and the iPhone draw it (the role has no capitals). Cassette.Role.TileLabel above still types 18sp semibold for
+         the record tiles and sheet rows (round 7d moves it); the genre tile reads the kit's role directly. -->
     <style name="Cassette.GenreTile.Name" parent="">
         <item name="fontFamily">@font/barlow_condensed_bold</item>
         <item name="android:fontFamily">@font/barlow_condensed_bold</item>
         <item name="android:textSize">@dimen/kit_type_tile_label</item>
         <item name="android:letterSpacing">@dimen/kit_type_tile_label_tracking</item>
-        <item name="android:textAllCaps">true</item>
     </style>
     <!-- cassette: a record's name in the bar once its header has scrolled away -->
     <style name="Cassette.Text.BarTitle" parent="CassetteDisplay">

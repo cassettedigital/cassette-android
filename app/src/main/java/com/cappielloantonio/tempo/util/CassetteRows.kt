@@ -9,8 +9,11 @@ object CassetteRows {
     /** What leads a song row: its cover, its track number (a record's own tracklist), or a rank and a cover (MOST PLAYED). */
     enum class Lead { ART, NUMBER, RANK }
 
-    /** What ends a song row: its length, the waveform while it's the song playing, or nothing (no length known). */
-    enum class End { LENGTH, WAVEFORM, NONE }
+    /** What ends a song row: its length, or nothing (no length known, or a ranked row, MOST PLAYED). */
+    enum class End { LENGTH, NONE }
+
+    /** Where the playing song's waveform goes, as the website's TrackRow draws it: nowhere, the number's place, or over the cover. */
+    enum class Wave { NONE, NUMBER, ART }
 
     @JvmStatic
     fun lead(showArt: Boolean, ranked: Boolean): Lead = when {
@@ -19,13 +22,23 @@ object CassetteRows {
         else -> Lead.NUMBER
     }
 
-    /** The waveform takes the length's place on the song playing; a ranked row (MOST PLAYED) shows no length. */
+    /** The length stays where it is while the song plays; a ranked row (MOST PLAYED) shows none. */
     @JvmStatic
-    fun end(playing: Boolean, durationSeconds: Int?, ranked: Boolean): End = when {
-        playing -> End.WAVEFORM
+    fun end(durationSeconds: Int?, ranked: Boolean): End = when {
         ranked -> End.NONE
         durationSeconds != null && durationSeconds > 0 -> End.LENGTH
         else -> End.NONE
+    }
+
+    /**
+     * The song playing shows the waveform in the number's place when its row has a number (a record's own tracklist,
+     * MOST PLAYED's rank), the number hidden; a row led by its cover shows it centred over the cover, on a scrim.
+     */
+    @JvmStatic
+    fun wave(lead: Lead, playing: Boolean): Wave = when {
+        !playing -> Wave.NONE
+        lead == Lead.ART -> Wave.ART
+        else -> Wave.NUMBER
     }
 
     /**

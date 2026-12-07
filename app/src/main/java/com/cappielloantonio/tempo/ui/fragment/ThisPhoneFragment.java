@@ -331,10 +331,12 @@ public class ThisPhoneFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull Holder h, int position) {
             PhoneAlbum a = items.get(position);
-            // the RecordRow part (round 7a): the cover, the name, "artist · n songs", and what it weighs here
+            // the RecordRow part (round 7a): the cover, the name, the artist alone (as the iPhone's BIGGEST rows), and
+            // what it weighs here
             h.bind.recordRowName.setText(a.name);
-            String songs = getResources().getQuantityString(R.plurals.cassette_song_count, a.songs, a.songs);
-            h.bind.recordRowLine.setText(a.artist == null || a.artist.isEmpty() ? songs : a.artist + " · " + songs);
+            boolean artist = a.artist != null && !a.artist.isEmpty();
+            h.bind.recordRowLine.setVisibility(artist ? View.VISIBLE : View.GONE);
+            h.bind.recordRowLine.setText(artist ? a.artist : "");
             h.bind.recordRowFigure.setText(Formatter.formatShortFileSize(h.itemView.getContext(), a.bytes));
             CustomGlideRequest.Builder.from(h.itemView.getContext(), a.cover, CustomGlideRequest.ResourceType.Album)
                     .build().into(h.bind.recordRowCover);

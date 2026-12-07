@@ -6,8 +6,10 @@
      The kit's sizes, kept to what the iPhone's cell used them for: the row is `height` tall with `side` at each
      end; a cover is `art` square, `lead` in from the side (the old cell's lead slot) with `artGap` after it; a
      record's own tracklist puts the track number in a `number` box at the side instead, the title `lead` past it.
-     The length ends the row; the song playing shows the waveform in the length's place. No ⋮ (D20): a row's menu
-     is its long-press. A disc's label (GroupLabel) sits over the disc's first song. -->
+     The length ends the row. The song playing shows the kit's waveform as the website's TrackRow does: in the
+     number's place when the row has a number (a tracklist, MOST PLAYED's rank), else centred over the cover on a
+     scrim of the sunken paper (the website also blurs behind it; Android doesn't). No ⋮ (D20): a row's menu is its
+     long-press. A disc's label (GroupLabel) sits over the disc's first song. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -32,29 +34,72 @@
         android:paddingStart="@dimen/kit_track_row_side"
         android:paddingEnd="@dimen/kit_track_row_side">
 
-        <TextView
-            android:id="@+id/track_row_number"
-            style="@style/Cassette.Role.Metadata"
+        <!-- the number (or the rank), and the waveform in its place while the song plays; the waveform is wider than
+             the number's box and stands out from its end, as on the website -->
+        <FrameLayout
+            android:id="@+id/track_row_number_box"
             android:layout_width="@dimen/kit_track_row_number"
             android:layout_height="wrap_content"
-            android:gravity="end"
-            android:importantForAccessibility="no"
-            android:maxLines="1"
-            android:textColor="@color/cs_ink3"
+            android:clipChildren="false"
             android:visibility="gone"
-            tools:text="12"
-            tools:visibility="visible" />
+            tools:visibility="visible">
 
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/track_row_art"
-            android:layout_width="@dimen/kit_track_row_art"
-            android:layout_height="@dimen/kit_track_row_art"
-            android:layout_marginStart="@dimen/kit_track_row_lead"
-            android:importantForAccessibility="no"
-            android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/CassetteArtworkRow"
-            app:strokeColor="@color/cs_tile_ring"
-            app:strokeWidth="1dp" />
+            <TextView
+                android:id="@+id/track_row_number"
+                style="@style/Cassette.Role.Metadata"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:gravity="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textColor="@color/cs_ink3"
+                tools:text="12" />
+
+            <ImageView
+                android:id="@+id/track_row_number_playing"
+                android:layout_width="@dimen/kit_waveform_box"
+                android:layout_height="@dimen/kit_waveform_box"
+                android:layout_gravity="center_vertical|end"
+                android:contentDescription="@string/now_playing_indicator_description"
+                android:src="@drawable/cs_now_playing_bars"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- the cover, and over it, while the song plays, the waveform on the sunken paper's scrim -->
+        <FrameLayout
+            android:id="@+id/track_row_art_box"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/kit_track_row_lead">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/track_row_art"
+                android:layout_width="@dimen/kit_track_row_art"
+                android:layout_height="@dimen/kit_track_row_art"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/CassetteArtworkRow"
+                app:strokeColor="@color/cs_tile_ring"
+                app:strokeWidth="1dp" />
+
+            <!-- the cover's own size (a plain view asked to match a box that wraps it would take the whole row) -->
+            <View
+                android:id="@+id/track_row_art_scrim"
+                android:layout_width="@dimen/kit_track_row_art"
+                android:layout_height="@dimen/kit_track_row_art"
+                android:background="@drawable/cs_row_art_scrim"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/track_row_art_playing"
+                android:layout_width="@dimen/kit_waveform_box"
+                android:layout_height="@dimen/kit_waveform_box"
+                android:layout_gravity="center"
+                android:contentDescription="@string/now_playing_indicator_description"
+                android:src="@drawable/cs_now_playing_bars"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/track_row_words"
@@ -83,30 +128,14 @@
                 tools:text="The Smashing Pumpkins" />
         </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/track_row_end"
+        <TextView
+            android:id="@+id/track_row_length"
+            style="@style/Cassette.Role.Metadata"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/kit_track_row_art_gap">
-
-            <TextView
-                android:id="@+id/track_row_length"
-                style="@style/Cassette.Role.Metadata"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical|end"
-                android:maxLines="1"
-                tools:text="4:14" />
-
-            <ImageView
-                android:id="@+id/track_row_playing"
-                android:layout_width="@dimen/kit_waveform_box"
-                android:layout_height="@dimen/kit_waveform_box"
-                android:layout_gravity="center_vertical|end"
-                android:contentDescription="@string/now_playing_indicator_description"
-                android:src="@drawable/cs_now_playing_bars"
-                android:visibility="gone" />
-        </FrameLayout>
+            android:layout_marginStart="@dimen/kit_track_row_art_gap"
+            android:maxLines="1"
+            tools:text="4:14" />
 
         <!-- a list that reorders (Up Next, the playlist editor): Android's own drag mark; the drag is the row's long-press -->
         <ImageView

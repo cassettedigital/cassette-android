@@ -9,7 +9,7 @@ import android.widget.Filterable;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.cappielloantonio.tempo.databinding.ItemHorizontalAlbumBinding;
+import com.cappielloantonio.tempo.databinding.ItemRecordRowBinding;
 import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3;
@@ -72,7 +72,7 @@ public class AlbumHorizontalAdapter extends RecyclerView.Adapter<AlbumHorizontal
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemHorizontalAlbumBinding view = ItemHorizontalAlbumBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        ItemRecordRowBinding view = ItemRecordRowBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
         return new ViewHolder(view);
     }
 
@@ -80,13 +80,17 @@ public class AlbumHorizontalAdapter extends RecyclerView.Adapter<AlbumHorizontal
     public void onBindViewHolder(ViewHolder holder, int position) {
         AlbumID3 album = albums.get(position);
 
-        holder.item.albumTitleTextView.setText(album.getName());
-        holder.item.albumArtistTextView.setText(album.getArtist());
+        // cassette: the RecordRow part (round 7a): the cover, the name, the artist, no figure at the end
+        holder.item.recordRowName.setText(album.getName());
+        boolean artist = album.getArtist() != null && !album.getArtist().isEmpty();
+        holder.item.recordRowLine.setVisibility(artist ? android.view.View.VISIBLE : android.view.View.GONE);
+        holder.item.recordRowLine.setText(artist ? album.getArtist() : "");
+        holder.item.recordRowFigure.setVisibility(android.view.View.GONE);
 
         CustomGlideRequest.Builder
                 .from(holder.itemView.getContext(), album.getCoverArtId(), CustomGlideRequest.ResourceType.Album)
                 .build()
-                .into(holder.item.albumCoverImageView);
+                .into(holder.item.recordRowCover);
     }
 
     @Override
@@ -110,17 +114,16 @@ public class AlbumHorizontalAdapter extends RecyclerView.Adapter<AlbumHorizontal
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        ItemHorizontalAlbumBinding item;
+        ItemRecordRowBinding item;
 
-        ViewHolder(ItemHorizontalAlbumBinding item) {
+        ViewHolder(ItemRecordRowBinding item) {
             super(item.getRoot());
 
             this.item = item;
 
             itemView.setOnClickListener(v -> onClick());
+            // no three-dot key (D20): the record's menu is its long-press
             itemView.setOnLongClickListener(v -> onLongClick());
-
-            item.albumMoreButton.setOnClickListener(v -> onLongClick());
         }
 
         private void onClick() {

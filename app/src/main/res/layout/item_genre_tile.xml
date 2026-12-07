@@ -2,7 +2,8 @@
 <!-- cassette: GenreTile (round 7a, the rows; iPhone GenreTileCell, the soft tiles of 11-02): one part for Library >
      Genres and Search's GENRES grid. Filled with one record's hue at the shared pale tone on the kit's genre-tile
      corner, ringed like every kit tile (CassetteGenreTileAdapter), that record tipped 14 degrees into the top-right
-     corner, the genre's name in the kit's tileLabel and the bare album count at the bottom left. The whole tile
+     corner, the genre's name in the kit's tileLabel, stopping short of the record so it never runs under it, and the
+     bare album count at the bottom left. The whole tile
      opens the genre. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -49,9 +50,11 @@
         android:ellipsize="end"
         android:hyphenationFrequency="none"
         android:maxLines="2"
+        android:layout_marginEnd="@dimen/kit_space_sm"
         app:layout_constraintBottom_toTopOf="@id/genre_tile_count"
+        app:layout_constraintEnd_toStartOf="@id/genre_tile_cover"
+        app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintWidth_percent="0.7"
         tools:text="Indie Rock" />
 
     <TextView

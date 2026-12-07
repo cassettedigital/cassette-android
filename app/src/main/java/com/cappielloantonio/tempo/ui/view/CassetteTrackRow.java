@@ -22,8 +22,8 @@ import com.cappielloantonio.tempo.util.MusicUtil;
 /**
  * cassette: the one binder of the song row part, item_track_row (round 7a, the rows). Every list of songs hands
  * it a {@link Row} and it draws: the lead (a cover, a track number, or a rank and a smaller cover), the title, one
- * line, the length or the waveform at the end, the dimming of a song this phone can't play, and the disc label
- * over a disc's first song. Hosts keep their own taps, long-presses, drags and swipes; they never touch the
+ * line, the length at the end, the playing song's waveform (in the number's place, or over the cover, as the
+ * website's TrackRow), the dimming of a song this phone can't play, and the disc label over a disc's first song. Hosts keep their own taps, long-presses, drags and swipes; they never touch the
  * part's views.
  */
 public final class CassetteTrackRow {
@@ -73,25 +73,25 @@ public final class CassetteTrackRow {
         b.trackRowLine.setVisibility(hasLine ? View.VISIBLE : View.GONE);
         b.trackRowLine.setText(hasLine ? row.line : "");
 
-        CassetteRows.End end = CassetteRows.end(row.playing, row.durationSeconds, row.lead == CassetteRows.Lead.RANK);
+        CassetteRows.End end = CassetteRows.end(row.durationSeconds, row.lead == CassetteRows.Lead.RANK);
         b.trackRowLength.setVisibility(end == CassetteRows.End.LENGTH ? View.VISIBLE : View.GONE);
         b.trackRowLength.setText(end == CassetteRows.End.LENGTH ? MusicUtil.getReadableDurationString(row.durationSeconds, false) : "");
-        bindWaveform(b, row, c, end == CassetteRows.End.WAVEFORM);
+        bindWaveform(b, row, c, CassetteRows.wave(row.lead, row.playing));
 
         b.trackRowHandle.setVisibility(row.reorders ? View.VISIBLE : View.GONE);
 
         float alpha = row.playable ? 1f : ResourcesCompat.getFloat(res, R.dimen.kit_opacity_disabled);
-        b.trackRowArt.setAlpha(alpha);
-        b.trackRowNumber.setAlpha(alpha);
+        b.trackRowArtBox.setAlpha(alpha);
+        b.trackRowNumberBox.setAlpha(alpha);
         b.trackRowWords.setAlpha(alpha);
-        b.trackRowEnd.setAlpha(alpha);
+        b.trackRowLength.setAlpha(alpha);
     }
 
     private static void bindLead(ItemTrackRowBinding b, Row row, Resources res) {
         boolean art = row.lead != CassetteRows.Lead.NUMBER;
         boolean number = row.lead != CassetteRows.Lead.ART;
-        b.trackRowNumber.setVisibility(number ? View.VISIBLE : View.GONE);
-        b.trackRowArt.setVisibility(art ? View.VISIBLE : View.GONE);
+        b.trackRowNumberBox.setVisibility(number ? View.VISIBLE : View.GONE);
+        b.trackRowArtBox.setVisibility(art ? View.VISIBLE : View.GONE);
         if (number) {
             b.trackRowNumber.setText(row.number != null ? row.number : "");
             b.trackRowNumber.setTextColor(row.tint != 0 ? row.tint : ContextCompat.getColor(b.getRoot().getContext(), R.color.cs_ink3));
@@ -107,12 +107,18 @@ public final class CassetteTrackRow {
             artStart = res.getDimensionPixelSize(R.dimen.kit_space_md);
             wordsStart = artStart;
         }
-        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) b.trackRowArt.getLayoutParams();
-        if (lp.width != side || lp.height != side || lp.getMarginStart() != artStart) {
-            lp.width = side;
-            lp.height = side;
-            lp.setMarginStart(artStart);
-            b.trackRowArt.setLayoutParams(lp);
+        for (View cover : new View[]{b.trackRowArt, b.trackRowArtScrim}) {
+            ViewGroup.LayoutParams lp = cover.getLayoutParams();
+            if (lp.width != side || lp.height != side) {
+                lp.width = side;
+                lp.height = side;
+                cover.setLayoutParams(lp);
+            }
+        }
+        ViewGroup.MarginLayoutParams bp = (ViewGroup.MarginLayoutParams) b.trackRowArtBox.getLayoutParams();
+        if (bp.getMarginStart() != artStart) {
+            bp.setMarginStart(artStart);
+            b.trackRowArtBox.setLayoutParams(bp);
         }
         ViewGroup.MarginLayoutParams wp = (ViewGroup.MarginLayoutParams) b.trackRowWords.getLayoutParams();
         if (wp.getMarginStart() != wordsStart) {
@@ -131,19 +137,31 @@ public final class CassetteTrackRow {
     }
 
     /**
-     * The waveform in the length's place on the song playing, in the record's colour (or the playing record's).
-     * A recycled row keeps its AnimationDrawable running unless it's stopped, so every other row stops it.
+     * The playing song's waveform, where the website's TrackRow puts it: in the number's place (the number hidden) on a
+     * row with a number, else centred over the cover on the sunken paper's scrim. In the record's colour, or the
+     * playing record's. A recycled row keeps its AnimationDrawable running unless it's stopped, so every other row
+     * stops both.
      */
-    private static void bindWaveform(ItemTrackRowBinding b, Row row, Context c, boolean show) {
-        b.trackRowPlaying.setVisibility(show ? View.VISIBLE : View.GONE);
-        Drawable bars = b.trackRowPlaying.getDrawable();
-        if (show) {
+    private static void bindWaveform(ItemTrackRowBinding b, Row row, Context c, CassetteRows.Wave wave) {
+        boolean onNumber = wave == CassetteRows.Wave.NUMBER;
+        boolean onArt = wave == CassetteRows.Wave.ART;
+        b.trackRowNumber.setVisibility(onNumber ? View.INVISIBLE : View.VISIBLE);
+        b.trackRowNumberPlaying.setVisibility(onNumber ? View.VISIBLE : View.GONE);
+        b.trackRowArtScrim.setVisibility(onArt ? View.VISIBLE : View.GONE);
+        b.trackRowArtPlaying.setVisibility(onArt ? View.VISIBLE : View.GONE);
+        if (wave != CassetteRows.Wave.NONE) {
             CoverTint playing = CoverTint.nowPlaying().getValue();
-            b.trackRowPlaying.setColorFilter(row.tint != 0 ? row.tint : (playing != null ? playing : CoverTint.NEUTRAL).text(c));
+            int colour = row.tint != 0 ? row.tint : (playing != null ? playing : CoverTint.NEUTRAL).text(c);
+            b.trackRowNumberPlaying.setColorFilter(colour);
+            b.trackRowArtPlaying.setColorFilter(colour);
         }
-        if (bars instanceof AnimationDrawable) {
-            if (show && row.moving) ((AnimationDrawable) bars).start();
-            else ((AnimationDrawable) bars).stop();
-        }
+        run(b.trackRowNumberPlaying.getDrawable(), onNumber && row.moving);
+        run(b.trackRowArtPlaying.getDrawable(), onArt && row.moving);
+    }
+
+    private static void run(Drawable bars, boolean on) {
+        if (!(bars instanceof AnimationDrawable)) return;
+        if (on) ((AnimationDrawable) bars).start();
+        else ((AnimationDrawable) bars).stop();
     }
 }

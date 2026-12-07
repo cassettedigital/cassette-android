@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: the scrim under the playing song's waveform on its cover (round 7a), the website's .rowArtScrim: the
+     sunken paper at 55% on the cover's own corner. The website also blurs 3px behind it; Android doesn't. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cs_row_art_scrim" />
+    <corners android:radius="@dimen/kit_radius_artwork_row" />
+</shape>
