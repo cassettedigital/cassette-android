@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- cassette: the kit's sunken paper at the website's 55% (.rowArtScrim), for the playing song's cover; the kit has no
-     55% of its own (its scrim is 50%) -->
+<!-- cassette: the kit's sunken paper at the kit's row scrim (kit_track_row_scrim_alpha, the website's .rowArtScrim 55%),
+     for the playing song's cover -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:alpha="0.55" android:color="@color/kit_surface_sunken" />
+    <item android:alpha="@dimen/kit_track_row_scrim_alpha" android:color="@color/kit_surface_sunken" />
 </selector>

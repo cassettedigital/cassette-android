@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * cassette: the genre tiles, two to a row, biggest first (iPhone SearchStartView
  * GENRES grid). Each tile takes the hue of one of its records at the shared soft
- * tone (CoverTint.tileFill / tileInk / tileCount), so the grid never averages to
+ * tone (CoverTint.tileFill / tileInk), so the grid never averages to
  * brown. The record shown is the genre's first one with a cover.
  */
 public class CassetteGenreTileAdapter extends RecyclerView.Adapter<CassetteGenreTileAdapter.Holder> {
@@ -56,7 +56,6 @@ public class CassetteGenreTileAdapter extends RecyclerView.Adapter<CassetteGenre
         // Android's breaker will not wrap after a hyphen here; a zero-width space after it does,
         // so "SINGER-SONGWRITER" splits as SINGER- / SONGWRITER, never mid-word
         holder.bind.genreTileName.setText(genre.getName().replace("-", "-\u200B").replace("/", "/\u200B"));
-        holder.bind.genreTileCount.setText(String.valueOf(count));
         holder.itemView.setContentDescription(holder.itemView.getResources()
                 .getQuantityString(R.plurals.cassette_genre_tile_a11y, count, genre.getName(), count));
         holder.itemView.setOnClickListener(v -> listener.onOpen(genre));
@@ -103,7 +102,6 @@ public class CassetteGenreTileAdapter extends RecyclerView.Adapter<CassetteGenre
             android.content.Context c = itemView.getContext();
             fill.setColor(ColorStateList.valueOf(tint.tileFill(c)));
             bind.genreTileName.setTextColor(tint.tileInk(c));
-            bind.genreTileCount.setTextColor(tint.tileCount(c));
         }
     }
 }

@@ -3,13 +3,13 @@
      list draws on it (an album's, a playlist's, a mix's, an artist's MOST PLAYED, Search's, Up Next's and the
      playlist editor's). The iPhone's twin is TrackRowCell. Bound by CassetteTrackRow, never by a host.
 
-     The kit's sizes, kept to what the iPhone's cell used them for: the row is `height` tall with `side` at each
-     end; a cover is `art` square, `lead` in from the side (the old cell's lead slot) with `artGap` after it; a
-     record's own tracklist puts the track number in a `number` box at the side instead, the title `lead` past it.
+     The kit's sizes: the row is `height` tall (a record's own tracklist `short`), its leading slot (the cover, the
+     track number in a `number` box, or the rank and its cover) starting at the `gutter`, as the page's headings do,
+     and its last figure ending at the `gutter`; the title sits `artGap` past the slot. The press spans the whole row.
      The length ends the row. The song playing shows the kit's waveform as the website's TrackRow does: in the
      number's place when the row has a number (a tracklist, MOST PLAYED's rank), else centred over the cover on a
-     scrim of the sunken paper (the website also blurs behind it; Android doesn't). No ⋮ (D20): a row's menu is its
-     long-press. A disc's label (GroupLabel) sits over the disc's first song. -->
+     scrim of the sunken paper (the website also blurs behind it; Android doesn't), and its title takes the same
+     colour. No ⋮ (D20): a row's menu is its long-press. A disc's label (GroupLabel) sits over the disc's first song. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -31,8 +31,8 @@
         android:gravity="center_vertical"
         android:minHeight="@dimen/kit_track_row_height"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/kit_track_row_side"
-        android:paddingEnd="@dimen/kit_track_row_side">
+        android:paddingStart="@dimen/kit_track_row_gutter"
+        android:paddingEnd="@dimen/kit_track_row_gutter">
 
         <!-- the number (or the rank), and the waveform in its place while the song plays; the waveform is wider than
              the number's box and stands out from its end, as on the website -->
@@ -70,8 +70,7 @@
         <FrameLayout
             android:id="@+id/track_row_art_box"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/kit_track_row_lead">
+            android:layout_height="wrap_content">
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/track_row_art"

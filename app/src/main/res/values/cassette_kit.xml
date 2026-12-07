@@ -93,11 +93,17 @@
     <dimen name="kit_tile_title_gap">8dp</dimen>
     <item name="kit_tile_ring" format="float" type="dimen">0.08</item>
     <dimen name="kit_track_row_height">76dp</dimen>
+    <dimen name="kit_track_row_short">52dp</dimen>
+    <dimen name="kit_track_row_short_art">40dp</dimen>
     <dimen name="kit_track_row_art">48dp</dimen>
     <dimen name="kit_track_row_lead">10dp</dimen>
     <dimen name="kit_track_row_art_gap">8dp</dimen>
     <dimen name="kit_track_row_side">16dp</dimen>
     <dimen name="kit_track_row_number">18dp</dimen>
+    <dimen name="kit_track_row_gutter">20dp</dimen>
+    <item name="kit_track_row_scrim_alpha" format="float" type="dimen">0.55</item>
+    <dimen name="kit_genre_tile_height">104dp</dimen>
+    <dimen name="kit_genre_tile_record">64dp</dimen>
     <dimen name="kit_scrubber_track">4dp</dimen>
     <dimen name="kit_scrubber_hit_extra">12dp</dimen>
     <dimen name="kit_mini_scrubber_track">3dp</dimen>

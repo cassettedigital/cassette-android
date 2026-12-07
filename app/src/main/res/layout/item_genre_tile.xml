@@ -2,15 +2,14 @@
 <!-- cassette: GenreTile (round 7a, the rows; iPhone GenreTileCell, the soft tiles of 11-02): one part for Library >
      Genres and Search's GENRES grid. Filled with one record's hue at the shared pale tone on the kit's genre-tile
      corner, ringed like every kit tile (CassetteGenreTileAdapter), that record tipped 14 degrees into the top-right
-     corner, the genre's name in the kit's tileLabel, stopping short of the record so it never runs under it, and the
-     bare album count at the bottom left. The whole tile
-     opens the genre. -->
+     corner, and the genre's name alone in the kit's tileLabel at the bottom left, stopping short of the record so it
+     never runs under it. The whole tile opens the genre; TalkBack still hears how many records it holds. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/genre_tile"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/genre_tile_height"
+    android:layout_height="@dimen/kit_genre_tile_height"
     android:clipToOutline="true"
     android:foreground="?attr/selectableItemBackground">
 
@@ -26,8 +25,8 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/genre_tile_cover"
-        android:layout_width="@dimen/genre_tile_record"
-        android:layout_height="@dimen/genre_tile_record"
+        android:layout_width="@dimen/kit_genre_tile_record"
+        android:layout_height="@dimen/kit_genre_tile_record"
         android:layout_marginTop="@dimen/kit_space_sm"
         android:translationX="@dimen/kit_space_sm"
         android:importantForAccessibility="no"
@@ -45,27 +44,15 @@
         android:layout_height="wrap_content"
         style="@style/Cassette.GenreTile.Name"
         android:layout_marginStart="@dimen/kit_space_md"
-        android:layout_marginBottom="@dimen/kit_space_xs"
+        android:layout_marginBottom="@dimen/kit_space_md"
         android:breakStrategy="simple"
         android:ellipsize="end"
         android:hyphenationFrequency="none"
         android:maxLines="2"
         android:layout_marginEnd="@dimen/kit_space_sm"
-        app:layout_constraintBottom_toTopOf="@id/genre_tile_count"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/genre_tile_cover"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
         tools:text="Indie Rock" />
-
-    <TextView
-        android:id="@+id/genre_tile_count"
-        style="@style/CassetteMono"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/kit_space_md"
-        android:layout_marginBottom="@dimen/kit_space_md"
-        android:textSize="@dimen/kit_type_caption"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        tools:text="14" />
 </androidx.constraintlayout.widget.ConstraintLayout>

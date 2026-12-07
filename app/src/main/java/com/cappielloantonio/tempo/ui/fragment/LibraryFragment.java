@@ -550,11 +550,11 @@ public class LibraryFragment extends Fragment implements ClickCallback {
         boolean index = (CATEGORY_ALBUMS.equals(category) && showingLetters)
                 || (CATEGORY_ARTISTS.equals(category) && artistCount > com.cappielloantonio.tempo.util.CassetteLetters.THRESHOLD);
         bind.libraryLetterIndex.setVisibility(index ? View.VISIBLE : View.GONE);
-        // the row parts (Artists, Playlists) keep their own side at each end (round 7a), so their list keeps none; the
-        // grids and Radio keep the page's 16 here. The letter index needs 30 at the end either way.
+        // the row parts (Artists, Playlists) keep their own gutter at each end (round 7a), so their list keeps none;
+        // the grids and Radio keep the page's 16 here. The letter index needs 30 at the end either way.
         boolean rows = CATEGORY_ARTISTS.equals(category) || CATEGORY_PLAYLISTS.equals(category);
         int page = Math.round(16 * getResources().getDisplayMetrics().density);
-        int rowSide = rows ? getResources().getDimensionPixelSize(R.dimen.kit_track_row_side) : 0;
+        int rowSide = rows ? getResources().getDimensionPixelSize(R.dimen.kit_track_row_gutter) : 0;
         int end = Math.round((index ? 30 : 16) * getResources().getDisplayMetrics().density) - rowSide;
         bind.libraryCatalogueRecyclerView.setPaddingRelative(rows ? 0 : page,
                 bind.libraryCatalogueRecyclerView.getPaddingTop(), end, bind.libraryCatalogueRecyclerView.getPaddingBottom());

@@ -46,7 +46,7 @@ public final class CassetteTrackRow {
         public int tint;
         /** False dims the row: this phone can't play the song (CassetteOnPhone, the one rule every play path asks). */
         public boolean playable = true;
-        /** A record's own tracklist: one line, the iPhone's 52 rows (AlbumDetailVC.rowHeight). */
+        /** A record's own tracklist: one line, the kit's short row (kit_track_row_short, the iPhone's 52). */
         public boolean compact;
         /** A list that reorders by the row's long-press (Up Next, the playlist editor): Android's drag mark at the end. */
         public boolean reorders;
@@ -63,7 +63,7 @@ public final class CassetteTrackRow {
         b.trackRowGroup.getRoot().setVisibility(grouped ? View.VISIBLE : View.GONE);
         if (grouped) b.trackRowGroup.getRoot().setText(row.group);
 
-        int height = res.getDimensionPixelSize(row.compact ? R.dimen.track_row_compact : R.dimen.kit_track_row_height);
+        int height = res.getDimensionPixelSize(row.compact ? R.dimen.kit_track_row_short : R.dimen.kit_track_row_height);
         if (b.trackRowBody.getMinimumHeight() != height) b.trackRowBody.setMinimumHeight(height);
 
         bindLead(b, row, res);
@@ -97,13 +97,13 @@ public final class CassetteTrackRow {
             b.trackRowNumber.setTextColor(row.tint != 0 ? row.tint : ContextCompat.getColor(b.getRoot().getContext(), R.color.cs_ink3));
         }
 
-        // a cover is `lead` in from the side, the title `artGap` after it; a number sits at the side and the title
-        // is `lead` past it; a rank's smaller cover (the iPhone's 44) sits a step past the rank, the title a step on
+        // the leading slot (a cover or a number) starts at the row's gutter and the title sits `artGap` past it; MOST
+        // PLAYED's rank stands first, its cover (the row's own 48, as the iPhone and the website draw it) a step past
+        // it, the title a step on (the website's counted row, 12 between)
         int side = res.getDimensionPixelSize(R.dimen.kit_track_row_art);
-        int artStart = res.getDimensionPixelSize(R.dimen.kit_track_row_lead);
-        int wordsStart = res.getDimensionPixelSize(art ? R.dimen.kit_track_row_art_gap : R.dimen.kit_track_row_lead);
+        int artStart = 0;
+        int wordsStart = res.getDimensionPixelSize(R.dimen.kit_track_row_art_gap);
         if (row.lead == CassetteRows.Lead.RANK) {
-            side = res.getDimensionPixelSize(R.dimen.track_row_rank_art);
             artStart = res.getDimensionPixelSize(R.dimen.kit_space_md);
             wordsStart = artStart;
         }
@@ -149,12 +149,16 @@ public final class CassetteTrackRow {
         b.trackRowNumberPlaying.setVisibility(onNumber ? View.VISIBLE : View.GONE);
         b.trackRowArtScrim.setVisibility(onArt ? View.VISIBLE : View.GONE);
         b.trackRowArtPlaying.setVisibility(onArt ? View.VISIBLE : View.GONE);
+        // the playing song's title takes the waveform's colour, as the website's playing row does; every other title is ink
+        int title = ContextCompat.getColor(c, R.color.cs_ink);
         if (wave != CassetteRows.Wave.NONE) {
             CoverTint playing = CoverTint.nowPlaying().getValue();
             int colour = row.tint != 0 ? row.tint : (playing != null ? playing : CoverTint.NEUTRAL).text(c);
             b.trackRowNumberPlaying.setColorFilter(colour);
             b.trackRowArtPlaying.setColorFilter(colour);
+            title = colour;
         }
+        b.trackRowTitle.setTextColor(title);
         run(b.trackRowNumberPlaying.getDrawable(), onNumber && row.moving);
         run(b.trackRowArtPlaying.getDrawable(), onArt && row.moving);
     }

@@ -12,14 +12,13 @@
     android:gravity="center_vertical"
     android:minHeight="@dimen/kit_track_row_height"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/kit_track_row_side"
-    android:paddingEnd="@dimen/kit_track_row_side">
+    android:paddingStart="@dimen/kit_track_row_gutter"
+    android:paddingEnd="@dimen/kit_track_row_gutter">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/artist_row_face"
         android:layout_width="@dimen/kit_track_row_art"
         android:layout_height="@dimen/kit_track_row_art"
-        android:layout_marginStart="@dimen/kit_track_row_lead"
         android:background="@color/cs_elevated"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"

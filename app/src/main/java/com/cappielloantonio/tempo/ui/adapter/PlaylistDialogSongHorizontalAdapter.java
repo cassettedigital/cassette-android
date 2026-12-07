@@ -38,7 +38,7 @@ public class PlaylistDialogSongHorizontalAdapter extends RecyclerView.Adapter<Pl
         row.title = song.getTitle();
         row.line = song.getArtist();
         row.coverArtId = song.getCoverArtId();
-        row.durationSeconds = song.getDuration();
+        // no length here: the editor's rows end on the drag mark alone (round 7a review)
         row.reorders = true;
         CassetteTrackRow.bind(holder.item, row);
     }

@@ -45,6 +45,14 @@ class CassetteRowPartsTest {
         assertEquals(t.artGap, dimen("kit_track_row_art_gap"))
         assertEquals(t.side, dimen("kit_track_row_side"))
         assertEquals(t.number, dimen("kit_track_row_number"))
+        assertEquals(t.short, dimen("kit_track_row_short"))
+        assertEquals(t.shortArt, dimen("kit_track_row_short_art"))
+        assertEquals(t.gutter, dimen("kit_track_row_gutter"))
+        val kit = File(res, "values/cassette_kit.xml").readText()
+        val scrim = Regex("""<item name="kit_track_row_scrim_alpha" format="float" type="dimen">([0-9.]+)</item>""").find(kit)!!
+        assertEquals(t.scrimAlpha, scrim.groupValues[1].toFloat())
+        assertEquals(CassetteKitTokens.Component.GenreTile.height, dimen("kit_genre_tile_height"))
+        assertEquals(CassetteKitTokens.Component.GenreTile.record, dimen("kit_genre_tile_record"))
         assertEquals(CassetteKitTokens.Component.Waveform.box, dimen("kit_waveform_box"))
     }
 
@@ -54,11 +62,14 @@ class CassetteRowPartsTest {
         for (part in listOf("item_track_row", "item_artist_row", "item_playlist_row", "item_record_row")) {
             val x = layout(part)
             assertTrue(part, "android:minHeight=\"@dimen/kit_track_row_height\"" in x)
-            assertTrue(part, "android:paddingStart=\"@dimen/kit_track_row_side\"" in x)
-            assertTrue(part, "android:paddingEnd=\"@dimen/kit_track_row_side\"" in x)
+            // the leading slot starts, and the last figure ends, at the row's gutter, the headings' 20; the whole row
+            // presses. The website's own padding (side, lead) is never read by a phone row.
+            assertTrue(part, "android:paddingStart=\"@dimen/kit_track_row_gutter\"" in x)
+            assertTrue(part, "android:paddingEnd=\"@dimen/kit_track_row_gutter\"" in x)
+            assertTrue(part, "?attr/selectableItemBackground" in x)
+            assertFalse(part, "kit_track_row_side" in x || "kit_track_row_lead" in x)
             assertTrue(part, "android:layout_width=\"@dimen/kit_track_row_art\"" in x)
             assertTrue(part, "android:layout_height=\"@dimen/kit_track_row_art\"" in x)
-            assertTrue(part, "android:layout_marginStart=\"@dimen/kit_track_row_lead\"" in x)
             assertTrue(part, "android:layout_marginStart=\"@dimen/kit_track_row_art_gap\"" in x)
             assertTrue(part, "@style/Cassette.Role.RowTitle" in x && "@style/Cassette.Role.Metadata" in x)
             // a picture wears the kit's ring; no row draws a line between rows or a ⋮ (D20)
@@ -101,7 +112,7 @@ class CassetteRowPartsTest {
         val tail = song.substringAfter("@+id/track_row_words")
         assertFalse("cs_now_playing_bars" in tail)
         val scrim = File(res, "color/cs_row_art_scrim.xml").readText()
-        assertTrue("@color/kit_surface_sunken" in scrim && "android:alpha=\"0.55\"" in scrim)
+        assertTrue("@color/kit_surface_sunken" in scrim && "android:alpha=\"@dimen/kit_track_row_scrim_alpha\"" in scrim)
         assertTrue("@dimen/kit_radius_artwork_row" in File(res, "drawable/cs_row_art_scrim.xml").readText())
     }
 
@@ -145,7 +156,10 @@ class CassetteRowPartsTest {
     @Test
     fun theLetterAndTheDiscLabelAreOneDrawing() {
         val g = style("values/typography.xml", "Cassette.GroupLabel")
-        assertEquals("@dimen/kit_track_row_side", g["android:paddingStart"])
+        assertEquals("@dimen/kit_heading_side", g["android:paddingStart"])
+        assertEquals("@dimen/kit_heading_side", g["android:paddingEnd"])
+        // the heading's side and the rows' gutter are one edge
+        assertEquals(dimen("kit_heading_side"), dimen("kit_track_row_gutter"))
         assertEquals("@dimen/kit_heading_top", g["android:paddingTop"])
         assertEquals("@dimen/kit_heading_bottom", g["android:paddingBottom"])
         assertTrue(Regex("""<style name="Cassette.GroupLabel" parent="Cassette.Role.SectionLabel">""")
@@ -155,6 +169,10 @@ class CassetteRowPartsTest {
         }
         val genre = layout("item_genre_tile")
         assertTrue("@style/Cassette.GenreTile.Name" in genre)
+        // the name alone (no count), on the kit's tile sizes
+        assertFalse("genre_tile_count" in genre)
+        assertTrue("android:layout_height=\"@dimen/kit_genre_tile_height\"" in genre)
+        assertTrue("android:layout_width=\"@dimen/kit_genre_tile_record\"" in genre && "android:layout_height=\"@dimen/kit_genre_tile_record\"" in genre)
         val tiles = File(java, "ui/adapter/CassetteGenreTileAdapter.java").readText()
         assertTrue("R.dimen.kit_radius_genre_tile" in tiles && "R.color.cs_tile_ring" in tiles)
     }
@@ -188,6 +206,30 @@ class CassetteRowPartsTest {
         assertFalse("cassette_song_count" in phone.substringAfter("class AlbumsAdapter").substringBefore("class KeptOffAdapter"))
         val list = File(java, "ui/adapter/AlbumHorizontalAdapter.java").readText()
         assertTrue("ItemRecordRowBinding" in list && "recordRowFigure.setVisibility(android.view.View.GONE)" in list)
+    }
+
+    /**
+     * The binder's choices (round 7a review): a record's own tracklist is the kit's short row; MOST PLAYED's cover is the
+     * row's own 48; no row reads the website's padding; the playing title takes the waveform's colour; the playlist
+     * editor's rows carry no length (Up Next keeps its own); and the round's own sizes are all the kit's now.
+     */
+    @Test
+    fun theBinderReadsTheKitOnly() {
+        val binder = File(java, "ui/view/CassetteTrackRow.java").readText()
+        assertTrue("R.dimen.kit_track_row_short" in binder)
+        assertFalse("track_row_compact" in binder || "track_row_rank_art" in binder)
+        assertFalse("kit_track_row_side" in binder || "kit_track_row_lead" in binder)
+        assertTrue("b.trackRowTitle.setTextColor(title)" in binder)
+        val editor = File(java, "ui/adapter/PlaylistDialogSongHorizontalAdapter.java").readText()
+        assertFalse("durationSeconds" in editor)
+        val queue = File(java, "ui/adapter/PlayerSongQueueAdapter.java").readText()
+        assertTrue("row.durationSeconds = song.getDuration()" in queue)
+        val dimens = File(res, "values/dimens.xml").readText()
+        for (gone in listOf("track_row_compact", "track_row_rank_art", "genre_tile_height", "genre_tile_record")) {
+            assertFalse(gone, "name=\"$gone\"" in dimens)
+        }
+        val library = File(java, "ui/fragment/LibraryFragment.java").readText()
+        assertFalse("kit_track_row_side" in library)
     }
 
     @Test

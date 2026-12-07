@@ -335,13 +335,13 @@
         <item name="android:textColor">@color/cs_ink2</item>
     </style>
     <!-- cassette: the heading's group level, one drawing for two parts (round 7a): LetterHead, a Library list's
-         letter, and GroupLabel, an album's DISC 2. The section label at the row's side inset, with the heading's
-         own room over and under it. -->
+         letter, and GroupLabel, an album's DISC 2. The section label at the heading's side (the rows' gutter is the
+         same 20, so letters, headings and pictures share one edge), with the heading's own room over and under it. -->
     <style name="Cassette.GroupLabel" parent="Cassette.Role.SectionLabel">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">@dimen/kit_track_row_side</item>
-        <item name="android:paddingEnd">@dimen/kit_track_row_side</item>
+        <item name="android:paddingStart">@dimen/kit_heading_side</item>
+        <item name="android:paddingEnd">@dimen/kit_heading_side</item>
         <item name="android:paddingTop">@dimen/kit_heading_top</item>
         <item name="android:paddingBottom">@dimen/kit_heading_bottom</item>
         <item name="android:ellipsize">end</item>

@@ -175,13 +175,21 @@ object CassetteKitTokens {
             const val titleGap: Float = 8f
             const val ring: Float = 0.08f
         }
-        object TrackRow { // PlayableTableCell
+        object TrackRow { // TrackRowCell
             const val height: Float = 76f
+            const val short: Float = 52f
+            const val shortArt: Float = 40f
             const val art: Float = 48f
             const val lead: Float = 10f
             const val artGap: Float = 8f
             const val side: Float = 16f
             const val number: Float = 18f
+            const val gutter: Float = 20f
+            const val scrimAlpha: Float = 0.55f
+        }
+        object GenreTile { // GenreTileCell
+            const val height: Float = 104f
+            const val record: Float = 64f
         }
         object Scrubber { // PlayerControlView SeekableTimeSlider
             const val track: Float = 4f
