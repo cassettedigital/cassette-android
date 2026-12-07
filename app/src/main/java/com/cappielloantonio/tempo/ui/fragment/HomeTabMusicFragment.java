@@ -115,7 +115,8 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         bind.homeGreetingSector.setVisibility(View.GONE);
         initSyncBanner();
         initResumeCard();
-        initSavedShelf();
+        // round 7b (the founder, 12-07): no Saved shelf on Home. Saved is one of Library's places; the player's bookmark
+        // still opens it with a long-press.
         // cassette: no recently-played-TRACKS shelf. iOS Home is all album
         // cards (Resume -> Recent -> Albums), never a list of individual songs;
         // this Cassette-only track list was the module that read as wrong.
@@ -136,27 +137,6 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         // greeting, sync banner and resume card - BUG-080. Not calling it means
         // the layout's own order stands, which is what fresh installs already
         // used (reorder returned early with no saved order).
-    }
-
-    /**
-     * round Save, part 2: Home's Saved shelf, the newest few saves as tiles (the same row part as the Saved page);
-     * its title opens Saved. It shows only while something is saved.
-     */
-    private void initSavedShelf() {
-        bind.homeSavedRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
-        com.cappielloantonio.tempo.ui.view.CassetteSavedAdapter shelf = new com.cappielloantonio.tempo.ui.view.CassetteSavedAdapter(
-                new com.cappielloantonio.tempo.ui.view.CassetteSavedActions(this, () -> mediaBrowserListenableFuture),
-                com.cappielloantonio.tempo.ui.view.CassetteSavedRow.Form.TILE);
-        bind.homeSavedRecyclerView.setAdapter(shelf);
-        bind.homeSavedHeader.setOnClickListener(v -> activity.navController.navigate(R.id.savedFragment));
-        com.cappielloantonio.tempo.util.CassetteSaves.saved(requireContext()).observe(getViewLifecycleOwner(), read -> {
-            if (bind == null) return;
-            java.util.List<com.cappielloantonio.tempo.util.CassetteSaves.Item> newest =
-                    com.cappielloantonio.tempo.util.CassetteSaves.newest(read, 8);
-            bind.homeSavedSector.setVisibility(newest.isEmpty() ? View.GONE : View.VISIBLE);
-            shelf.setItems(newest);
-        });
-        com.cappielloantonio.tempo.util.CassetteSaves.refresh(requireContext());
     }
 
     /** iOS-style header: time-of-day eyebrow above the Home title. */

@@ -243,11 +243,17 @@ class CassetteSavesTest {
         assertFalse("no cloud mirror that skips songs not downloaded", favorites.contains("mirrorCloudFavorite"))
     }
 
+    /** Saved is never on Home (the founder, 12-07): no shelf, no wiring. */
     @Test
-    fun savedOpensFromHomesShelfAndThePlayersBookmark() {
-        assertTrue(File(res, "navigation/nav_graph.xml").readText().contains("@+id/savedFragment"))
+    fun homeHasNoSavedShelf() {
         val home = File(res, "layout/fragment_home_tab_music.xml").readText()
-        assertTrue("the shelf comes before the cloud's rows", home.indexOf("home_saved_sector") in 0 until home.indexOf("home_cloud_rows"))
+        assertFalse(home.contains("home_saved"))
+        assertFalse(File(java, "ui/fragment/HomeTabMusicFragment.java").readText().contains("homeSaved"))
+    }
+
+    @Test
+    fun savedOpensFromThePlayersBookmark() {
+        assertTrue(File(res, "navigation/nav_graph.xml").readText().contains("@+id/savedFragment"))
         val player = File(java, "ui/fragment/PlayerControllerFragment.java").readText()
         assertTrue(player.contains("key.setOnLongClickListener"))
         assertFalse("dimmed, never disabled, so the long-press still opens Saved", player.contains("key.setEnabled(save != null)"))
