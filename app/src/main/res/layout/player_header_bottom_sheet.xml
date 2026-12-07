@@ -92,7 +92,8 @@
         app:layout_constraintEnd_toStartOf="@+id/player_header_button"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Play: beside Next, or in Next's place on a station, where Next is gone (round 1202; the iPhone's pill does
+    <!-- Play and Next draw their marks at the kit's row icon size, 15, in their 44 touch (round 7b, the iPhone's
+         MiniPlayerKey). Play: beside Next, or in Next's place on a station, where Next is gone (round 1202; the iPhone's pill does
          the same): the gone margin is Next's own, so Play sits where Next sat -->
     <ToggleButton
         android:id="@+id/player_header_button"
@@ -120,9 +121,8 @@
         android:layout_marginEnd="16dp"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/cassette_next"
-        android:padding="9dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_skip_next"
+        android:scaleType="center"
+        android:src="@drawable/cs_mini_next"
         app:layout_constraintBottom_toTopOf="@+id/player_header_seek_bar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

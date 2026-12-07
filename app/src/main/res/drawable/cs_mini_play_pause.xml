@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- cassette: the mini player's play/pause at 30dp inside a 44dp touch. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/button_play_pause_selector"
-    android:inset="7dp" />
+<!-- cassette: the mini player's play/pause (round 7b, the iPhone's twin): the marks at the kit's row icon size,
+     kit_icon_size_row 15, centred in the key's 44 touch. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/kit_icon_size_row"
+        android:height="@dimen/kit_icon_size_row"
+        android:gravity="center">
+        <selector>
+            <item android:drawable="@drawable/cs_mark_play" android:state_checked="false" />
+            <item android:drawable="@drawable/cs_mark_pause" android:state_checked="true" />
+        </selector>
+    </item>
+</layer-list>

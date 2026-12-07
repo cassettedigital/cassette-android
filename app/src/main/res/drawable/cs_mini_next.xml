@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette: the mini player's Next (round 7b, the iPhone's twin): the kit's next mark at the kit's row icon size,
+     kit_icon_size_row 15, drawn at that size in the middle of the key's 44 touch. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/kit_icon_size_row"
+        android:height="@dimen/kit_icon_size_row"
+        android:drawable="@drawable/cs_mark_next"
+        android:gravity="center" />
+</layer-list>

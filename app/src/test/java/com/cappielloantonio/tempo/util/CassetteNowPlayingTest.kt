@@ -278,6 +278,20 @@ class CassetteNowPlayingTest {
         }
     }
 
+    /** The mini player's Play and Next draw their marks at the kit's row icon size, 15, in their 44 touch. */
+    @Test
+    fun theMiniKeysDrawAtTheRowIconSize() {
+        assertEquals(15f, CassetteKitTokens.IconSize.row)
+        for (d in listOf("cs_mini_play_pause", "cs_mini_play_stop", "cs_mini_next")) {
+            val t = File(res, "drawable/$d.xml").readText()
+            assertTrue(d, "android:width=\"@dimen/kit_icon_size_row\"" in t && "android:height=\"@dimen/kit_icon_size_row\"" in t)
+            assertTrue(d, "android:gravity=\"center\"" in t && "inset" !in t)
+        }
+        val mini = layout("player_header_bottom_sheet.xml")
+        val next = mini.substringAfter("android:id=\"@+id/player_header_next_media_button\"").substringBefore("/>")
+        assertTrue("@drawable/cs_mini_next" in next && "android:scaleType=\"center\"" in next && "padding" !in next)
+    }
+
     /** The chip reads the kit's chip step and the section label, and Search's chips are it. */
     @Test
     fun theChipReadsTheKit() {

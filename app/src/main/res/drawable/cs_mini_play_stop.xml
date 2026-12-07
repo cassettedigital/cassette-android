@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- cassette: the mini player's key on a station: Play, or Stop while it plays (board #1358), at 30dp inside a 44dp
-     touch like cs_mini_play_pause. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:inset="7dp">
-    <selector>
-        <item android:drawable="@drawable/ic_play" android:state_checked="false" />
-        <item android:drawable="@drawable/ic_stop" android:state_checked="true" />
-    </selector>
-</inset>
+<!-- cassette: the mini player's key on a station: Play, or Stop while it plays (board #1358), at the kit's row icon
+     size like cs_mini_play_pause (round 7b). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/kit_icon_size_row"
+        android:height="@dimen/kit_icon_size_row"
+        android:gravity="center">
+        <selector>
+            <item android:drawable="@drawable/cs_mark_play" android:state_checked="false" />
+            <item android:drawable="@drawable/cs_mark_stop" android:state_checked="true" />
+        </selector>
+    </item>
+</layer-list>
