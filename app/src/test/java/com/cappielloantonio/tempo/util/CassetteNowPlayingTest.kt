@@ -96,18 +96,27 @@ class CassetteNowPlayingTest {
     fun theTransportKeepsPlayCentred() {
         val side = CassetteKitTokens.Component.PlayerDisc.sideKey.toInt()
         val play = CassetteKitTokens.Control.player.toInt()
+        val touch = CassetteKitTokens.Control.touch.toInt()
         for (room in listOf(270, 318, 360, 412)) {
             val lefts = CassetteRowForms.evenly(room, listOf(side, play, side))
             assertEquals("Play centred at $room", room / 2f, lefts[1] + play / 2f, 1f)
-            // a podcast's two end slots come and go together, and Play stays put
-            val podcast = CassetteRowForms.evenly(room, listOf(side, side, play, side, side))
+            // a podcast's two end slots come and go together, its skip keys at the touch, and Play stays put
+            val podcast = CassetteRowForms.evenly(room, listOf(touch, touch, play, touch, touch))
             assertEquals("Play centred in a podcast at $room", room / 2f, podcast[2] + play / 2f, 1f)
         }
+        // across 318dp's whole width, Previous's 56 stands 32 clear of the 78 disc; a podcast's five keys all fit
+        val at318 = CassetteRowForms.evenly(318, listOf(side, play, side))
+        assertEquals(32, at318[1] - (at318[0] + side))
+        val pod318 = CassetteRowForms.evenly(318, listOf(touch, touch, play, touch, touch))
+        assertTrue("five keys fit 318", pod318[0] >= 0 && pod318[4] + touch <= 318)
+        assertTrue("a skip key stands clear of the disc", pod318[2] - (pod318[1] + touch) >= 6)
         // the keys Media3 hides (Previous and Next on a station) hide inside their slot, which keeps its room
         val text = layout("inner_fragment_player_controller_layout.xml")
         val land = File(res, "layout-land/inner_fragment_player_controller_layout.xml").readText()
         for (t in listOf(text, land)) {
             assertTrue("app:pillRowForm=\"transport\"" in t)
+            val row = t.substringAfter("android:id=\"@+id/player_transport\"").substringBefore(">")
+            assertFalse("the transport spans the whole width", "layout_margin" in row)
             val back = t.substringAfter("android:id=\"@+id/player_transport_back\"").substringBefore("</FrameLayout>")
             val on = t.substringAfter("android:id=\"@+id/player_transport_on\"").substringBefore("</FrameLayout>")
             assertTrue("android:layout_width=\"@dimen/kit_player_disc_side_key\"" in back && "@+id/exo_prev" in back && "@+id/exo_rew" in back)
@@ -119,7 +128,11 @@ class CassetteNowPlayingTest {
         val key = File(java, "ui/view/CassetteTransportKey.kt").readText()
         assertTrue("R.dimen.kit_player_disc_side_key" in key && "R.dimen.kit_player_disc_side)" in key)
         // the skip keys are the same key at a smaller job: the kit's control glyph, 17, in the same 56 box (12-07)
-        assertTrue("SKIP(R.dimen.kit_icon_size_control)" in key)
+        assertTrue("SKIP(R.dimen.cs_control_touch, R.dimen.kit_icon_size_control)" in key)
+        assertTrue("SIDE(R.dimen.kit_player_disc_side_key, R.dimen.kit_player_disc_side)" in key)
+        val touchDimen = Regex("""<dimen name="cs_control_touch">(\d+)dp</dimen>""").find(File(res, "values/dimens.xml").readText())!!
+        assertEquals(CassetteKitTokens.Control.touch, touchDimen.groupValues[1].toFloat())
+        assertTrue("a podcast's slots take the touch", "R.dimen.cs_control_touch : R.dimen.kit_player_disc_side_key" in File(java, "ui/fragment/PlayerControllerFragment.java").readText())
         assertEquals(17f, CassetteKitTokens.IconSize.control)
         for (t in listOf(text, land)) {
             for (id in listOf("exo_rew", "exo_ffwd")) {

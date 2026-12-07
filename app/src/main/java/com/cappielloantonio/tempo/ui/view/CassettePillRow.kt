@@ -30,7 +30,7 @@ import com.google.android.material.button.MaterialButton
  *   that take turns in it (Previous or the seek back key; Next, the seek on key or a station's album key), so a key
  *   Media3 hides for a moment leaves its slot empty and Play, in the middle slot, never moves. A slot that comes and
  *   goes with a mode (a podcast's speed and skip-silence keys, at the row's two ends) is a child of its own, and goes
- *   GONE with it. Slots too wide for the row together sit side by side on its middle, reaching into its margins.
+ *   GONE with it. Slots too wide for the row together sit side by side on its middle.
  * - toolbar, small keys close together (Up Next's mode keys): each at its own width, `kit_space_xs` 4 apart, never
  *   giving way, the row as wide as its keys.
  */

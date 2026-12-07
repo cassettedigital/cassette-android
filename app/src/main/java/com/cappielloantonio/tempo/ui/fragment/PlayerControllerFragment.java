@@ -507,12 +507,30 @@ public class PlayerControllerFragment extends Fragment {
         });
     }
 
+    /**
+     * The transport's two side slots (round 7b): Previous and Next (or a station's empty slot and its album key) take
+     * the side key's 56; a podcast's skip keys the kit's 44 touch, so its five keys (speed, back, Play, on, skip
+     * silence) stand clear of the disc across the row's whole width, as the iPhone's do.
+     */
+    private void sizeTransportSlots(boolean podcast) {
+        int width = getResources().getDimensionPixelSize(podcast ? R.dimen.cs_control_touch : R.dimen.kit_player_disc_side_key);
+        for (int id : new int[]{R.id.player_transport_back, R.id.player_transport_on}) {
+            View slot = bind.getRoot().findViewById(id);
+            if (slot == null) continue;
+            ViewGroup.LayoutParams lp = slot.getLayoutParams();
+            if (lp.width == width) continue;
+            lp.width = width;
+            slot.setLayoutParams(lp);
+        }
+    }
+
     private void setMediaControllerUI(MediaBrowser mediaBrowser) {
         initPlaybackSpeedButton(mediaBrowser);
 
         if (mediaBrowser.getMediaMetadata().extras != null) {
             switch (mediaBrowser.getMediaMetadata().extras.getString("type", Constants.MEDIA_TYPE_MUSIC)) {
                 case Constants.MEDIA_TYPE_PODCAST:
+                    sizeTransportSlots(true);
                     bind.getRoot().setShowShuffleButton(false);
                     bind.getRoot().setShowRewindButton(true);
                     bind.getRoot().setShowPreviousButton(false);
@@ -526,6 +544,7 @@ public class PlayerControllerFragment extends Fragment {
                     setPlaybackParameters(mediaBrowser);
                     break;
                 case Constants.MEDIA_TYPE_RADIO:
+                    sizeTransportSlots(false);
                     bind.getRoot().setShowShuffleButton(false);
                     bind.getRoot().setShowRewindButton(false);
                     bind.getRoot().setShowPreviousButton(false);
@@ -540,6 +559,7 @@ public class PlayerControllerFragment extends Fragment {
                     break;
                 case Constants.MEDIA_TYPE_MUSIC:
                 default:
+                    sizeTransportSlots(false);
                     bind.getRoot().setShowShuffleButton(true);
                     bind.getRoot().setShowRewindButton(false);
                     bind.getRoot().setShowPreviousButton(true);

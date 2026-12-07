@@ -275,13 +275,13 @@
          evenly, Play in the middle one. Previous or the seek back key take turns in the slot left of Play, Next, the
          seek on key or a station's album key in the slot right of it, so a key Media3 hides leaves its slot empty
          and Play never moves. A podcast's speed and skip-silence keys are slots of their own at the ends, there only
-         in a podcast (PlayerControllerFragment.setMediaControllerUI). -->
+         in a podcast (PlayerControllerFragment.setMediaControllerUI), where the seek keys and their slots take the
+         kit's 44 touch. The slots spread across the row's whole width, no margin: Previous and Next stand clear of
+         the disc. -->
     <com.cappielloantonio.tempo.ui.view.CassettePillRow
         android:id="@+id/player_transport"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/kit_space_xl"
-        android:layout_marginEnd="@dimen/kit_space_xl"
         app:layout_constraintBottom_toTopOf="@+id/player_quick_action_view"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -292,14 +292,14 @@
         <Button
             android:id="@+id/player_playback_speed_button"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="@dimen/kit_player_disc_side_key"
-            android:layout_height="@dimen/kit_player_disc_side_key"
+            android:layout_width="@dimen/cs_control_touch"
+            android:layout_height="@dimen/cs_control_touch"
             android:insetLeft="0dp"
             android:insetTop="0dp"
             android:insetRight="0dp"
             android:insetBottom="0dp"
             android:visibility="gone"
-            app:cornerRadius="@dimen/kit_player_disc_side_key"
+            app:cornerRadius="@dimen/cs_control_touch"
             app:tint="@color/cs_ink" />
 
         <FrameLayout
@@ -364,8 +364,8 @@
 
         <FrameLayout
             android:id="@+id/player_skip_silence_slot"
-            android:layout_width="@dimen/kit_player_disc_side_key"
-            android:layout_height="@dimen/kit_player_disc_side_key"
+            android:layout_width="@dimen/cs_control_touch"
+            android:layout_height="@dimen/cs_control_touch"
             android:visibility="gone">
 
             <ToggleButton

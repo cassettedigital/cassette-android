@@ -15,4 +15,7 @@
     <!-- the scrubber's touch height (round 7b): the kit's line, kit_scrubber_track 4, with kit_scrubber_hit_extra 12
          above and below it. Media3 reads one height, so the sum is written here; a test holds it to the kit. -->
     <dimen name="cs_scrubber_hit">28dp</dimen>
+    <!-- the kit's touch, Control.touch 44 (round 7b), which the kit writes only as a number: a podcast's skip keys,
+         its speed and skip-silence keys. A test holds it to the kit. -->
+    <dimen name="cs_control_touch">44dp</dimen>
 </resources>

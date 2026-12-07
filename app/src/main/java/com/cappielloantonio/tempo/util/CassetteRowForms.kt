@@ -12,8 +12,7 @@ object CassetteRowForms {
      * Where each slot starts in a row `room` wide: the room left over shared evenly before, between and after the
      * slots. A row of slots as wide on the left of the middle one as on its right (Previous 56, Play 78, Next 56)
      * keeps the middle one centred whatever the slots hold, so Play never moves when a key leaves its slot empty.
-     * Slots wider than the row together (a podcast's five at 318dp) sit side by side, centred on the row, so Play
-     * still holds the middle and the end slots reach into the row's margins.
+     * Slots wider than the row together sit side by side, centred on the row, so Play still holds the middle.
      */
     @JvmStatic
     fun evenly(room: Int, widths: List<Int>): List<Int> {
