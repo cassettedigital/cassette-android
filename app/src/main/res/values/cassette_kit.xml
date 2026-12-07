@@ -69,17 +69,21 @@
     <item name="kit_opacity_faint" format="float" type="dimen">0.08</item>
     <item name="kit_opacity_scrim" format="float" type="dimen">0.5</item>
     <item name="kit_opacity_disabled" format="float" type="dimen">0.4</item>
+    <dimen name="kit_icon_size_small">13dp</dimen>
+    <dimen name="kit_icon_size_row">15dp</dimen>
+    <dimen name="kit_icon_size_control">17dp</dimen>
+    <dimen name="kit_icon_size_prominent">25dp</dimen>
     <dimen name="kit_heading_top">28dp</dimen>
     <dimen name="kit_heading_bottom">12dp</dimen>
     <dimen name="kit_heading_side">20dp</dimen>
     <dimen name="kit_heading_chevron">13dp</dimen>
     <dimen name="kit_play_disc_size">34dp</dimen>
-    <dimen name="kit_play_disc_glyph">15dp</dimen>
+    <item name="kit_play_disc_glyph_ratio" format="float" type="dimen">0.44</item>
     <dimen name="kit_play_disc_inset">8dp</dimen>
     <dimen name="kit_play_disc_hit">44dp</dimen>
     <dimen name="kit_player_disc_size">78dp</dimen>
-    <dimen name="kit_player_disc_glyph">30dp</dimen>
     <dimen name="kit_player_disc_side">28dp</dimen>
+    <dimen name="kit_player_disc_side_key">56dp</dimen>
     <dimen name="kit_player_disc_height">195dp</dimen>
     <dimen name="kit_pill_height">48dp</dimen>
     <dimen name="kit_pill_gap">10dp</dimen>

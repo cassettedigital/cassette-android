@@ -141,6 +141,12 @@ object CassetteKitTokens {
         const val scrim: Float = 0.5f
         const val disabled: Float = 0.4f
     }
+    object IconSize {
+        const val small: Float = 13f
+        const val row: Float = 15f
+        const val control: Float = 17f
+        const val prominent: Float = 25f
+    }
     object Component {
         object Heading { // HomeVC CassetteHeading
             const val top: Float = 28f
@@ -148,16 +154,16 @@ object CassetteKitTokens {
             const val side: Float = 20f
             const val chevron: Float = 13f
         }
-        object PlayDisc { // CassettePlayDisc
+        object PlayDisc { // CassettePlayKey
             const val size: Float = 34f
-            const val glyph: Float = 15f
+            const val glyphRatio: Float = 0.44f
             const val inset: Float = 8f
             const val hit: Float = 44f
         }
         object PlayerDisc { // PlayerControlView
             const val size: Float = 78f
-            const val glyph: Float = 30f
             const val side: Float = 28f
+            const val sideKey: Float = 56f
             const val height: Float = 195f
         }
         object Pill { // LibraryElementDetailTableHeaderView makePlayPill/makeShufflePill
