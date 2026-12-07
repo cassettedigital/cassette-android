@@ -155,7 +155,7 @@
             app:popUpTo="@id/homeFragment"
             app:popUpToInclusive="true" />
     </fragment>
-    <!-- round Save, part 2: Saved, opened from Home's shelf and by long-pressing the player's bookmark -->
+    <!-- Saved: one of Library's places (round 7b), and the player's bookmark, long-pressed -->
     <fragment
         android:id="@+id/savedFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.SavedFragment"

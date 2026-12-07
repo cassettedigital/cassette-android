@@ -35,7 +35,7 @@ import java.util.Objects;
 
 /**
  * cassette: Library = the iOS pattern. One full catalogue (not sampler rows),
- * the title is a category dropdown (Albums / Artists / Playlists / Downloads),
+ * the title is a category dropdown (Albums / Artists / Playlists / Saved / Radio / Genres / Downloads),
  * and the screen reopens on the last category viewed.
  */
 @UnstableApi
@@ -482,6 +482,10 @@ public class LibraryFragment extends Fragment implements ClickCallback {
                     applyCategory(CATEGORY_ARTISTS);
                 } else if (id == R.id.library_menu_playlists) {
                     applyCategory(CATEGORY_PLAYLISTS);
+                } else if (id == R.id.library_menu_saved) {
+                    // Saved is its own page (its switches, its last view), as Downloads is: open it in the Library tab,
+                    // and keep the remembered category unchanged
+                    activity.navController.navigate(R.id.savedFragment);
                 } else if (id == R.id.library_menu_radio) {
                     applyCategory(CATEGORY_RADIO);
                 } else if (id == R.id.library_menu_genres) {

@@ -279,10 +279,10 @@ public class PlayerControllerFragment extends Fragment {
         com.cappielloantonio.tempo.util.CassetteSaves.refresh(requireContext());
     }
 
-    /** Saved, from the player: the player steps down to its peek and Saved opens. */
+    /** Saved, from the player: the player steps down to its peek and Saved opens in its place, the Library tab. */
     private void openSaved() {
         activity.setBottomSheetInPeek(true);
-        activity.navController.navigate(R.id.savedFragment);
+        activity.openSavedInLibrary();
     }
 
     private void paintSaveKey() {

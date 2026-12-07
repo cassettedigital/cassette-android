@@ -251,6 +251,19 @@ class CassetteSavesTest {
         assertFalse(File(java, "ui/fragment/HomeTabMusicFragment.java").readText().contains("homeSaved"))
     }
 
+    /** Saved is one of Library's places, right after Playlists and always there; the bookmark lands on it there. */
+    @Test
+    fun savedIsALibraryPlace() {
+        val menu = File(res, "menu/library_category_menu.xml").readText()
+        val ids = Regex("""@\+id/(library_menu_[a-z]+)""").findAll(menu).map { it.groupValues[1] }.toList()
+        assertEquals(ids.indexOf("library_menu_playlists") + 1, ids.indexOf("library_menu_saved"))
+        val library = File(java, "ui/fragment/LibraryFragment.java").readText()
+        assertTrue(Regex("""library_menu_saved\) \{[^}]*navigate\(R\.id\.savedFragment\)""").containsMatchIn(library))
+        assertFalse("always shown", Regex("""library_menu_saved\)[^;]*setVisible""").containsMatchIn(library))
+        assertTrue(File(java, "ui/fragment/PlayerControllerFragment.java").readText().contains("activity.openSavedInLibrary();"))
+        assertTrue(File(java, "ui/activity/MainActivity.java").readText().contains("bottomNavigationView.setSelectedItemId(R.id.libraryFragment);"))
+    }
+
     @Test
     fun savedOpensFromThePlayersBookmark() {
         assertTrue(File(res, "navigation/nav_graph.xml").readText().contains("@+id/savedFragment"))

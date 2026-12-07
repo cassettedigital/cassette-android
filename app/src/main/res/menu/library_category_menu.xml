@@ -10,6 +10,11 @@
     <item
         android:id="@+id/library_menu_playlists"
         android:title="@string/library_title_playlist" />
+    <!-- cassette: Saved right after Playlists, always (the founder, 12-07): your saves' own place in the Library tab,
+         even with nothing saved, so a person learns where saves go. It opens the Saved page on its last view. -->
+    <item
+        android:id="@+id/library_menu_saved"
+        android:title="@string/cassette_saved" />
     <!-- cassette: Radio sits after Playlists (iPhone 9f605fd1) -->
     <item
         android:id="@+id/library_menu_radio"

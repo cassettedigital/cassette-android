@@ -311,6 +311,22 @@ public class MainActivity extends BaseActivity {
         NavigationUI.setupWithNavController(bottomNavigationView, navController);
     }
 
+    /**
+     * round 7b (the founder, 12-07): Saved lives in the Library tab, so the player's bookmark, long-pressed, lands
+     * there, as the iPhone's player does (closePopupPlayerAndDisplayInLibraryTab): Library's tab, then Saved on top of
+     * Library itself. Already on Saved, it stays.
+     */
+    public void openSavedInLibrary() {
+        androidx.navigation.NavDestination at = navController.getCurrentDestination();
+        if (at != null && at.getId() == R.id.savedFragment) return;
+        if (bottomNavigationView.getSelectedItemId() != R.id.libraryFragment) {
+            bottomNavigationView.setSelectedItemId(R.id.libraryFragment);
+        } else {
+            navController.popBackStack(R.id.libraryFragment, false);
+        }
+        navController.navigate(R.id.savedFragment);
+    }
+
     public void setBottomNavigationBarVisibility(boolean visibility) {
         if (visibility) {
             bottomNavigationView.setVisibility(View.VISIBLE);
