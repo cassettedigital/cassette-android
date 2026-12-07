@@ -174,7 +174,10 @@ class CassetteNowPlayingTest {
         assertEquals("@dimen/kit_type_mini_title", style("values/typography.xml", "Cassette.Role.MiniTitle")["android:textSize"])
     }
 
-    /** The times, in the kit's exact characters: m:ss played, -m:ss left with a plain hyphen, en dashes unknown. */
+    /**
+     * The times, in the kit's exact characters (NowPlaying.tsx:133-134): m:ss played, always; -m:ss left with a plain
+     * hyphen, or en dashes on the right only while the length is unknown.
+     */
     @Test
     fun theTimesAreTheKits() {
         assertEquals("0:07", CassetteTimes.played(7_400, 30_000))
@@ -182,7 +185,9 @@ class CassetteNowPlayingTest {
         assertEquals("3:41", CassetteTimes.mmss(221_000))
         assertEquals("72:05", CassetteTimes.mmss(4_325_000))
         assertEquals("-0:00", CassetteTimes.left(31_000, 30_000))
-        assertEquals("–:––", CassetteTimes.played(5_000, androidx.media3.common.C.TIME_UNSET))
+        assertEquals("0:05", CassetteTimes.played(5_000, androidx.media3.common.C.TIME_UNSET))
+        assertEquals("0:00", CassetteTimes.played(0, androidx.media3.common.C.TIME_UNSET))
+        assertEquals("0:00", CassetteTimes.played(0, 0))
         assertEquals("–:––", CassetteTimes.left(5_000, androidx.media3.common.C.TIME_UNSET))
         assertEquals("–:––", CassetteTimes.left(0, 0))
         assertEquals('-', CassetteTimes.left(0, 1_000)[0])

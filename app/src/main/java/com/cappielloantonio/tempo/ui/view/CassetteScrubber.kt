@@ -27,8 +27,8 @@ import com.cappielloantonio.tempo.util.CassetteTimes
  * - While it's held, the line thickens to 1.75 times about its own middle, so nothing around it moves: this view
  *   keeps its size, the line is drawn thicker inside it, and the times are their own views under it. Drawn here
  *   rather than through Media3's dot, which would grow a thumb.
- * - Its times ([times]): played at the start, left at the end ("-2:13"), `–:––` on both while the length is unknown,
- *   in the `metadata` role, `kit_space_sm` 8 under the line. While held they follow the finger.
+ * - Its times ([times]): played at the start, always, and left at the end ("-2:13"), or `–:––` there while the length
+ *   is unknown, in the `metadata` role, `kit_space_sm` 8 under the line. While held they follow the finger.
  */
 @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 class CassetteScrubber @JvmOverloads constructor(

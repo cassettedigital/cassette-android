@@ -1,9 +1,9 @@
 package com.cappielloantonio.tempo.util
 
 /**
- * The scrubber's times (round 7b), the kit's Scrubber (`mmss` in NowPlaying.tsx): the time played at the start and the
- * time left at the end, `-m:ss` with a plain hyphen, and `–:––` (en dashes) on both sides while the song's length is
- * unknown.
+ * The scrubber's times (round 7b), the kit's Scrubber (`mmss` in NowPlaying.tsx:133-134): the time played at the
+ * start, always (a song with no length yet reads 0:00), and the time left at the end, `-m:ss` with a plain hyphen, or
+ * `–:––` (en dashes) while the song's length is unknown.
  */
 object CassetteTimes {
     /** The kit's mark for a time it doesn't know: an en dash, a colon and two en dashes. */
@@ -21,9 +21,10 @@ object CassetteTimes {
     @JvmStatic
     fun known(duration: Long): Boolean = duration > 0
 
-    /** The time played, or the unknown mark while the length is unknown. */
+    /** The time played, always: the kit's `mmss(at)`, known length or not. */
     @JvmStatic
-    fun played(position: Long, duration: Long): String = if (known(duration)) mmss(position.coerceIn(0, duration)) else UNKNOWN
+    fun played(position: Long, duration: Long): String =
+        mmss(if (known(duration)) position.coerceIn(0, duration) else position.coerceAtLeast(0))
 
     /** The time left with its plain hyphen ("-2:13"), or the unknown mark. */
     @JvmStatic
