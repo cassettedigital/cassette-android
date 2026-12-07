@@ -16,7 +16,6 @@ import android.view.ViewOutlineProvider
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -26,6 +25,7 @@ import androidx.media3.common.C
 import androidx.media3.session.MediaBrowser
 import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.glide.CustomGlideRequest
+import com.cappielloantonio.tempo.util.CassettePlayKeys
 import com.cappielloantonio.tempo.util.CoverTint
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -63,7 +63,7 @@ class CassetteResumeCard @JvmOverloads constructor(
     private val artist = TextView(context)
     private val track = FrameLayout(context)
     private val fill = View(context)
-    private val disc = ImageButton(context)
+    private val disc = CassettePlayKey(context).apply { job = CassettePlayKey.Job.CARD }
     private val words = LinearLayout(context)
 
     private var onDisc: OnDisc? = null
@@ -120,13 +120,16 @@ class CassetteResumeCard @JvmOverloads constructor(
         // capitals down to the progress line) sits on the disc's line, and a long name stays inside the cover's height
         addView(words, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
             marginStart = dp(PAD + COVER + GAP)
-            marginEnd = dp(PAD + DISC + GAP)
+            marginEnd = dp(PAD + GAP) + resources.getDimensionPixelSize(R.dimen.kit_key_card)
             topMargin = dp(PAD) - nameCapInset()
             bottomMargin = dp(PAD)
         })
-        // the disc on the card's right side, centred: nothing sits on the cover
-        addView(disc, LayoutParams(dp(DISC), dp(DISC), Gravity.END or Gravity.CENTER_VERTICAL).apply {
-            marginEnd = dp(PAD)
+        // the disc on the card's right side, centred: nothing sits on the cover. The one play key at the card's job
+        // (its face the kit's card step, 40, on a 44 hit): its face stays PAD from the card's edge
+        val faceRoom = (resources.getDimensionPixelSize(R.dimen.kit_play_disc_hit) -
+            resources.getDimensionPixelSize(R.dimen.kit_key_card)).coerceAtLeast(0) / 2
+        addView(disc, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL).apply {
+            marginEnd = dp(PAD) - faceRoom
         })
     }
 
@@ -176,12 +179,7 @@ class CassetteResumeCard @JvmOverloads constructor(
     }
 
     private fun buildDisc() {
-        // the frame's card disc (the kit's card step, 40) and its rounded glyph, as today's card drew it
-        disc.background = ContextCompat.getDrawable(context, R.drawable.cs_cream_disc)
-        disc.scaleType = ImageView.ScaleType.FIT_CENTER
-        val surface = TypedValue()
-        context.theme.resolveAttribute(com.google.android.material.R.attr.colorSurface, surface, true)
-        disc.imageTintList = ColorStateList.valueOf(surface.data)
+        // the one play key draws itself (round 7b): the card's face, its glyph and its words
         disc.setOnClickListener {
             onDisc?.onDisc(current)
             // the glyph follows the player as soon as it answers
@@ -291,12 +289,13 @@ class CassetteResumeCard @JvmOverloads constructor(
         if (savedMs > 0 && durationMs > 0) (savedMs.toFloat() / durationMs).coerceIn(0f, 1f) else null
 
     private fun setPlayback(playing: Boolean, progress: Float?) {
-        if (playing != this.playing || disc.drawable == null) {
+        if (playing != this.playing || disc.contentDescription == null) {
             this.playing = playing
-            disc.setImageResource(if (playing) R.drawable.cs_pause_glyph else R.drawable.cs_play_glyph)
-            // the play glyph sits a point right of centre, as on every play disc
-            disc.setPaddingRelative(dp(if (playing) 11f else 12f), dp(11f), dp(11f), dp(11f))
-            disc.contentDescription = context.getString(if (playing) R.string.cassette_pause else R.string.cassette_play)
+            disc.show(
+                if (playing) CassettePlayKeys.Glyph.PAUSE else CassettePlayKeys.Glyph.PLAY,
+                if (playing) R.string.cassette_pause else R.string.cassette_play,
+            )
+            disc.setPlaying(playing)
         }
         wash.isPlaying = playing
         val wasShown = track.visibility == VISIBLE
@@ -398,7 +397,6 @@ class CassetteResumeCard @JvmOverloads constructor(
         private const val PAD = 12f
         private const val GAP = 16f
         private const val COVER = HEIGHT - 2 * PAD
-        private const val DISC = 40f
         private const val PROGRESS = 3f
         private const val PROGRESS_TRACK = 0.14f
         private const val TICK_MS = 1000L

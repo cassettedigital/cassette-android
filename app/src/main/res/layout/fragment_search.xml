@@ -83,37 +83,37 @@
                             android:id="@+id/search_chip_shuffle"
                             style="@style/Cassette.Chip"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_height="@dimen/kit_key_chip"
+                            android:layout_marginEnd="@dimen/kit_space_sm"
                             android:text="@string/cassette_shuffle_all"
                             app:icon="@drawable/ic_lucide_shuffle" />
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/search_chip_albums"
                             style="@style/Cassette.Chip"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_height="@dimen/kit_key_chip"
+                            android:layout_marginEnd="@dimen/kit_space_sm"
                             android:text="@string/library_title_album" />
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/search_chip_playlists"
                             style="@style/Cassette.Chip"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_height="@dimen/kit_key_chip"
+                            android:layout_marginEnd="@dimen/kit_space_sm"
                             android:text="@string/library_title_playlist" />
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/search_chip_genres"
                             style="@style/Cassette.Chip"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_height="@dimen/kit_key_chip"
+                            android:layout_marginEnd="@dimen/kit_space_sm"
                             android:text="@string/cassette_genres" />
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/search_chip_radio"
                             style="@style/Cassette.Chip"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_height="@dimen/kit_key_chip"
+                            android:layout_marginEnd="@dimen/kit_space_sm"
                             android:text="@string/cassette_radio" />
                     </LinearLayout>
                 </HorizontalScrollView>
@@ -221,23 +221,13 @@
                                 tools:text="BON IVER" />
                         </LinearLayout>
 
-                        <FrameLayout
+                        <!-- the one play key at the card's job (round 7b): its face 40, now on the 44 hit it lacked -->
+                        <com.cappielloantonio.tempo.ui.view.CassettePlayKey
                             android:id="@+id/search_top_play"
-                            android:layout_width="@dimen/kit_key_card"
-                            android:layout_height="@dimen/kit_key_card"
-                            android:background="@drawable/cs_cream_disc"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
                             android:contentDescription="@string/cassette_play"
-                            android:foreground="?attr/selectableItemBackgroundBorderless">
-
-                            <ImageView
-                                android:layout_width="17dp"
-                                android:layout_height="17dp"
-                                android:layout_gravity="center"
-                                android:layout_marginStart="1dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/cs_play_glyph"
-                                app:tint="@color/cs_on_fill" />
-                        </FrameLayout>
+                            app:playKeyJob="card" />
                     </LinearLayout>
                 </FrameLayout>
 

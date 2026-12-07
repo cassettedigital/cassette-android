@@ -66,28 +66,12 @@
                 android:maxLines="1" />
         </LinearLayout>
 
-        <!-- the disc, 40dp on a 44dp touch, the card's own size of it -->
-        <FrameLayout
+        <!-- the one play key at the card's job (round 7b): its face 40 on a 44 hit; play, or stop while it plays -->
+        <com.cappielloantonio.tempo.ui.view.CassettePlayKey
             android:id="@+id/on_air_play"
-            android:layout_width="@dimen/kit_play_disc_hit"
-            android:layout_height="@dimen/kit_play_disc_hit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginEnd="14dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:id="@+id/on_air_play_glyph"
-                android:layout_width="@dimen/kit_key_card"
-                android:layout_height="@dimen/kit_key_card"
-                android:layout_gravity="center"
-                android:background="@drawable/cs_cream_disc"
-                android:elevation="2dp"
-                android:importantForAccessibility="no"
-                android:padding="11dp"
-                android:paddingStart="12dp"
-                android:src="@drawable/cs_play_glyph"
-                app:tint="@color/cs_on_fill" />
-        </FrameLayout>
+            app:playKeyJob="card" />
     </LinearLayout>
 </FrameLayout>

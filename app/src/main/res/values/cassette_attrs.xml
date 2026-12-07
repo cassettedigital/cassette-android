@@ -12,5 +12,22 @@
          stacked record heads, the founder, 2026-12-04). -->
     <declare-styleable name="CassettePillRow">
         <attr name="pillRowStretch" format="boolean" />
+        <!-- The row's form, the kit's ActionRow forms (D44): keys (a head's keys, giving way last key first), transport
+             (the player's keys in fixed slots spread evenly, Play in the centre: round 7b) or toolbar (small keys close
+             together, as wide as they are: Up Next's mode keys, round 7b). -->
+        <attr name="pillRowForm" format="enum">
+            <enum name="keys" value="0" />
+            <enum name="transport" value="1" />
+            <enum name="toolbar" value="2" />
+        </attr>
+    </declare-styleable>
+    <!-- The one play key (CassettePlayKey, round 7b): its job picks its face from the kit's steps (player 78, card 40,
+         row 34); the hit, the glyph, the shadow and the squeeze follow. -->
+    <declare-styleable name="CassettePlayKey">
+        <attr name="playKeyJob" format="enum">
+            <enum name="player" value="0" />
+            <enum name="card" value="1" />
+            <enum name="row" value="2" />
+        </attr>
     </declare-styleable>
 </resources>

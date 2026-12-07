@@ -93,12 +93,14 @@
         android:layout_height="wrap_content"
         android:paddingEnd="4dp">
 
-        <include
+        <!-- the one play key at a row's job (round 7b): its face 34 on a 44 hit, over the station's picture row -->
+        <com.cappielloantonio.tempo.ui.view.CassettePlayKey
             android:id="@+id/station_play"
-            layout="@layout/view_play_disc"
-            android:layout_width="@dimen/kit_play_disc_hit"
-            android:layout_height="@dimen/kit_play_disc_hit"
-            android:layout_gravity="center" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:contentDescription="@string/cassette_play"
+            app:playKeyJob="row" />
 
         <ImageView
             android:id="@+id/station_wave"

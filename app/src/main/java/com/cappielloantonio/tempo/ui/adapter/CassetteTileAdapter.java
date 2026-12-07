@@ -94,7 +94,7 @@ public class CassetteTileAdapter extends RecyclerView.Adapter<CassetteTileAdapte
         }
         holder.bind.tileCover.setContentDescription(tile.title);
         holder.bind.tileCover.setOnClickListener(v -> tile.onOpen.run());
-        holder.bind.tilePlayDisc.getRoot().setOnClickListener(v -> tile.onPlay.run());
+        holder.bind.tilePlayDisc.setOnClickListener(v -> tile.onPlay.run());
     }
 
     @Override

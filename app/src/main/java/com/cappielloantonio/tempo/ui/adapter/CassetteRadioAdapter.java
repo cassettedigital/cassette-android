@@ -299,10 +299,10 @@ public class CassetteRadioAdapter extends RecyclerView.Adapter<RecyclerView.View
         h.b.onAirCard.setForeground(on
                 ? new LayerDrawable(new Drawable[]{ripple, ContextCompat.getDrawable(context, R.drawable.cs_on_air_ring)})
                 : ripple);
-        h.b.onAirPlayGlyph.setImageResource(on ? R.drawable.cs_stop_glyph : R.drawable.cs_play_glyph);
-        int pad = Math.round(11 * context.getResources().getDisplayMetrics().density);
-        h.b.onAirPlayGlyph.setPaddingRelative(on ? pad : pad + Math.round(context.getResources().getDisplayMetrics().density), pad, pad, pad);
-        h.b.onAirPlay.setContentDescription(context.getString(on ? R.string.cassette_stop_station : R.string.cassette_tune_in_to, station.getName()));
+        // the one play key: stop while this station plays, play otherwise, and its words say which station
+        h.b.onAirPlay.show(on ? com.cappielloantonio.tempo.util.CassettePlayKeys.Glyph.STOP : com.cappielloantonio.tempo.util.CassettePlayKeys.Glyph.PLAY,
+                context.getString(on ? R.string.cassette_stop_station : R.string.cassette_tune_in_to, station.getName()));
+        h.b.onAirPlay.setPlaying(on);
         h.b.onAirCard.setContentDescription(station.getName() + ", " + now + (meta.isEmpty() ? "" : ", " + meta));
 
         h.b.onAirCard.setOnClickListener(v -> listener.onOpen(station));
@@ -406,8 +406,8 @@ public class CassetteRadioAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
         paintPlaying(holder, station);
         holder.itemView.setOnClickListener(v -> listener.onOpen(station));
-        b.stationPlay.getRoot().setOnClickListener(v -> listener.onDisc(station, isOn(station)));
-        b.stationPlay.getRoot().setContentDescription(context.getString(R.string.cassette_tune_in_to, station.getName()));
+        b.stationPlay.setOnClickListener(v -> listener.onDisc(station, isOn(station)));
+        b.stationPlay.setContentDescription(context.getString(R.string.cassette_tune_in_to, station.getName()));
         holder.itemView.setOnLongClickListener(v -> {
             listener.onMenu(v, station);
             return true;
@@ -419,7 +419,7 @@ public class CassetteRadioAdapter extends RecyclerView.Adapter<RecyclerView.View
         ItemRadioStationBinding b = holder.bind;
         boolean on = isOn(station);
         b.stationName.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), on ? R.color.cs_accent_text : R.color.cs_ink));
-        b.stationPlay.getRoot().setVisibility(on ? View.GONE : View.VISIBLE);
+        b.stationPlay.setVisibility(on ? View.GONE : View.VISIBLE);
         b.stationWave.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 

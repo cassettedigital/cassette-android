@@ -66,7 +66,7 @@ public class CassetteRecordTileAdapter extends RecyclerView.Adapter<CassetteReco
                 .into(holder.bind.tileCover);
         holder.bind.tileCover.setContentDescription(album.getName());
         holder.bind.tileCover.setOnClickListener(v -> listener.onOpen(album));
-        holder.bind.tilePlayDisc.getRoot().setOnClickListener(v -> listener.onPlay(album));
+        holder.bind.tilePlayDisc.setOnClickListener(v -> listener.onPlay(album));
     }
 
     @Override
