@@ -140,8 +140,9 @@ object CassetteCar {
         id == ALBUMS -> phone().albums.map { albumRow(it) }
         id == ARTISTS -> phone().let { p -> p.artists.map { (key, name) -> artistRow(key, name, p.albumsBy(key)) } }
         id == PLAYLISTS -> listOfNotNull(
-            // round Save: "Saved songs" pinned first, your own saved songs on this phone (the founder, 12-05)
-            if (savedSongs(app).isEmpty()) null
+            // round Save: "Saved songs" pinned first, your own saved songs on this phone (the founder, 12-05), once
+            // there are enough of them to be a playlist (CassetteSavedSongs.MIN_SONGS, 12-07)
+            if (!CassetteSavedSongs.shows(savedSongs(app).size)) null
             else folder(app.getString(com.cappielloantonio.tempo.R.string.cassette_saved_songs_playlist),
                 PLAYLIST + CassetteSavedSongs.ID, MediaMetadata.MEDIA_TYPE_PLAYLIST,
                 artwork = CassetteCarArt.glyph("bookmark"))

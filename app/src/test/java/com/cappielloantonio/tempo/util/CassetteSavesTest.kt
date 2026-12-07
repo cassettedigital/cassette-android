@@ -243,6 +243,19 @@ class CassetteSavesTest {
         assertFalse("no cloud mirror that skips songs not downloaded", favorites.contains("mirrorCloudFavorite"))
     }
 
+    /** "Saved songs" shows from 15 songs, the bar a made-for-you playlist clears (made-for-you.ts MIX_MIN_SONGS). */
+    @Test
+    fun savedSongsShowsFromFifteen() {
+        assertEquals(15, CassetteSavedSongs.MIN_SONGS)
+        assertFalse(CassetteSavedSongs.shows(0))
+        assertFalse(CassetteSavedSongs.shows(14))
+        assertTrue(CassetteSavedSongs.shows(15))
+        assertTrue(CassetteSavedSongs.shows(16))
+        val car = File(java, "util/CassetteCar.kt").readText()
+        assertTrue("Android Auto asks the same bar", car.contains("CassetteSavedSongs.shows(savedSongs(app).size)"))
+        assertTrue(File(java, "util/CassetteSavedSongs.kt").readText().contains("if (!shows(count)) return rest"))
+    }
+
     /** Saved is never on Home (the founder, 12-07): no shelf, no wiring. */
     @Test
     fun homeHasNoSavedShelf() {

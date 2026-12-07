@@ -10,12 +10,24 @@ import com.cappielloantonio.tempo.subsonic.models.Playlist
 /**
  * cassette round Save (the founder, 12-05): Saved › Yours › Songs is the saved-songs playlist, the founder's
  * catch-all of every song you like, without records leaking in. It is pinned first in Playlists as "Saved songs" (and
- * first in Android Auto's playlists), the same list: your own saved songs, newest first. It holds your own songs
- * only, so the library rule holds.
+ * first in Android Auto's playlists) once it holds [MIN_SONGS], the same list: your own saved songs, newest first. It
+ * holds your own songs only, so the library rule holds.
  */
 object CassetteSavedSongs {
     /** The pinned entry's id: never a cloud playlist's. */
     const val ID = "cassette-saved-songs"
+
+    /**
+     * "Saved songs" shows from this many songs (the founder, 12-07: "maybe a 'saved' playlist if you had enough"):
+     * the bar a made-for-you playlist must clear to be shown, MIX_MIN_SONGS = 15 in
+     * apps/cassette/src/lib/taste/made-for-you.ts:302. Below it, your saved songs play from Library › Saved › Yours ›
+     * Songs. Playlists and Android Auto both ask [shows].
+     */
+    const val MIN_SONGS = 15
+
+    /** Whether "Saved songs" shows for [count] songs. */
+    @JvmStatic
+    fun shows(count: Int): Boolean = count >= MIN_SONGS
 
     @JvmStatic
     fun isPinned(playlist: Playlist?): Boolean = playlist?.id == ID
@@ -47,12 +59,12 @@ object CassetteSavedSongs {
     fun onPhone(read: CassetteSaves.Read): List<Download> =
         CassetteSaves.view(read, CassetteSaves.Whose.YOURS, CassetteSaves.What.SONGS).mapNotNull { onPhone(it).firstOrNull() }
 
-    /** [playlists] with "Saved songs" pinned first, while you have any. */
+    /** [playlists] with "Saved songs" pinned first, once you have [MIN_SONGS]. */
     @JvmStatic
     fun pinned(context: Context, playlists: List<Playlist>): List<Playlist> {
         val rest = playlists.filter { it.id != ID }
         val count = songs(context).size
-        if (count == 0) return rest
+        if (!shows(count)) return rest
         val saved = Playlist(ID).apply {
             name = context.getString(R.string.cassette_saved_songs_playlist)
             songCount = count
