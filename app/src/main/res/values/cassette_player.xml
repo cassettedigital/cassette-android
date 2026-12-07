@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette round 7b: what Cassette tells Media3's player keys. -->
+<resources>
+    <!-- A disabled key fades to the kit's Opacity.disabled (kit_opacity_disabled 0.4), as a percentage: Media3 fades
+         Previous, Next, the seek keys and Play by this when there's nothing for them to do (its own is 33). A test
+         holds it to the kit. -->
+    <integer name="exo_media_button_opacity_percentage_disabled">40</integer>
+</resources>

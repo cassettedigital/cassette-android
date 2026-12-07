@@ -228,236 +228,155 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/player_media_title_label" />
 
-    <TextView
-        android:id="@+id/exo_position"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginStart="24dp"
-        android:paddingBottom="4dp"
-        android:text="@string/label_placeholder"
-        android:fontFamily="@font/dm_mono"
-        android:textColor="@color/cs_ink3"
-        android:textSize="12sp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/exo_progress" />
-
-    <androidx.media3.ui.DefaultTimeBar
+    <!-- cassette round 7b: the kit's Scrubber. Media3's time bar, drawn as the kit's line (CassetteScrubber), with
+         its own times under it: the time played and the time left ("-2:13"), "–:––" while the length is unknown. -->
+    <com.cappielloantonio.tempo.ui.view.CassetteScrubber
         android:id="@id/exo_progress"
+        style="@style/Cassette.Scrubber"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="@dimen/kit_space_xl"
         android:layout_marginTop="20dp"
-        android:layout_marginEnd="16dp"
-        app:bar_height="4dp"
-        app:scrubber_enabled_size="12dp"
-        app:buffered_color="@color/cs_hairline"
+        android:layout_marginEnd="@dimen/kit_space_xl"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/player_radio_when"
-        app:played_color="@color/cs_tint_neutral_text"
-        app:scrubber_color="@color/cs_tint_neutral_text"
-        app:unplayed_color="@color/cs_hairline" />
+        app:layout_constraintTop_toBottomOf="@+id/player_radio_when" />
 
+    <!-- the times hang from the scrubber's top: CassetteScrubber.times sets the room, the kit's 12 + 4 + 8 -->
     <TextView
-        android:id="@+id/exo_duration"
+        android:id="@+id/player_time_played"
+        style="@style/Cassette.Role.Metadata"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginEnd="24dp"
-        android:paddingBottom="4dp"
-        android:text="@string/label_placeholder"
-        android:fontFamily="@font/dm_mono"
-        android:textColor="@color/cs_ink3"
-        android:textSize="12sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/exo_progress" />
+        app:layout_constraintStart_toStartOf="@id/exo_progress"
+        app:layout_constraintTop_toTopOf="@id/exo_progress" />
 
-    <!-- cassette: a station is live: no scrubber, a live dot (iPhone 316d011a) -->
+    <TextView
+        android:id="@+id/player_time_left"
+        style="@style/Cassette.Role.Metadata"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="@id/exo_progress"
+        app:layout_constraintTop_toTopOf="@id/exo_progress" />
+
+    <!-- cassette: a station is live: no scrubber, a live dot (iPhone 316d011a), on the metadata role -->
     <TextView
         android:id="@+id/player_live_label"
-        style="@style/Cassette.Role.Meta"
+        style="@style/Cassette.Role.Metadata"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
+        android:layout_marginStart="@dimen/kit_space_xl"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/exo_progress"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/exo_progress" />
 
-    <View
-        android:id="@+id/placeholder_view_left"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginStart="24dp"
-        app:layout_constraintBottom_toBottomOf="@+id/placeholder_view_middle_left"
-        app:layout_constraintEnd_toStartOf="@+id/placeholder_view_middle_left"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/placeholder_view_middle_left" />
-
-    <View
-        android:id="@+id/placeholder_view_middle_left"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        app:layout_constraintBottom_toBottomOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintEnd_toStartOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintStart_toEndOf="@id/placeholder_view_left"
-        app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view" />
-
-    <View
-        android:id="@+id/player_play_pause_placeholder_view"
-        android:layout_width="70dp"
-        android:layout_height="70dp"
-        android:layout_marginTop="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/player_quick_action_view"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/exo_progress"
-        app:layout_constraintVertical_bias=".45" />
-
-    <View
-        android:id="@+id/placeholder_view_middle_right"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        app:layout_constraintBottom_toBottomOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintEnd_toStartOf="@id/placeholder_view_right"
-        app:layout_constraintStart_toEndOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view" />
-
-    <View
-        android:id="@+id/placeholder_view_right"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginEnd="24dp"
-        app:layout_constraintBottom_toBottomOf="@+id/placeholder_view_middle_right"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/placeholder_view_middle_right"
-        app:layout_constraintTop_toTopOf="@+id/placeholder_view_middle_right" />
-
-    <Button
-        android:id="@+id/player_playback_speed_button"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_marginStart="24dp"
-        android:insetLeft="0dp"
-        android:insetTop="0dp"
-        android:insetRight="0dp"
-        android:insetBottom="0dp"
-        app:cornerRadius="30dp"
-        app:layout_constraintBottom_toBottomOf="@+id/placeholder_view_middle_left"
-        app:layout_constraintEnd_toStartOf="@+id/placeholder_view_middle_left"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/placeholder_view_middle_left"
-        app:tint="@color/cs_ink" />
-
-    <ImageButton
-        android:id="@+id/exo_rew"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_replay"
-        android:contentDescription="@string/cassette_back_15"
-        app:layout_constraintBottom_toBottomOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintEnd_toStartOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintStart_toEndOf="@id/placeholder_view_left"
-        app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view"
-        app:tint="@color/cs_ink" />
-
-    <ImageButton
-        android:id="@+id/exo_prev"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:padding="6dp"
-        android:contentDescription="@string/cassette_previous"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:scaleType="fitCenter"
-        app:layout_constraintBottom_toBottomOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintEnd_toStartOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintStart_toEndOf="@id/placeholder_view_left"
-        app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view"
-        app:srcCompat="@drawable/ic_skip_previous"
-        app:tint="@color/cs_ink" />
-
-    <!-- cassette: on a station, Go to album right of Stop. Round Save: the station's own Save left this
-         row for its page and its long-press, so Stop stands alone at the centre. -->
-    <ImageButton
-        android:id="@+id/player_radio_album"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:padding="12dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/song_bottom_sheet_go_to_album"
-        android:scaleType="fitCenter"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintEnd_toStartOf="@id/placeholder_view_right"
-        app:layout_constraintStart_toEndOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view"
-        app:srcCompat="@drawable/ic_lucide_disc"
-        app:tint="@color/cs_ink" />
-
-    <!-- cassette: the 78dp cream play disc (kit component.playerDisc) -->
-    <ImageButton
-        android:id="@id/exo_play_pause"
-        android:layout_width="@dimen/kit_key_player"
-        android:layout_height="@dimen/kit_key_player"
-        android:background="@drawable/cs_cream_disc"
-        android:contentDescription="@string/cassette_play"
-        android:elevation="2dp"
-        android:padding="22dp"
-        android:scaleType="fitCenter"
-        android:layout_marginTop="0dp"
+    <!-- cassette round 7b: the kit's PlayerTransport, a key row in its transport form (CassettePillRow): slots spread
+         evenly, Play in the middle one. Previous or the seek back key take turns in the slot left of Play, Next, the
+         seek on key or a station's album key in the slot right of it, so a key Media3 hides leaves its slot empty
+         and Play never moves. A podcast's speed and skip-silence keys are slots of their own at the ends, there only
+         in a podcast (PlayerControllerFragment.setMediaControllerUI). -->
+    <com.cappielloantonio.tempo.ui.view.CassettePillRow
+        android:id="@+id/player_transport"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/kit_space_xl"
+        android:layout_marginEnd="@dimen/kit_space_xl"
         app:layout_constraintBottom_toTopOf="@+id/player_quick_action_view"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/exo_progress"
         app:layout_constraintVertical_bias=".45"
-        app:tint="@color/cs_on_fill" />
+        app:pillRowForm="transport">
 
-    <ImageButton
-        android:id="@+id/exo_next"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:padding="6dp"
-        android:contentDescription="@string/cassette_next"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:scaleType="fitCenter"
-        app:layout_constraintBottom_toBottomOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintEnd_toStartOf="@id/placeholder_view_right"
-        app:layout_constraintStart_toEndOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view"
-        app:srcCompat="@drawable/ic_skip_next"
-        app:tint="@color/cs_ink" />
+        <Button
+            android:id="@+id/player_playback_speed_button"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="@dimen/kit_player_disc_side_key"
+            android:layout_height="@dimen/kit_player_disc_side_key"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:visibility="gone"
+            app:cornerRadius="@dimen/kit_player_disc_side_key"
+            app:tint="@color/cs_ink" />
 
-    <ImageButton
-        android:id="@+id/exo_ffwd"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:scaleType="fitCenter"
-        app:layout_constraintBottom_toBottomOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintEnd_toStartOf="@id/placeholder_view_right"
-        app:layout_constraintStart_toEndOf="@+id/player_play_pause_placeholder_view"
-        app:layout_constraintTop_toTopOf="@+id/player_play_pause_placeholder_view"
-        app:srcCompat="@drawable/ic_forward"
-        app:tint="@color/cs_ink" />
+        <FrameLayout
+            android:id="@+id/player_transport_back"
+            android:layout_width="@dimen/kit_player_disc_side_key"
+            android:layout_height="@dimen/kit_player_disc_side_key">
 
-    <ToggleButton
-        android:id="@+id/player_skip_silence_toggle_button"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginEnd="24dp"
-        android:background="@drawable/button_skip_silence_selector"
-        android:text=""
-        android:textOff=""
-        android:textOn=""
-        app:layout_constraintBottom_toBottomOf="@+id/placeholder_view_middle_right"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/placeholder_view_middle_right"
-        app:layout_constraintTop_toTopOf="@+id/placeholder_view_middle_right"
-        app:tint="@color/cs_ink" />
+            <com.cappielloantonio.tempo.ui.view.CassetteTransportKey
+                android:id="@+id/exo_rew"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/cassette_back_15"
+                android:src="@drawable/ic_replay" />
+
+            <com.cappielloantonio.tempo.ui.view.CassetteTransportKey
+                android:id="@+id/exo_prev"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/cassette_previous"
+                android:src="@drawable/ic_skip_previous" />
+        </FrameLayout>
+
+        <!-- the one play key at the player's job (78), which Media3 drives as exo_play_pause -->
+        <com.cappielloantonio.tempo.ui.view.CassettePlayKey
+            android:id="@id/exo_play_pause"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/cassette_play"
+            app:playKeyJob="player" />
+
+        <FrameLayout
+            android:id="@+id/player_transport_on"
+            android:layout_width="@dimen/kit_player_disc_side_key"
+            android:layout_height="@dimen/kit_player_disc_side_key">
+
+            <com.cappielloantonio.tempo.ui.view.CassetteTransportKey
+                android:id="@+id/exo_next"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/cassette_next"
+                android:src="@drawable/ic_skip_next" />
+
+            <com.cappielloantonio.tempo.ui.view.CassetteTransportKey
+                android:id="@+id/exo_ffwd"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/cassette_forward_15"
+                android:src="@drawable/ic_forward" />
+
+            <!-- cassette: on a station, Go to album right of Stop. Round Save: the station's own Save left this
+                 row for its page and its long-press, so Stop stands alone at the centre. -->
+            <com.cappielloantonio.tempo.ui.view.CassetteTransportKey
+                android:id="@+id/player_radio_album"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/song_bottom_sheet_go_to_album"
+                android:src="@drawable/ic_lucide_disc"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/player_skip_silence_slot"
+            android:layout_width="@dimen/kit_player_disc_side_key"
+            android:layout_height="@dimen/kit_player_disc_side_key"
+            android:visibility="gone">
+
+            <ToggleButton
+                android:id="@+id/player_skip_silence_toggle_button"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:background="@drawable/button_skip_silence_selector"
+                android:text=""
+                android:textOff=""
+                android:textOn="" />
+        </FrameLayout>
+    </com.cappielloantonio.tempo.ui.view.CassettePillRow>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/player_quick_action_view"

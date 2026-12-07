@@ -1,0 +1,61 @@
+package com.cappielloantonio.tempo.ui.view
+
+import android.content.Context
+import android.util.AttributeSet
+import androidx.appcompat.widget.AppCompatImageButton
+import androidx.core.content.ContextCompat
+import com.cappielloantonio.tempo.R
+
+/**
+ * A player key beside the play key (round 7b): Previous, Next, the seek keys and a station's album key, the kit's
+ * PlayerTransport side key (`.side`). Its box is `kit_player_disc_side_key` 56 and its glyph `kit_player_disc_side` 28,
+ * in the ink, centred; it squeezes to the kit's 0.92 while pressed. Disabled, it fades to the kit's
+ * `Opacity.disabled`: Media3 fades its own keys by `exo_media_button_opacity_percentage_disabled`, which Cassette
+ * sets to the same 40 (values/cassette_player.xml); a key Media3 doesn't drive calls [setUsable].
+ *
+ * Media3 still finds `exo_prev`, `exo_next`, `exo_rew` and `exo_ffwd` by their ids, sets their pictures and words
+ * and shows or hides them; the key only draws.
+ */
+class CassetteTransportKey @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = androidx.appcompat.R.attr.imageButtonStyle,
+) : AppCompatImageButton(context, attrs, defStyleAttr) {
+
+    private val box = resources.getDimensionPixelSize(R.dimen.kit_player_disc_side_key)
+    private val glyph = resources.getDimensionPixelSize(R.dimen.kit_player_disc_side)
+
+    init {
+        val ripple = android.util.TypedValue()
+        context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+        setBackgroundResource(ripple.resourceId)
+        scaleType = ScaleType.FIT_CENTER
+        imageTintList = ContextCompat.getColorStateList(context, R.color.cs_ink)
+        val side = (box - glyph) / 2
+        setPadding(side, side, box - glyph - side, box - glyph - side)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        setMeasuredDimension(resolveSize(box, widthMeasureSpec), resolveSize(box, heightMeasureSpec))
+    }
+
+    /** A key Media3 doesn't drive (the station's album key): usable, or faded to the kit's disabled. */
+    fun setUsable(usable: Boolean) {
+        isEnabled = usable
+        alpha = if (usable) 1f else androidx.core.content.res.ResourcesCompat.getFloat(resources, R.dimen.kit_opacity_disabled)
+    }
+
+    override fun drawableStateChanged() {
+        super.drawableStateChanged()
+        // the kit's side key squeezes to 0.92 while pressed (`.side:active`)
+        val to = if (isPressed) PRESSED else 1f
+        if (scaleX != to) {
+            animate().scaleX(to).scaleY(to).setDuration(resources.getInteger(R.integer.kit_motion_quick).toLong()).start()
+        }
+    }
+
+    companion object {
+        /** The kit's side key while pressed (`.side:active { transform: scale(0.92) }`). */
+        const val PRESSED = 0.92f
+    }
+}

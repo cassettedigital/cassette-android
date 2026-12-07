@@ -19,7 +19,7 @@
 
     <TextView
         android:id="@+id/player_header_media_title_label"
-        style="@style/Cassette.Role.TileLabel"
+        style="@style/Cassette.Role.MiniTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:ellipsize="end"
@@ -34,8 +34,7 @@
 
     <TextView
         android:id="@+id/player_header_media_artist_label"
-        style="@style/LabelCardSubtitle"
-        android:textSize="14sp"
+        style="@style/Cassette.Role.Metadata"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:ellipsize="end"
@@ -141,13 +140,13 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- the progress line in the record's colour, inset like the iPhone's (kit miniScrubber) -->
+    <!-- the progress line in the record's colour, the kit's miniScrubber (round 7b reads it): its track and its inset -->
     <SeekBar
         android:id="@+id/player_header_seek_bar"
         android:layout_width="0dp"
-        android:layout_height="3dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
+        android:layout_height="@dimen/kit_mini_scrubber_track"
+        android:layout_marginStart="@dimen/kit_mini_scrubber_inset"
+        android:layout_marginEnd="@dimen/kit_mini_scrubber_inset"
         android:layout_marginBottom="6dp"
         android:background="@android:color/transparent"
         android:progressBackgroundTint="@color/cs_hairline"

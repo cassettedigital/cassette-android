@@ -603,6 +603,8 @@
     <string name="cassette_previous">Previous</string>
     <string name="cassette_next">Next</string>
     <string name="cassette_back_15">Back 15 seconds</string>
+    <!-- the seek on key's words until Media3 names it by its amount (it lacked any, round 7b) -->
+    <string name="cassette_forward_15">Forward 15 seconds</string>
     <string name="cassette_up_next">Up Next</string>
     <string name="cassette_up_next_station">A live station has nothing next.</string>
     <string name="cassette_repeat">Repeat</string>
@@ -623,6 +625,12 @@
         <item quantity="other">%d playlists</item>
     </plurals>
     <string name="cassette_keep_playing">Keep playing</string>
+    <!-- Up Next's mode keys say their state apart from their name, as the kit's QueueModes names it (round 7b) -->
+    <string name="cassette_mode_on">On</string>
+    <string name="cassette_mode_off">Off</string>
+    <string name="cassette_repeat_all">All</string>
+    <string name="cassette_repeat_this_song">This song</string>
+    <string name="cassette_keep_playing_waiting">Waiting while repeat is on</string>
     <string name="cassette_then">Then: %1$s</string>
     <string name="cassette_account_name">Name</string>
     <string name="cassette_account_email">Email</string>

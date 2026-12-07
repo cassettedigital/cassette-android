@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- cassette round 7b: the kit's chip ring, the ink at 38% (chip.module.css: color-mix(in srgb, ink 38%, transparent)) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.38" android:color="@color/cs_ink" />
+</selector>

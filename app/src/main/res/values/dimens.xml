@@ -12,4 +12,7 @@
     <dimen name="radius">2dp</dimen>
     <dimen name="dots_height">2dp</dimen>
     <dimen name="downloaded_item_padding">12dp</dimen>
+    <!-- the scrubber's touch height (round 7b): the kit's line, kit_scrubber_track 4, with kit_scrubber_hit_extra 12
+         above and below it. Media3 reads one height, so the sum is written here; a test holds it to the kit. -->
+    <dimen name="cs_scrubber_hit">28dp</dimen>
 </resources>

@@ -146,6 +146,16 @@ public class PlayerControllerFragment extends Fragment {
         playerTrackInfo = bind.getRoot().findViewById(R.id.player_info_track);
         // portrait only: the landscape layout has no ⋮
         playerMoreButton = bind.getRoot().findViewById(R.id.player_more_button);
+        // round 7b: the kit's Scrubber writes its own times under its line (played, and the time left)
+        com.cappielloantonio.tempo.ui.view.CassetteScrubber scrubber = bind.getRoot().findViewById(R.id.exo_progress);
+        scrubber.times(bind.getRoot().findViewById(R.id.player_time_played), bind.getRoot().findViewById(R.id.player_time_left));
+    }
+
+    /** The play key is selected only while its music plays, as the kit's PlayKey is pressed only then. */
+    private void markPlaying(boolean playing) {
+        if (bind == null) return;
+        com.cappielloantonio.tempo.ui.view.CassettePlayKey key = bind.getRoot().findViewById(R.id.exo_play_pause);
+        if (key != null) key.setPlaying(playing);
     }
 
     // ------------------------------------------------------------------
@@ -167,11 +177,11 @@ public class PlayerControllerFragment extends Fragment {
         android.widget.TextView stationLine = root.findViewById(R.id.player_station_line);
         android.widget.TextView whenLine = root.findViewById(R.id.player_radio_when);
         android.widget.TextView live = root.findViewById(R.id.player_live_label);
-        ImageButton album = root.findViewById(R.id.player_radio_album);
+        com.cappielloantonio.tempo.ui.view.CassetteTransportKey album = root.findViewById(R.id.player_radio_album);
         ImageButton key = root.findViewById(R.id.exo_play_pause);
         if (key != null) paintStopKey(key, radio);
         if (stationLine == null) return; // the landscape layout carries none of this
-        for (int id : new int[]{R.id.exo_progress, R.id.exo_position, R.id.exo_duration}) {
+        for (int id : new int[]{R.id.exo_progress, R.id.player_time_played, R.id.player_time_left}) {
             View v = root.findViewById(id);
             if (v != null) v.setVisibility(radio ? View.INVISIBLE : View.VISIBLE);
         }
@@ -210,8 +220,7 @@ public class PlayerControllerFragment extends Fragment {
         live.setText(dot);
 
         boolean hasAlbum = extras.getString(CassetteRadioLive.ALBUM_SLUG) != null;
-        album.setEnabled(hasAlbum);
-        album.setAlpha(hasAlbum ? 1f : 0.35f);
+        album.setUsable(hasAlbum);
         album.setOnClickListener(v -> openRadioAlbum());
     }
 
@@ -357,6 +366,7 @@ public class PlayerControllerFragment extends Fragment {
         setMediaInfo(mediaBrowser.getMediaMetadata());
         updateControlAccents(mediaBrowser);
         liftRoom(mediaBrowser.isPlaying());
+        markPlaying(mediaBrowser.isPlaying());
 
         mediaBrowser.addListener(new Player.Listener() {
             @Override
@@ -375,6 +385,7 @@ public class PlayerControllerFragment extends Fragment {
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
                 liftRoom(isPlaying);
+                markPlaying(isPlaying);
             }
 
             @Override
@@ -509,7 +520,7 @@ public class PlayerControllerFragment extends Fragment {
                     bind.getRoot().setShowFastForwardButton(true);
                     bind.getRoot().setRepeatToggleModes(RepeatModeUtil.REPEAT_TOGGLE_MODE_NONE);
                     bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.VISIBLE);
-                    bind.getRoot().findViewById(R.id.player_skip_silence_toggle_button).setVisibility(View.VISIBLE);
+                    bind.getRoot().findViewById(R.id.player_skip_silence_slot).setVisibility(View.VISIBLE);
                     bind.getRoot().findViewById(R.id.button_favorite).setVisibility(View.GONE);
                     if (playerMoreButton != null) playerMoreButton.setVisibility(View.GONE);
                     setPlaybackParameters(mediaBrowser);
@@ -522,7 +533,7 @@ public class PlayerControllerFragment extends Fragment {
                     bind.getRoot().setShowFastForwardButton(false);
                     bind.getRoot().setRepeatToggleModes(RepeatModeUtil.REPEAT_TOGGLE_MODE_NONE);
                     bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.GONE);
-                    bind.getRoot().findViewById(R.id.player_skip_silence_toggle_button).setVisibility(View.GONE);
+                    bind.getRoot().findViewById(R.id.player_skip_silence_slot).setVisibility(View.GONE);
                     bind.getRoot().findViewById(R.id.button_favorite).setVisibility(View.GONE);
                     if (playerMoreButton != null) playerMoreButton.setVisibility(View.GONE);
                     setPlaybackParameters(mediaBrowser);
@@ -536,7 +547,7 @@ public class PlayerControllerFragment extends Fragment {
                     bind.getRoot().setShowFastForwardButton(false);
                     bind.getRoot().setRepeatToggleModes(RepeatModeUtil.REPEAT_TOGGLE_MODE_ALL | RepeatModeUtil.REPEAT_TOGGLE_MODE_ONE);
                     bind.getRoot().findViewById(R.id.player_playback_speed_button).setVisibility(View.GONE);
-                    bind.getRoot().findViewById(R.id.player_skip_silence_toggle_button).setVisibility(View.GONE);
+                    bind.getRoot().findViewById(R.id.player_skip_silence_slot).setVisibility(View.GONE);
                     bind.getRoot().findViewById(R.id.button_favorite).setVisibility(View.GONE);
                     if (playerMoreButton != null) playerMoreButton.setVisibility(View.VISIBLE);
                     resetPlaybackParameters(mediaBrowser);

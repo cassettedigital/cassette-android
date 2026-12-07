@@ -317,6 +317,20 @@
         <item name="android:letterSpacing">@dimen/kit_type_row_title_tracking</item>
         <item name="android:textColor">@color/cs_ink</item>
     </style>
+    <!-- cassette round 7b: the mini player's title, the kit's miniTitle: the display face at 600, 15 -->
+    <style name="Cassette.Role.MiniTitle" parent="">
+        <item name="fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:textSize">@dimen/kit_type_mini_title</item>
+        <item name="android:letterSpacing">@dimen/kit_type_mini_title_tracking</item>
+        <item name="android:textColor">@color/cs_ink</item>
+    </style>
+    <!-- cassette round 7b: the answer at its compact size, the kit's answerCompact (20): a row's line in the record's
+         tint (Up Next's THEN card), as the iPhone's KeepPlayingAlbumCell draws it -->
+    <style name="Cassette.Role.AnswerCompact" parent="Cassette.Role.Answer">
+        <item name="android:textSize">@dimen/kit_type_answer_compact</item>
+        <item name="android:letterSpacing">@dimen/kit_type_answer_compact_tracking</item>
+    </style>
     <style name="Cassette.Role.Metadata" parent="">
         <item name="fontFamily">@font/dm_mono_medium</item>
         <item name="android:fontFamily">@font/dm_mono_medium</item>

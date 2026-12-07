@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.util.CassetteRowForms
 import com.google.android.material.button.MaterialButton
 
 /**
@@ -22,6 +23,16 @@ import com.google.android.material.button.MaterialButton
  * A stretched row (`app:pillRowStretch`, the phones' stacked record heads) lays its keys as equal parts of its whole
  * width, the key gap apart, each with its words: build 8's halves, at today's keys (the founder, 2026-12-04). Only on a
  * screen too narrow for a part to hold a key's words does the last key give way to its glyph; a word is never cut.
+ *
+ * Round 7b adds the kit's two other forms (`app:pillRowForm`):
+ * - transport, the player's keys (the kit's PlayerTransport, `justify-content: space-evenly`): each child is a slot at
+ *   its own width, the room left over shared evenly before, between and after them. A slot holds its key, or the keys
+ *   that take turns in it (Previous or the seek back key; Next, the seek on key or a station's album key), so a key
+ *   Media3 hides for a moment leaves its slot empty and Play, in the middle slot, never moves. A slot that comes and
+ *   goes with a mode (a podcast's speed and skip-silence keys, at the row's two ends) is a child of its own, and goes
+ *   GONE with it. Slots too wide for the row together sit side by side on its middle, reaching into its margins.
+ * - toolbar, small keys close together (Up Next's mode keys): each at its own width, `kit_space_xs` 4 apart, never
+ *   giving way, the row as wide as its keys.
  */
 class CassettePillRow @JvmOverloads constructor(
     context: Context,
@@ -35,6 +46,12 @@ class CassettePillRow @JvmOverloads constructor(
     private val glyph = resources.getDimensionPixelSize(R.dimen.kit_key_glyph)
     private val pad = resources.getDimensionPixelSize(R.dimen.kit_key_pad)
     private val gap = resources.getDimensionPixelSize(R.dimen.kit_key_gap)
+
+    /** The kit's ActionRow forms: keys (the head's), transport (the player's), toolbar (small keys close together). */
+    enum class Form { KEYS, TRANSPORT, TOOLBAR }
+
+    var form = Form.KEYS
+        private set
 
     /** Equal parts of the row's whole width, each key with its words: a phone's stacked record head. */
     var stretch = false
@@ -50,7 +67,46 @@ class CassettePillRow @JvmOverloads constructor(
         showDividers = SHOW_DIVIDER_MIDDLE
         val a = context.obtainStyledAttributes(attrs, R.styleable.CassettePillRow)
         stretch = a.getBoolean(R.styleable.CassettePillRow_pillRowStretch, false)
+        form = Form.values()[a.getInt(R.styleable.CassettePillRow_pillRowForm, Form.KEYS.ordinal)]
         a.recycle()
+        when (form) {
+            Form.TRANSPORT -> showDividers = SHOW_DIVIDER_NONE
+            Form.TOOLBAR -> dividerDrawable = GradientDrawable().apply {
+                setSize(resources.getDimensionPixelSize(R.dimen.kit_space_xs), 0)
+            }
+            Form.KEYS -> Unit
+        }
+        if (form != Form.KEYS) gravity = android.view.Gravity.CENTER_VERTICAL
+    }
+
+    /** The slots that take room: every child but a GONE one (a mode's slot that isn't in play). */
+    private fun slots(): List<android.view.View> =
+        (0 until childCount).map { getChildAt(it) }.filter { it.visibility != GONE }
+
+    private fun measureTransport(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        var tallest = 0
+        var wide = 0
+        for (s in slots()) {
+            measureChild(s, widthMeasureSpec, heightMeasureSpec)
+            tallest = maxOf(tallest, s.measuredHeight)
+            wide += s.measuredWidth
+        }
+        val w = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) wide + paddingLeft + paddingRight
+        else MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(w, resolveSize(tallest + paddingTop + paddingBottom, heightMeasureSpec))
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        if (form != Form.TRANSPORT) return super.onLayout(changed, l, t, r, b)
+        // the player's keys keep the order a listener reads them in (Previous, Play, Next), in any language
+        val shown = slots()
+        val lefts = CassetteRowForms.evenly(width - paddingLeft - paddingRight, shown.map { it.measuredWidth })
+        val inner = height - paddingTop - paddingBottom
+        for ((i, s) in shown.withIndex()) {
+            val x = paddingLeft + lefts[i]
+            val y = paddingTop + (inner - s.measuredHeight) / 2
+            s.layout(x, y, x + s.measuredWidth, y + s.measuredHeight)
+        }
     }
 
     private fun keys(): List<MaterialButton> =
@@ -66,6 +122,8 @@ class CassettePillRow @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (form == Form.TRANSPORT) return measureTransport(widthMeasureSpec, heightMeasureSpec)
+        if (form == Form.TOOLBAR) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val all = keys()
         for (k in all) if (k !in words) words[k] = k.text.also { (k as? CassetteKey)?.holds(it) }
         if (stretch) {
