@@ -213,9 +213,9 @@ class CassetteKitTokensTest {
     }
     /**
      * Every section heading is the one heading (Cassette.SectionHead: the shout on the kit's heading room). A
-     * shout that types its own padding is a heading drawn by hand (AND-04). Three shouts aren't section
-     * headings and keep their own room: Settings' group head (cassette_setting_head), the queue's heading
-     * beside its shuffle key, and Radio's ON NOW, the first thing in its list.
+     * shout that types its own padding is a heading drawn by hand (AND-04). Two shouts aren't section
+     * headings and keep their own room: Settings' group head (cassette_setting_head) and Radio's ON NOW, the
+     * first thing in its list. Up Next's UP NEXT is the one heading too since round 7b, its mode keys beside it.
      */
     @Test
     fun everySectionHeadIsTheKits() {
@@ -224,7 +224,7 @@ class CassetteKitTokensTest {
         assertEquals("@dimen/kit_heading_bottom", head["android:paddingBottom"])
         assertEquals("@dimen/kit_heading_side", head["android:paddingStart"])
         assertEquals("@dimen/kit_heading_side", head["android:paddingEnd"])
-        val own = setOf("cassette_setting_head.xml", "inner_fragment_player_queue.xml", "item_radio_on_now_heading.xml")
+        val own = setOf("cassette_setting_head.xml", "item_radio_on_now_heading.xml")
         val view = Regex("""<TextView\b(.*?)/?>""", RegexOption.DOT_MATCHES_ALL)
         var heads = 0
         for (f in File(res, "layout").listFiles()!!.filter { it.name.endsWith(".xml") }) {

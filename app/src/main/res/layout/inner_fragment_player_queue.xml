@@ -23,63 +23,56 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="vertical"
-                android:paddingTop="16dp"
                 android:paddingBottom="@dimen/global_padding_bottom">
 
-                <LinearLayout
+                <!-- UP NEXT *album*, the one section head (round 7b): at the heading's side, 20, over the rows'
+                     pictures (the rows' gutter), with the mode keys at its end beside its first line, the last glyph
+                     on the heading's side (CassetteSectionHead.withKeys) -->
+                <FrameLayout
                     android:id="@+id/queue_head"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="8dp">
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:id="@+id/queue_heading"
-                        style="@style/Cassette.Role.Shout"
-                        android:layout_width="0dp"
+                        style="@style/Cassette.SectionHead"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:ellipsize="end"
                         android:maxLines="2"
                         tools:text="UP NEXT Bon Iver" />
 
-                    <ImageButton
-                        android:id="@+id/queue_shuffle"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/cassette_shuffle"
-                        android:padding="11dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_lucide_shuffle"
-                        app:tint="@color/cs_ink" />
+                    <!-- the kit's QueueModes: three mode keys in a key row's toolbar form, 4 apart -->
+                    <com.cappielloantonio.tempo.ui.view.CassettePillRow
+                        android:id="@+id/queue_modes"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        app:pillRowForm="toolbar">
 
-                    <ImageButton
-                        android:id="@+id/queue_repeat"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/cassette_repeat"
-                        android:padding="11dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_lucide_repeat"
-                        app:tint="@color/cs_ink" />
+                        <com.cappielloantonio.tempo.ui.view.CassetteModeKey
+                            android:id="@+id/queue_shuffle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/cassette_shuffle"
+                            android:src="@drawable/ic_lucide_shuffle" />
 
-                    <!-- Keep playing: when the queue runs out, carry on (repeat wins) -->
-                    <ImageButton
-                        android:id="@+id/queue_keep_playing"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/cassette_keep_playing"
-                        android:padding="10dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_lucide_infinity"
-                        app:tint="@color/cs_ink" />
-                </LinearLayout>
+                        <com.cappielloantonio.tempo.ui.view.CassetteModeKey
+                            android:id="@+id/queue_repeat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/cassette_repeat"
+                            android:src="@drawable/ic_lucide_repeat" />
+
+                        <!-- Keep playing: when the queue runs out, carry on (repeat wins) -->
+                        <com.cappielloantonio.tempo.ui.view.CassetteModeKey
+                            android:id="@+id/queue_keep_playing"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/cassette_keep_playing"
+                            android:src="@drawable/ic_lucide_infinity" />
+                    </com.cappielloantonio.tempo.ui.view.CassettePillRow>
+                </FrameLayout>
 
                 <!-- a live station has nothing next (BUG-980): this stands in for the kept songs -->
                 <TextView
@@ -110,25 +103,25 @@
                     android:layout_height="wrap_content"
                     android:visibility="gone" />
 
+                <!-- THEN as a card (round 7b, the phone's ThenCard): the kit's card corner 14 on the raised fill, its
+                     picture on the rows' gutter (the card's edge is the gutter less its own kit_space_sm 8 inside:
+                     PlayerQueueFragment.placeThenCard), inside it the song row's sizes (art 48, its gap 8, the row
+                     title) with one line in the record's tint, and Swap, the kit's Chip, at its end -->
                 <LinearLayout
                     android:id="@+id/queue_then_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginBottom="24dp"
+                    android:layout_marginBottom="@dimen/kit_space_xl"
                     android:background="@drawable/cs_card"
                     android:foreground="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="10dp"
                     android:visibility="gone">
 
                     <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/queue_then_cover"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
+                        android:layout_width="@dimen/kit_track_row_art"
+                        android:layout_height="@dimen/kit_track_row_art"
                         android:importantForAccessibility="no"
                         android:scaleType="centerCrop"
                         app:shapeAppearanceOverlay="@style/CassetteArtworkRow"
@@ -138,35 +131,33 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginStart="@dimen/kit_track_row_art_gap"
+                        android:layout_marginEnd="@dimen/kit_track_row_art_gap"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/queue_then_title"
-                            style="@style/Cassette.Role.TileLabel"
+                            style="@style/Cassette.Role.RowTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
-                            android:maxLines="1"
-                            android:textSize="17sp" />
+                            android:singleLine="true" />
 
                         <TextView
                             android:id="@+id/queue_then_artist"
-                            style="@style/Cassette.Role.Answer"
+                            style="@style/Cassette.Role.AnswerCompact"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
-                            android:maxLines="1"
-                            android:textSize="15sp" />
+                            android:singleLine="true" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/queue_then_swap"
                         style="@style/Cassette.Chip"
                         android:layout_width="wrap_content"
-                        android:layout_height="36dp"
+                        android:layout_height="@dimen/kit_key_chip"
                         android:text="@string/cassette_swap" />
                 </LinearLayout>
             </LinearLayout>

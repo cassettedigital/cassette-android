@@ -182,6 +182,8 @@ public class PlayerQueueFragment extends Fragment implements ClickCallback {
      */
     private void initQueueHead(MediaBrowser mediaBrowser) {
         queueBrowser = mediaBrowser;
+        com.cappielloantonio.tempo.util.CassetteSectionHead.withKeys(bind.queueHeading, bind.queueModes, bind.queueKeepPlaying.glyphInset());
+        placeThenCard();
         bind.queueShuffle.setOnClickListener(v -> mediaBrowser.setShuffleModeEnabled(!mediaBrowser.getShuffleModeEnabled()));
         bind.queueKeepPlaying.setOnClickListener(v -> {
             // repeat wins: pressing keep playing while repeat is on turns repeat off (the car's ∞ too)
@@ -241,13 +243,25 @@ public class PlayerQueueFragment extends Fragment implements ClickCallback {
     private void showQueue() {
         if (bind == null) return;
         playerSongQueueAdapter.setItems(com.cappielloantonio.tempo.util.CassetteUpNext.rows(savedQueue, stationLive));
-        int head = stationLive ? View.GONE : View.VISIBLE;
-        bind.queueShuffle.setVisibility(head);
-        bind.queueRepeat.setVisibility(head);
-        bind.queueKeepPlaying.setVisibility(head);
+        bind.queueModes.setVisibility(stationLive ? View.GONE : View.VISIBLE);
         bind.queueStationLine.setVisibility(stationLive ? View.VISIBLE : View.GONE);
         paintThen();
         if (queueBrowser != null) paintHead(queueBrowser);
+    }
+
+    /**
+     * The THEN card's picture on the rows' gutter (round 7b): the card's edge is the gutter (kit_track_row_gutter 20)
+     * less its own room inside (kit_space_sm 8), so it sits 12 from the screen's edge with the picture at 20, over the
+     * rows' pictures and under the heads' words.
+     */
+    private void placeThenCard() {
+        int gutter = getResources().getDimensionPixelSize(R.dimen.kit_track_row_gutter);
+        int room = getResources().getDimensionPixelSize(R.dimen.kit_space_sm);
+        android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) bind.queueThenCard.getLayoutParams();
+        lp.setMarginStart(gutter - room);
+        lp.setMarginEnd(gutter - room);
+        bind.queueThenCard.setLayoutParams(lp);
+        bind.queueThenCard.setPaddingRelative(room, room, room, room);
     }
 
     private void paintThen() {
@@ -273,18 +287,15 @@ public class PlayerQueueFragment extends Fragment implements ClickCallback {
 
     private void paintHead(MediaBrowser player) {
         if (bind == null) return;
-        int ink = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.cs_ink);
-        int live = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.cs_accent);
-        bind.queueShuffle.setColorFilter(player.getShuffleModeEnabled() ? live : ink);
+        // the kit's QueueModes: the accent while on (never filled), faded while repeat holds Keep playing waiting,
+        // and each key's state said apart from its name
+        bind.queueShuffle.show(com.cappielloantonio.tempo.util.CassetteQueueModes.shuffle(player.getShuffleModeEnabled()));
         int repeat = player.getRepeatMode();
-        bind.queueRepeat.setColorFilter(repeat != androidx.media3.common.Player.REPEAT_MODE_OFF ? live : ink);
         bind.queueRepeat.setImageResource(repeat == androidx.media3.common.Player.REPEAT_MODE_ONE
                 ? R.drawable.exo_icon_repeat_one : R.drawable.ic_lucide_repeat);
-        // keep playing: orange while on, faint while repeat holds it waiting
-        boolean keep = com.cappielloantonio.tempo.util.CassetteKeepPlaying.isOn();
-        boolean waiting = keep && repeat != androidx.media3.common.Player.REPEAT_MODE_OFF;
-        bind.queueKeepPlaying.setColorFilter(keep && !waiting ? live : ink);
-        bind.queueKeepPlaying.setAlpha(waiting ? 0.4f : 1f);
+        bind.queueRepeat.show(com.cappielloantonio.tempo.util.CassetteQueueModes.repeat(repeat));
+        bind.queueKeepPlaying.show(com.cappielloantonio.tempo.util.CassetteQueueModes.keepPlaying(
+                com.cappielloantonio.tempo.util.CassetteKeepPlaying.isOn(), repeat));
 
         // the answer: the record, when what's ahead is all one record
         String album = null;
