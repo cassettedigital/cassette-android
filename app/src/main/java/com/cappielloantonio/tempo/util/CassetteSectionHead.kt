@@ -28,7 +28,9 @@ object CassetteSectionHead {
      * A heading with keys at its end (round 7b: UP NEXT and its mode keys), the two siblings in a FrameLayout, the
      * keys at its top end. The keys sit beside the heading's first line, centred on it, and their last glyph ends on
      * the heading's side (`kit_heading_side`, the room inside a key, `glyphInset`, counted in); the heading's words end
-     * where the keys begin. Keys that are GONE give the heading its whole width back.
+     * where the keys begin, so a long album wraps under its own words, never under the keys. The keys' room is set
+     * once, before the heading is measured; only their height on the line follows each layout (a translation, which
+     * asks for no new layout).
      */
     @JvmStatic
     fun withKeys(head: TextView, keys: View, glyphInset: Int) {
@@ -37,16 +39,16 @@ object CassetteSectionHead {
         lp.gravity = Gravity.TOP or Gravity.END
         lp.marginEnd = (side - glyphInset).coerceAtLeast(0)
         keys.layoutParams = lp
-        val place = {
-            val end = if (keys.visibility == View.GONE) side else lp.marginEnd + keys.width
-            if (head.paddingEnd != end) head.setPaddingRelative(head.paddingStart, head.paddingTop, end, head.paddingBottom)
+        keys.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        head.setPaddingRelative(head.paddingStart, head.paddingTop, lp.marginEnd + keys.measuredWidth, head.paddingBottom)
+        val centre = Runnable {
             val line = head.layout
             if (line != null && line.lineCount > 0) {
                 val middle = head.top + head.paddingTop + (line.getLineTop(0) + line.getLineBottom(0)) / 2f
                 keys.translationY = middle - keys.height / 2f - keys.top
             }
         }
-        head.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
-        keys.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
+        head.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> head.post(centre) }
+        head.post(centre)
     }
 }
