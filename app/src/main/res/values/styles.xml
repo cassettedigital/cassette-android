@@ -223,6 +223,10 @@
         <item name="android:paddingStart">@dimen/kit_space_md</item>
         <item name="android:paddingEnd">@dimen/kit_space_md</item>
         <item name="android:textAppearance">@style/Cassette.Role.SectionLabel</item>
+        <!-- the role's bold file on the chip itself: the theme's own android:fontFamily (the regular family) wins
+             over a text appearance, so the role alone drew SWAP and Search's chips in the regular weight -->
+        <item name="fontFamily">@font/barlow_condensed_bold</item>
+        <item name="android:fontFamily">@font/barlow_condensed_bold</item>
         <item name="android:textSize">@dimen/kit_type_section_label</item>
         <item name="android:letterSpacing">@dimen/kit_type_section_label_tracking</item>
         <item name="android:textAllCaps">true</item>

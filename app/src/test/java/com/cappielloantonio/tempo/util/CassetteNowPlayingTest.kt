@@ -288,6 +288,8 @@ class CassetteNowPlayingTest {
         assertEquals("@dimen/kit_space_md", chip["android:paddingEnd"])
         assertEquals("@style/Cassette.Role.SectionLabel", chip["android:textAppearance"])
         assertEquals("true", chip["android:textAllCaps"])
+        // the role's bold file on the chip itself, since the theme's regular family wins over a text appearance
+        assertEquals("@font/barlow_condensed_bold", chip["android:fontFamily"])
         val search = layout("fragment_search.xml")
         val chips = views(search, "com.google.android.material.button.MaterialButton").filter { "@style/Cassette.Chip" in it }
         assertEquals(5, chips.size)
