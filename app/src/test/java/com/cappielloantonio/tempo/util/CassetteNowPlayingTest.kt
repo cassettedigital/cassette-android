@@ -118,6 +118,18 @@ class CassetteNowPlayingTest {
         // the side key reads the kit's 56 box and 28 glyph, and Media3 fades a disabled key to the kit's 0.4
         val key = File(java, "ui/view/CassetteTransportKey.kt").readText()
         assertTrue("R.dimen.kit_player_disc_side_key" in key && "R.dimen.kit_player_disc_side)" in key)
+        // the skip keys are the same key at a smaller job: the kit's control glyph, 17, in the same 56 box (12-07)
+        assertTrue("SKIP(R.dimen.kit_icon_size_control)" in key)
+        assertEquals(17f, CassetteKitTokens.IconSize.control)
+        for (t in listOf(text, land)) {
+            for (id in listOf("exo_rew", "exo_ffwd")) {
+                val k = t.substringAfter("android:id=\"@+id/$id\"").substringBefore("/>")
+                assertTrue(id, "app:transportKeyJob=\"skip\"" in k)
+            }
+            for (id in listOf("exo_prev", "exo_next", "player_radio_album")) {
+                assertFalse(id, "transportKeyJob" in t.substringAfter("android:id=\"@+id/$id\"").substringBefore("/>"))
+            }
+        }
         val fade = Regex("""exo_media_button_opacity_percentage_disabled">(\d+)<""").find(File(res, "values/cassette_player.xml").readText())!!
         assertEquals((CassetteKitTokens.Opacity.disabled * 100).toInt(), fade.groupValues[1].toInt())
     }

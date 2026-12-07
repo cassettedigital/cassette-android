@@ -21,6 +21,15 @@
             <enum name="toolbar" value="2" />
         </attr>
     </declare-styleable>
+    <!-- A key beside the play key (CassetteTransportKey, round 7b): its job picks its glyph in the kit's 56 box, side
+         (Previous, Next, a station's album key: kit_player_disc_side 28) or skip (the seek keys: kit_icon_size_control
+         17, the spec's correction of 12-07). -->
+    <declare-styleable name="CassetteTransportKey">
+        <attr name="transportKeyJob" format="enum">
+            <enum name="side" value="0" />
+            <enum name="skip" value="1" />
+        </attr>
+    </declare-styleable>
     <!-- The one play key (CassettePlayKey, round 7b): its job picks its face from the kit's steps (player 78, card 40,
          row 34); the hit, the glyph, the shadow and the squeeze follow. -->
     <declare-styleable name="CassettePlayKey">

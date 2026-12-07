@@ -312,7 +312,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/cassette_back_15"
-                android:src="@drawable/ic_replay" />
+                android:src="@drawable/ic_replay"
+                app:transportKeyJob="skip" />
 
             <com.cappielloantonio.tempo.ui.view.CassetteTransportKey
                 android:id="@+id/exo_prev"
@@ -347,7 +348,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@string/cassette_forward_15"
-                android:src="@drawable/ic_forward" />
+                android:src="@drawable/ic_forward"
+                app:transportKeyJob="skip" />
 
             <!-- cassette: on a station, Go to album right of Stop. Round Save: the station's own Save left this
                  row for its page and its long-press, so Stop stands alone at the centre. -->

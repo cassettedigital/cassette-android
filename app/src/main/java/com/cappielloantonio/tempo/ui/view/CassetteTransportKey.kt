@@ -8,8 +8,10 @@ import com.cappielloantonio.tempo.R
 
 /**
  * A player key beside the play key (round 7b): Previous, Next, the seek keys and a station's album key, the kit's
- * PlayerTransport side key (`.side`). Its box is `kit_player_disc_side_key` 56 and its glyph `kit_player_disc_side` 28,
- * in the ink, centred; it squeezes to the kit's 0.92 while pressed. Disabled, it fades to the kit's
+ * PlayerTransport side key (`.side`). Its box is `kit_player_disc_side_key` 56 and its glyph, in the ink and centred,
+ * by its job (`app:transportKeyJob`): side, `kit_player_disc_side` 28 (Previous, Next, the album key), or skip,
+ * `kit_icon_size_control` 17 (a podcast's seek keys: at 28, five keys nearly touched on the iPhone SE). It squeezes
+ * to the kit's 0.92 while pressed. Disabled, it fades to the kit's
  * `Opacity.disabled`: Media3 fades its own keys by `exo_media_button_opacity_percentage_disabled`, which Cassette
  * sets to the same 40 (values/cassette_player.xml); a key Media3 doesn't drive calls [setUsable].
  *
@@ -22,10 +24,21 @@ class CassetteTransportKey @JvmOverloads constructor(
     defStyleAttr: Int = androidx.appcompat.R.attr.imageButtonStyle,
 ) : AppCompatImageButton(context, attrs, defStyleAttr) {
 
+    /** The key's job, and so its glyph in the one 56 box. */
+    enum class Job(val glyph: Int) {
+        SIDE(R.dimen.kit_player_disc_side),
+        SKIP(R.dimen.kit_icon_size_control),
+    }
+
     private val box = resources.getDimensionPixelSize(R.dimen.kit_player_disc_side_key)
-    private val glyph = resources.getDimensionPixelSize(R.dimen.kit_player_disc_side)
+    private val job: Job
+    private val glyph: Int
 
     init {
+        val a = context.obtainStyledAttributes(attrs, R.styleable.CassetteTransportKey)
+        job = Job.values()[a.getInt(R.styleable.CassetteTransportKey_transportKeyJob, Job.SIDE.ordinal)]
+        a.recycle()
+        glyph = resources.getDimensionPixelSize(job.glyph)
         val ripple = android.util.TypedValue()
         context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
         setBackgroundResource(ripple.resourceId)
